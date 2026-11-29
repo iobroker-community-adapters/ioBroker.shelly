@@ -239,7 +239,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
   ### **WORK IN PROGRESS**
 
 -->
-### **WORK IN PROGRESS**
+### 12.2.0-alpha.8 (2026-11-29)
 
 - (@GermanBluefox) Fixed BLE button presses being reported twice when several gateways receive the same button, e.g. a light toggled on and immediately off again
 - (@GermanBluefox) Fixed high CPU load / MQTT reconnect storm with many devices caused by deleteOldStates() (#1727)
