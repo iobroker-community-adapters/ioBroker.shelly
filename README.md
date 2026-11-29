@@ -242,9 +242,6 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 ### **WORK IN PROGRESS**
 
 - (@GermanBluefox) Fixed BLE button presses being reported twice when several gateways receive the same button, e.g. a light toggled on and immediately off again
-
-### 12.2.0-alpha.7 (2026-11-26)
-
 - (@GermanBluefox) Fixed high CPU load / MQTT reconnect storm with many devices caused by deleteOldStates() (#1727)
 - (mcm1957) Added new state `mqtt.ip` to show the IP address the device has connected from
 - (typhosj) Added support for shelly range extender (Gen 2+ only)
