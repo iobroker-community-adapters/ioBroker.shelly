@@ -441,8 +441,8 @@ class MQTTClient extends BaseClient {
         } catch (err) {
             this.adapter.log.debug(`[MQTT] Client communication error (connack): "${clientId}" - error: ${err}`);
         }
-        // end() sends the CONNACK first, then closes the socket
-        this.stream?.end();
+        // end() sends the CONNACK first; destroy() afterwards also closes a half-open socket
+        this.stream?.end(() => this.stream?.destroy());
     }
 
     async destroy(): Promise<void> {
@@ -482,10 +482,13 @@ class MQTTClient extends BaseClient {
             );
         }
 
-        // Update MQTT connection state before super.destroy() triggers deviceStatusUpdate(false)
-        void this.adapter.mqttConnectionUpdate(this.getDeviceId(), false);
+        // Update MQTT connection state before super.destroy() triggers deviceStatusUpdate(false).
+        // A refused connection never belonged to the device - its states stay untouched.
+        if (this.authenticated) {
+            void this.adapter.mqttConnectionUpdate(this.getDeviceId(), false);
+        }
 
-        super.destroy();
+        super.destroy(this.authenticated);
         this.adapter.log.debug(`[MQTT] Destroying`);
 
         for (const messageId in this.messageCache) {

@@ -19,14 +19,17 @@ Module._load = originalLoad;
 const noop = () => {};
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
+let statusUpdates = [];
+
 function createAdapter() {
+    statusUpdates = [];
     return {
         log: { debug: noop, silly: noop, info: noop, warn: noop, error: noop },
         namespace: 'shelly.0',
         isUnloaded: false,
         config: { mqttusername: 'user', mqttpassword: 'secret', port: 0, bind: '127.0.0.1', qos: 1, polltime: 30 },
-        deviceStatusUpdate: async () => {},
-        mqttConnectionUpdate: async () => {},
+        deviceStatusUpdate: async (id, status) => statusUpdates.push(`status ${id} ${status}`),
+        mqttConnectionUpdate: async (id, connected) => statusUpdates.push(`mqtt ${id} ${connected}`),
         isOnline: () => false,
         delay: ms => new Promise(resolve => setTimeout(resolve, ms)),
     };
@@ -92,5 +95,44 @@ describe('MQTT connect', function () {
 
         assert.strictEqual(mqttClient.publishQueue.length, 0);
         assert.strictEqual(suback, false);
+    });
+
+    it('a refused connection does not change the states of the device', async function () {
+        const client = mqttConnection(socket);
+        const closed = new Promise(resolve => socket.once('close', resolve));
+        client.connect({
+            protocolId: 'MQTT',
+            protocolVersion: 4,
+            clientId: 'shellyplus1pm-aabbccddeeff',
+            username: 'user',
+            password: 'wrong',
+            keepalive: 60,
+        });
+        await closed;
+        await wait(200);
+
+        assert.deepStrictEqual(statusUpdates, []);
+    });
+
+    it('a refused peer which keeps its side open is closed as well', async function () {
+        socket.destroy();
+        await wait(100);
+        const serverSide = new Promise(resolve => server.server.once('connection', resolve));
+        socket = net.connect({ port: server.server.address().port, host: '127.0.0.1', allowHalfOpen: true });
+        await new Promise(resolve => socket.once('connect', resolve));
+        socket.on('end', () => {}); // do not end the own side when the server ends
+        const serverSocket = await serverSide;
+        const client = mqttConnection(socket);
+        client.connect({
+            protocolId: 'MQTT',
+            protocolVersion: 4,
+            clientId: 'shellyplus1pm-aabbccddeeff',
+            username: 'user',
+            password: 'wrong',
+            keepalive: 60,
+        });
+        await wait(500);
+
+        assert.strictEqual(serverSocket.destroyed, true, 'the server side must be closed completely');
     });
 });
