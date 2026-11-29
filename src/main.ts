@@ -607,7 +607,7 @@ export class ShellyAdapter extends Adapter {
         if (!mac) {
             return this.handleBleMessage(val);
         }
-        const previous = this.bleQueues[mac] ?? Promise.resolve();
+        const previous = this.bleQueues[mac] ?? Promise.resolve(); // This is a dummy to initialize queue
         const current = previous.catch(() => {}).then(() => this.handleBleMessage(val));
         this.bleQueues[mac] = current;
         const cleanup = (): void => {
