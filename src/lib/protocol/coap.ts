@@ -456,6 +456,9 @@ export class CoAPServer extends BaseServer {
                     clearTimeout(knownDevices[deviceId].offlineTimer);
                     knownDevices[deviceId].offlineTimer = null;
                 }
+                // shelly-iot has no API to cancel a pending /cit/d request. A retry of a device which
+                // is no longer known ends without sending anything ('device unknown').
+                delete knownDevices[deviceId];
             }
             this.shelly.stopListening();
             this.shelly = null;
