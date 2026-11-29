@@ -608,31 +608,15 @@ export class ShellyAdapter extends Adapter {
             return this.handleBleMessage(val);
         }
         const previous = this.bleQueues[mac] ?? Promise.resolve();
-        const ref: { current: Promise<void> | undefined } = { current: undefined };
-        const current = this.runQueuedBleMessage(previous, val, mac, ref);
-        ref.current = current;
+        const current = previous.catch(() => {}).then(() => this.handleBleMessage(val));
         this.bleQueues[mac] = current;
-        return current;
-    }
-
-    private async runQueuedBleMessage(
-        previous: Promise<void>,
-        val: unknown,
-        mac: string,
-        ref: { current: Promise<void> | undefined },
-    ): Promise<void> {
-        try {
-            await previous;
-        } catch {
-            // ignore error from previous message in queue
-        }
-        try {
-            await this.handleBleMessage(val);
-        } finally {
-            if (this.bleQueues[mac] === ref.current) {
+        const cleanup = (): void => {
+            if (this.bleQueues[mac] === current) {
                 delete this.bleQueues[mac];
             }
-        }
+        };
+        void current.then(cleanup, cleanup);
+        return current;
     }
 
     private async handleBleMessage(val: unknown): Promise<void> {
