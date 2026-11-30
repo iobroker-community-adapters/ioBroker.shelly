@@ -127,4 +127,29 @@ describe('HTTP poll loop', function () {
             server.destroy();
         }
     });
+
+    it('a second call while a poll is running does not start another one', async function () {
+        const client = new OfflineClient(30);
+        client.adapter.isOnline = () => true;
+        client.httpEndpoint = '127.0.0.1:80';
+        client.http = { '/status': ['s0'] };
+        client.device = {};
+        client.objectHelper = { processObjectQueue: noop };
+        let requests = 0;
+        let answer;
+        client.requestAsync = () => {
+            requests++;
+            return new Promise(resolve => (answer = resolve));
+        };
+
+        const first = client.httpIoBrokerState();
+        await wait(10);
+        const second = client.httpIoBrokerState();
+        answer('{}');
+        await Promise.all([first, second]);
+
+        assert.strictEqual(requests, 1);
+        assert.ok(client.httpIoBrokerStateTimeout, 'one run must be scheduled');
+        client.destroy();
+    });
 });

@@ -666,7 +666,19 @@ export class BaseClient implements ShellyClient {
     /**
      * Missing data will be pulled by HTTP
      */
+    /** Poll run which is in progress - a second call while it runs waits for it instead of starting another one */
+    private httpIoBrokerStateRun: Promise<void> | null = null;
+
     async httpIoBrokerState(): Promise<void> {
+        if (!this.httpIoBrokerStateRun) {
+            this.httpIoBrokerStateRun = this.pollHttpStates().finally(() => {
+                this.httpIoBrokerStateRun = null;
+            });
+        }
+        return this.httpIoBrokerStateRun;
+    }
+
+    private async pollHttpStates(): Promise<void> {
         // A new run replaces a scheduled one - otherwise two poll loops would run in parallel
         if (this.httpIoBrokerStateTimeout) {
             clearTimeout(this.httpIoBrokerStateTimeout);
