@@ -531,6 +531,12 @@ class MQTTClient extends BaseClient {
                 break;
             }
         }
+        if (qos > 0 && this.messageCache[this.messageId]) {
+            this.adapter.log.warn(
+                `[MQTT] Unable to publish message to ${this.getLogInfo()} - all MQTT packet identifiers are in use: ${topic}`,
+            );
+            return;
+        }
 
         try {
             this.adapter.log.debug(

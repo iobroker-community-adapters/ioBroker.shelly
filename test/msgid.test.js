@@ -93,4 +93,19 @@ describe('MQTT message ids', function () {
         client.publishStateValue('test/rpc', 'x');
         assert.deepStrictEqual(ids, [3]);
     });
+
+    it('nothing is published if all ids are in use', async function () {
+        const client = await connectClient();
+
+        const ids = [];
+        client.client.publish = packet => ids.push(packet.messageId);
+        client.resendState2Client = noop;
+        client.mqttprefix = 'test';
+        for (let id = 1; id <= 0xffff; id++) {
+            client.messageCache[id] = { cmd: 'publish', message: { topic: `test/${id}` } };
+        }
+        client.publishStateValue('test/rpc', 'x');
+        assert.deepStrictEqual(ids, []);
+        client.messageCache = {};
+    });
 });
