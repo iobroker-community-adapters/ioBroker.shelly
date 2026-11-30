@@ -1164,6 +1164,9 @@ class MQTTClient extends BaseClient {
 
         // this.client pinged
         this.client.on('pingreq', () => {
+            if (!this.authenticated) {
+                return;
+            }
             try {
                 this.client.pingresp();
             } catch (err) {
@@ -1175,6 +1178,9 @@ class MQTTClient extends BaseClient {
 
         // response for QoS2
         this.client.on('pubrec', packet => {
+            if (!this.authenticated) {
+                return;
+            }
             const qosmsg = this.getCachedMessage(packet.messageId);
             if (qosmsg && qosmsg.cmd === 'publish') {
                 try {
@@ -1194,6 +1200,9 @@ class MQTTClient extends BaseClient {
 
         // response for QoS2
         this.client.on('pubcomp', packet => {
+            if (!this.authenticated) {
+                return;
+            }
             const qosmsg = this.getCachedMessage(packet.messageId);
             if (qosmsg && qosmsg.cmd === 'pubrec') {
                 this.deleteResendState2Client(packet.messageId);
@@ -1206,6 +1215,9 @@ class MQTTClient extends BaseClient {
 
         // response for QoS2
         this.client.on('pubrel', packet => {
+            if (!this.authenticated) {
+                return;
+            }
             const qosmsg = this.getCachedMessage(packet.messageId);
             if (qosmsg && qosmsg.cmd === 'pubrec') {
                 try {
@@ -1225,6 +1237,9 @@ class MQTTClient extends BaseClient {
 
         // response for QoS1
         this.client.on('puback', packet => {
+            if (!this.authenticated) {
+                return;
+            }
             // remove this message from queue
             const qosmsg = this.getCachedMessage(packet.messageId);
             if (qosmsg && qosmsg.cmd === 'publish') {
@@ -1237,6 +1252,9 @@ class MQTTClient extends BaseClient {
         });
 
         this.client.on('unsubscribe', packet => {
+            if (!this.authenticated) {
+                return;
+            }
             this.adapter.log.debug(`[MQTT] Unsubscribe ${this.getLogInfo()}: ${JSON.stringify(packet)}`);
 
             try {

@@ -76,8 +76,18 @@ describe('MQTT connect', function () {
             keepalive: 60,
         });
 
+        // packets right after the refused CONNECT are not answered either
+        const answers = [];
+        for (const type of ['suback', 'unsuback', 'pingresp']) {
+            client.on(type, () => answers.push(type));
+        }
+        client.subscribe({ messageId: 1, subscriptions: [{ topic: '#', qos: 0 }] });
+        client.unsubscribe({ messageId: 2, unsubscriptions: ['#'] });
+        client.pingreq();
+
         assert.strictEqual((await connack).returnCode, 4);
         await Promise.race([closed, wait(2000).then(() => assert.fail('connection was not closed'))]);
+        assert.deepStrictEqual(answers, []);
     });
 
     it('packets before a successful connect are ignored', async function () {
@@ -87,14 +97,18 @@ describe('MQTT connect', function () {
         assert.ok(mqttClient, 'the connection must have reached the MQTT server');
         mqttClient.processPublishQueue = async () => {};
 
-        let suback = false;
-        client.on('suback', () => (suback = true));
+        const answers = [];
+        for (const type of ['suback', 'unsuback', 'pingresp', 'pubrel', 'pubcomp']) {
+            client.on(type, () => answers.push(type));
+        }
         client.publish({ topic: 'shellyplus1pm-aabbccddeeff/events/rpc', payload: '{}', qos: 0 });
         client.subscribe({ messageId: 1, subscriptions: [{ topic: '#', qos: 0 }] });
+        client.unsubscribe({ messageId: 2, unsubscriptions: ['#'] });
+        client.pingreq();
         await wait(200);
 
         assert.strictEqual(mqttClient.publishQueue.length, 0);
-        assert.strictEqual(suback, false);
+        assert.deepStrictEqual(answers, []);
     });
 
     it('a refused connection does not change the states of the device', async function () {
