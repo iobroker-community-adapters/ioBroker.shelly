@@ -48,6 +48,8 @@ export class ShellyAdapter extends Adapter {
     private onlineCheckIsStartup = true;
     private readonly eventEmitter: EventEmitter = new EventEmitter();
     private readonly bleDecoder: BleDecoder = new BleDecoder();
+    /** Last pending BLE message per BLE device (mac), so that the messages of one device are processed in order. */
+    private bleQueues: Record<string, Promise<void>> = {};
     public isUnloaded = false;
     private readonly objectHelper: ObjectHelper;
 
@@ -592,7 +594,32 @@ export class ShellyAdapter extends Adapter {
         return { model: 'Bluetooth', icon: 'ble-button1' };
     }
 
-    public async processBleMessage(val: unknown): Promise<void> {
+    /**
+     * Process a BLE message received by a gateway. Several gateways usually forward the same
+     * advertisement within a few milliseconds. The messages of one BLE device are processed one after
+     * another, otherwise all of them could read the old packet id before the first one stored the new
+     * one, and an event like a button press would be set several times.
+     *
+     * @param val the parsed message of the gateway script
+     */
+    public processBleMessage(val: unknown): Promise<void> {
+        const mac = (val as { srcBle?: { mac?: string } } | null)?.srcBle?.mac;
+        if (!mac) {
+            return this.handleBleMessage(val);
+        }
+        const previous = this.bleQueues[mac] ?? Promise.resolve(); // This is a dummy to initialize queue
+        const current = previous.catch(() => {}).then(() => this.handleBleMessage(val));
+        this.bleQueues[mac] = current;
+        const cleanup = (): void => {
+            if (this.bleQueues[mac] === current) {
+                delete this.bleQueues[mac];
+            }
+        };
+        void current.then(cleanup, cleanup);
+        return current;
+    }
+
+    private async handleBleMessage(val: unknown): Promise<void> {
         const valTyped = val as {
             scriptVersion: '1.2' | '1.3' | '1.4.0';
             src: string;
