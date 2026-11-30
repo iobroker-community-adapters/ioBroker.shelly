@@ -767,6 +767,10 @@ export class BaseClient implements ShellyClient {
                                     `[httpIoBrokerState] Could not find property for state ${fullStateId} for ${this.getLogInfo()} "${httpUrl}": ${err}`,
                                 );
                             } else {
+                                // try the configuration again in the next cycle
+                                if (isConfigUrl) {
+                                    configComplete = false;
+                                }
                                 this.adapter.log.error(
                                     `[httpIoBrokerState] Error for state ${fullStateId} for ${this.getLogInfo()} "${httpUrl}": ${err} - value: "${value}"`,
                                 );
@@ -1026,6 +1030,9 @@ export class BaseClient implements ShellyClient {
                                     } else {
                                         // Remove from cache, since value changed
                                         delete this.stateValueCache[fullStateId];
+                                        // read the configuration again in the next cycle, even if
+                                        // sys.cfg_rev did not change (e.g. the device rejected the change)
+                                        this.lastCfgRev = undefined;
                                     }
                                 } else {
                                     this.adapter.log.warn(
@@ -1080,6 +1087,9 @@ export class BaseClient implements ShellyClient {
                                     } else {
                                         // Remove from cache, since value changed
                                         delete this.stateValueCache[fullStateId];
+                                        // read the configuration again in the next cycle, even if
+                                        // sys.cfg_rev did not change (e.g. the device rejected the change)
+                                        this.lastCfgRev = undefined;
                                     }
                                 } else {
                                     this.adapter.log.warn(
