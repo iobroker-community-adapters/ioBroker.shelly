@@ -248,8 +248,9 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 - (patricknitsch) Device manager: with the external MQTT broker, new devices are configured with the address of the external broker and the topic prefix `<topic folder>/<device id>` (default folder `shelly`, configurable), so they are found by the adapter
 - (patricknitsch) External MQTT broker: devices with a folder in front of the topic prefix (e.g. `shelly/`) answer below this folder, so name, firmware and model are also received if the broker only allows the devices to publish below their folder.
 
-### 12.2.0-alpha.7 (2026-11-26)
+### 12.2.0-alpha.8 (2026-11-29)
 
+- (@GermanBluefox) Fixed BLE button presses being reported twice when several gateways receive the same button, e.g. a light toggled on and immediately off again
 - (@GermanBluefox) Fixed high CPU load / MQTT reconnect storm with many devices caused by deleteOldStates() (#1727)
 - (mcm1957) Added new state `mqtt.ip` to show the IP address the device has connected from
 - (typhosj) Added support for shelly range extender (Gen 2+ only)
