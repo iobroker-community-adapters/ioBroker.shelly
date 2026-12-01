@@ -702,6 +702,12 @@ const defaultsgen2: DeviceDefinition = {
     },
     uptime: {
         mqtt: {
+            // Status notification - also works if the device is not reachable via HTTP (e.g. behind a range extender)
+            mqtt_publish: '<mqttprefix>/status/sys',
+            mqtt_publish_funct: value => {
+                const uptime = value ? JSON.parse(value)?.uptime : undefined;
+                return uptime !== undefined ? parseInt(uptime) : undefined;
+            },
             http_publish: '/rpc/Shelly.GetStatus',
             http_publish_funct: value => (value ? parseInt(JSON.parse(value).sys.uptime) : undefined),
         },
@@ -1002,6 +1008,9 @@ const defaultsgen2: DeviceDefinition = {
     },
     rssi: {
         mqtt: {
+            // Status notification - also works if the device is not reachable via HTTP (e.g. behind a range extender)
+            mqtt_publish: '<mqttprefix>/status/wifi',
+            mqtt_publish_funct: value => (value ? JSON.parse(value)?.rssi : undefined),
             http_publish: '/rpc/Shelly.GetStatus',
             http_publish_funct: value => (value ? JSON.parse(value).wifi.rssi : undefined),
         },
@@ -1044,6 +1053,13 @@ const defaultsgen2: DeviceDefinition = {
     },
     name: {
         mqtt: {
+            // Response of Shelly.GetDeviceInfo requested via MQTT - also works if the device is not reachable via HTTP (e.g. behind a range extender)
+            mqtt_publish: 'iobroker-init/rpc',
+            mqtt_publish_funct: async (value, self) => {
+                const result = value ? JSON.parse(value)?.result : undefined;
+                // Only the response of Shelly.GetDeviceInfo (contains fw_id) carries the device name
+                return result?.fw_id && result.name ? await shellyHelper.setDeviceName(self, result.name) : undefined;
+            },
             http_publish: '/rpc/Shelly.GetDeviceInfo',
             http_publish_funct: async (value, self) =>
                 value ? await shellyHelper.setDeviceName(self, JSON.parse(value).name) : undefined,
