@@ -22,6 +22,7 @@
     "HTTP Username": "Ім'я користувача HTTP",
     "Http Username and Http Password in section RESTRICTED LOGIN on your Shelly device": "Ім’я користувача Http і Пароль Http у розділі ОБМЕЖЕНИЙ ВХІД на вашому пристрої Shelly",
     "Ignore timezone mismatch": "Ігнорувати невідповідність часового поясу",
+    "In addition to the BLE gateway script on Shelly devices": "На додаток до скрипта BLE-шлюзу на пристроях Shelly",
     "Log Debug Messages": "Журналувати повідомлення про налагодження",
     "MQTT Listen IP": "MQTT Слухайте IP",
     "MQTT Password": "Пароль MQTT",
@@ -33,6 +34,7 @@
     "Periodically scan network for new Shelly devices via mDNS": "Періодично скануйте мережу на наявність нових пристроїв Shelly через mDNS",
     "Poll time in seconds": "Час опитування в секундах",
     "Port": "Порт",
+    "Receive BLE devices through the ble-gateway adapter": "Отримувати BLE-пристрої через адаптер ble-gateway",
     "Save HTTP responses (for debugging)": "Зберегти відповіді HTTP (для налагодження)",
     "Scan for new devices every X seconds (0 = disabled)": "Сканувати нові пристрої кожні X секунд (0 = вимкнено)",
     "Shelly devices that shall not be displayed. Enter device id of Shelly like 8B22BD": "Пристрої Shelly, які не відображатимуться. Введіть ідентифікатор пристрою Shelly, наприклад 8B22BD",
@@ -40,5 +42,6 @@
     "Update objects even if there is no value change": "Оновити об’єкти, навіть якщо значення не змінено",
     "User credentials for restricted login": "Облікові дані користувача для обмеженого входу",
     "Will be used to authenticate against generation 1 devices": "Використовуватиметься для автентифікації пристроїв першого покоління",
-    "You have to configure the same password on all devices": "Ви повинні налаштувати однаковий пароль на всіх пристроях"
+    "You have to configure the same password on all devices": "Ви повинні налаштувати однаковий пароль на всіх пристроях",
+    "ble-gateway instance": "Екземпляр ble-gateway"
 }

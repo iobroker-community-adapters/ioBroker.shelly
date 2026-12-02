@@ -22,6 +22,7 @@
     "HTTP Username": "HTTP-Benutzername",
     "Http Username and Http Password in section RESTRICTED LOGIN on your Shelly device": "Http-Benutzername und Http-Passwort in Abschnitt RESTRICTED LOGIN auf Ihrem Shelly-Gerät",
     "Ignore timezone mismatch": "Zeitzonen-Abweichung ignorieren",
+    "In addition to the BLE gateway script on Shelly devices": "Zusätzlich zum BLE-Gateway-Skript auf Shelly-Geräten",
     "Log Debug Messages": "Debug-Meldungen protokollieren",
     "MQTT Listen IP": "MQTT-Listen-IP",
     "MQTT Password": "MQTT-Passwort",
@@ -33,6 +34,7 @@
     "Periodically scan network for new Shelly devices via mDNS": "Scannen Sie das Netzwerk regelmäßig über mDNS nach neuen Shelly-Geräten",
     "Poll time in seconds": "Abfragezeit in Sekunden",
     "Port": "Port",
+    "Receive BLE devices through the ble-gateway adapter": "BLE-Geräte über den ble-gateway-Adapter empfangen",
     "Save HTTP responses (for debugging)": "HTTP-Antworten speichern (zum Debuggen)",
     "Scan for new devices every X seconds (0 = disabled)": "Alle X Sekunden nach neuen Geräten suchen (0 = deaktiviert)",
     "Shelly devices that shall not be displayed. Enter device id of Shelly like 8B22BD": "Shelly-Geräte, die nicht angezeigt werden sollen. Geben Sie die Geräte-ID des Shelly-Gerätes wie z.B. 8B22BD ein",
@@ -40,5 +42,6 @@
     "Update objects even if there is no value change": "Objekte aktualisieren, auch wenn keine Wertänderung vorliegt",
     "User credentials for restricted login": "Benutzeranmeldeinformationen für die eingeschränkte Anmeldung",
     "Will be used to authenticate against generation 1 devices": "Wird zur Authentifizierung bei Geräten der Generation 1 verwendet",
-    "You have to configure the same password on all devices": "Sie müssen auf allen Geräten dasselbe Passwort konfigurieren"
+    "You have to configure the same password on all devices": "Sie müssen auf allen Geräten dasselbe Passwort konfigurieren",
+    "ble-gateway instance": "ble-gateway-Instanz"
 }

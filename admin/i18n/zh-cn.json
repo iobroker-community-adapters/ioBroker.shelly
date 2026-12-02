@@ -22,6 +22,7 @@
     "HTTP Username": "HTTP 用户名",
     "Http Username and Http Password in section RESTRICTED LOGIN on your Shelly device": "您的Shelly设备上的RESTRICTED LOGIN部分中的Http用户名和Http密码",
     "Ignore timezone mismatch": "忽略时区不匹配",
+    "In addition to the BLE gateway script on Shelly devices": "作为 Shelly 设备上 BLE 网关脚本的补充",
     "Log Debug Messages": "记录调试消息",
     "MQTT Listen IP": "MQTT监听IP",
     "MQTT Password": "MQTT密码",
@@ -33,6 +34,7 @@
     "Periodically scan network for new Shelly devices via mDNS": "通过 mDNS 定期扫描网络以查找新的 Shelly 设备",
     "Poll time in seconds": "以秒为单位的轮询时间",
     "Port": "端口",
+    "Receive BLE devices through the ble-gateway adapter": "通过 ble-gateway 适配器接收 BLE 设备",
     "Save HTTP responses (for debugging)": "保存 HTTP 响应（用于调试）",
     "Scan for new devices every X seconds (0 = disabled)": "每 X 秒扫描一次新设备（0 = 禁用）",
     "Shelly devices that shall not be displayed. Enter device id of Shelly like 8B22BD": "Shelly设备不显示..输入Shelly的设备ID，如8B22BD",
@@ -40,5 +42,6 @@
     "Update objects even if there is no value change": "即使值没有变化也要更新对象",
     "User credentials for restricted login": "受限登录的用户凭据",
     "Will be used to authenticate against generation 1 devices": "将用于对第 1 代设备进行身份验证",
-    "You have to configure the same password on all devices": "您必须在所有设备上配置相同的密码"
+    "You have to configure the same password on all devices": "您必须在所有设备上配置相同的密码",
+    "ble-gateway instance": "ble-gateway 实例"
 }

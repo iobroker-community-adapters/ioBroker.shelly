@@ -75,6 +75,8 @@ See `docs/en/dev/dev.md` for the full datapoint contract and `docs/en/dev/newdev
 - `src/lib/shelly-helper.ts` - Utilities: temperature/color conversion, HTTP API calls, icon generation, state management
 - `src/lib/ble-decoder.ts` - BTHome protocol BLE message decoding
 - `src/lib/ble-gateway-script.ts` - the Shelly script installed on a gateway device (`Script.PutCode`). It is the single source of truth: the code blocks in `docs/{en,de}/ble-devices.md` must stay identical to it, `test/ble-gateway-script.test.js` enforces that
+- `src/lib/ble-gateway-adapter.ts` - Optional reception of BLE advertisements through the ioBroker adapter **ble-gateway** (option `bleGatewayAdapter`, not to be confused with the Shelly script above): converts its packets into the same message the script sends, so both take the same way through `processBleMessage()` in `main.ts`
+- `src/lib/ble-gateway-client.ts` - Client helper of the ble-gateway adapter, copied unchanged from ioBroker.ble-gateway (`src/lib/ble-gateway-client.ts`). Update it by copying the new version, do not edit it here
 - `src/lib/colorconv.ts` - Color space conversions (RGB, RGBW, HSV)
 - `src/lib/deviceManager.ts` - Extends `@iobroker/dm-utils` for device lifecycle management
 - `src/lib/objectHelper.ts` - Helper for ioBroker object/state management

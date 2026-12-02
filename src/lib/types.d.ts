@@ -19,6 +19,10 @@ export interface ShellyAdapterConfig {
     }[];
     scanInterval: number | string;
     pingFailureThreshold: number;
+    /** Receive BLE devices through the ble-gateway adapter (in addition to the BLE gateway script on Shelly devices) */
+    bleGatewayAdapter: boolean;
+    /** Instance of the ble-gateway adapter, e.g. `ble-gateway.0` */
+    bleGatewayAdapterInstance: string;
 }
 
 // The ambient stubs for the two untyped runtime dependencies (shelly-iot, mqtt-connection) live

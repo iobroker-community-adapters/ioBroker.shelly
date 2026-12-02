@@ -32,4 +32,11 @@ export default [
             'jsdoc/require-returns-check': 'off',
         },
     },
+    {
+        // Copied unchanged from ioBroker.ble-gateway (src/lib/ble-gateway-client.ts), which does not require @param tags
+        files: ['src/lib/ble-gateway-client.ts'],
+        rules: {
+            'jsdoc/require-param': 'off',
+        },
+    },
 ];
