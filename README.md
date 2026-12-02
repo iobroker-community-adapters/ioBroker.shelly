@@ -203,7 +203,7 @@ Notes:
 
 ### Bluetooth Low Energy (BLU)
 
-See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker.shelly/blob/master/docs/en/ble-devices.md) / [documentation (de)](https://github.com/iobroker-community-adapters/ioBroker.shelly/blob/master/docs/de/ble-devices.md) for details (Shelly Scripting required). Please note that currently no transmission of any data from the adapter to the BLU devices is possible.
+See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker.shelly/blob/master/docs/en/ble-devices.md) / [documentation (de)](https://github.com/iobroker-community-adapters/ioBroker.shelly/blob/master/docs/de/ble-devices.md) for details (Shelly Scripting or the ble-gateway adapter required). Please note that currently no transmission of any data from the adapter to the BLU devices is possible.
 
 | Shelly Device                                 | Version     |
 |-----------------------------------------------| ----------- |
@@ -239,6 +239,10 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
   ### **WORK IN PROGRESS**
 
 -->
+### **WORK IN PROGRESS**
+
+- (@GermanBluefox) Shelly BLU devices can also be received with the Bluetooth of the ioBroker host through the ble-gateway adapter, in addition to the BLE gateway script on Shelly devices
+
 ### 12.2.0-alpha.8 (2026-11-29)
 
 - (@GermanBluefox) Fixed BLE button presses being reported twice when several gateways receive the same button, e.g. a light toggled on and immediately off again

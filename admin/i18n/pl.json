@@ -22,6 +22,7 @@
     "HTTP Username": "Nazwa użytkownika HTTP",
     "Http Username and Http Password in section RESTRICTED LOGIN on your Shelly device": "Nazwa użytkownika i hasło HTTP w sekcji RESTRICTED LOGIN na urządzeniu Shelly",
     "Ignore timezone mismatch": "Ignoruj niezgodność strefy czasowej",
+    "In addition to the BLE gateway script on Shelly devices": "Oprócz skryptu bramki BLE na urządzeniach Shelly",
     "Log Debug Messages": "Zapisuj komunikaty debugowania",
     "MQTT Listen IP": "MQTT Słuchaj IP",
     "MQTT Password": "Hasło MQTT",
@@ -33,6 +34,7 @@
     "Periodically scan network for new Shelly devices via mDNS": "Okresowo skanuj sieć w poszukiwaniu nowych urządzeń Shelly za pośrednictwem mDNS",
     "Poll time in seconds": "Czas ankiety w sekundach",
     "Port": "Port",
+    "Receive BLE devices through the ble-gateway adapter": "Odbieraj urządzenia BLE przez adapter ble-gateway",
     "Save HTTP responses (for debugging)": "Zapisz odpowiedzi HTTP (do debugowania)",
     "Scan for new devices every X seconds (0 = disabled)": "Skanuj w poszukiwaniu nowych urządzeń co X sekund (0 = wyłączone)",
     "Shelly devices that shall not be displayed. Enter device id of Shelly like 8B22BD": "Urządzenia Shelly, które nie będą wyświetlane. Wpisz identyfikator urządzenia Shelly, taki jak 8B22BD",
@@ -40,5 +42,6 @@
     "Update objects even if there is no value change": "Aktualizuj obiekty, nawet jeśli nie ma zmiany wartości",
     "User credentials for restricted login": "Poświadczenia użytkownika do ograniczonego logowania",
     "Will be used to authenticate against generation 1 devices": "Będzie używany do uwierzytelniania na urządzeniach 1. generacji",
-    "You have to configure the same password on all devices": "Musisz skonfigurować to samo hasło na wszystkich urządzeniach"
+    "You have to configure the same password on all devices": "Musisz skonfigurować to samo hasło na wszystkich urządzeniach",
+    "ble-gateway instance": "Instancja ble-gateway"
 }

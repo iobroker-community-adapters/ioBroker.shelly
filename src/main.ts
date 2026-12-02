@@ -6,6 +6,13 @@ import { Adapter, type AdapterOptions, I18n } from '@iobroker/adapter-core';
 
 import { name as packageName } from '../package.json';
 import { BleDecoder } from './lib/ble-decoder';
+import {
+    bleGatewayAdapterFilter,
+    bleGatewayAdapterSubscriptionId,
+    convertBleGatewayPacket,
+    getBleGatewayAdapterInstance,
+} from './lib/ble-gateway-adapter';
+import { BleGatewayClient } from './lib/ble-gateway-client';
 import { bleGatewayScriptVersion } from './lib/ble-gateway-script';
 import DeviceManagement from './lib/deviceManager';
 import ObjectHelper from './lib/objectHelper';
@@ -50,6 +57,8 @@ export class ShellyAdapter extends Adapter {
     private readonly bleDecoder: BleDecoder = new BleDecoder();
     /** Last pending BLE message per BLE device (mac), so that the messages of one device are processed in order. */
     private bleQueues: Record<string, Promise<void>> = {};
+    /** Client of the ble-gateway adapter, if BLE advertisements are received through it (option `bleGatewayAdapter`) */
+    private bleGatewayAdapter: BleGatewayClient | null = null;
     public isUnloaded = false;
     private readonly objectHelper: ObjectHelper;
 
@@ -65,6 +74,7 @@ export class ShellyAdapter extends Adapter {
         this.on('stateChange', this.onStateChange);
         this.on('objectChange', this.onObjectChange);
         this.on('fileChange', this.onFileChange);
+        this.on('message', this.onMessage);
         this.on('unload', this.onUnload);
     }
 
@@ -142,9 +152,48 @@ export class ShellyAdapter extends Adapter {
                 // Wait 10 seconds for devices to connect
                 this.setTimeout(() => this.firmwareNotify(), 10 * 1000);
             }
+
+            if (this.config.bleGatewayAdapter) {
+                await this.startBleGatewayAdapter();
+            }
         } catch (err) {
             this.log.error(`[onReady] Startup error: ${err}`);
         }
+    };
+
+    /**
+     * Receive the advertisements of BLE devices through the ble-gateway adapter (in addition to the
+     * BLE gateway script on Shelly devices). The packets take the same way as the messages of the
+     * script, so decoding, encryption and duplicate detection are the same.
+     */
+    private async startBleGatewayAdapter(): Promise<void> {
+        const instance = getBleGatewayAdapterInstance(this.config.bleGatewayAdapterInstance);
+        this.log.info(`[bleGatewayAdapter] Receiving BLE devices through ${instance}`);
+
+        this.bleGatewayAdapter = new BleGatewayClient(this, instance, connected => {
+            if (connected) {
+                this.log.info(`[bleGatewayAdapter] Subscribed to BTHome advertisements at ${instance}`);
+            }
+        });
+
+        await this.bleGatewayAdapter.subscribe(bleGatewayAdapterSubscriptionId, bleGatewayAdapterFilter, packet => {
+            const message = convertBleGatewayPacket(packet, instance);
+            if (message) {
+                this.processBleMessage(message).catch(e =>
+                    this.log.warn(`[bleGatewayAdapter] Unable to process BLE message of ${message.srcBle.mac}: ${e}`),
+                );
+            }
+        });
+    }
+
+    /**
+     * Messages sent to this instance. The device manager registers its own handler for its messages.
+     *
+     * @param obj the message
+     */
+    private onMessage = (obj: ioBroker.Message): void => {
+        // Advertisements of the ble-gateway adapter ('blePacket')
+        this.bleGatewayAdapter?.handleMessage(obj);
     };
 
     /**
@@ -187,6 +236,8 @@ export class ShellyAdapter extends Adapter {
         );
 
     private onStateChange = (id: string, state: ioBroker.State | null | undefined): void => {
+        // The ble-gateway client watches the `alive` state of the gateway to subscribe again after its restart
+        this.bleGatewayAdapter?.handleStateChange(id, state);
         this.deviceManagement?.onStateChange(id, state ?? null);
 
         // Warning, state can be null if it was deleted
@@ -231,6 +282,15 @@ export class ShellyAdapter extends Adapter {
     private onUnload = async (callback: () => void): Promise<void> => {
         this.isUnloaded = true;
         await this.deviceManagement?.destroy();
+
+        if (this.bleGatewayAdapter) {
+            try {
+                await this.bleGatewayAdapter.destroy();
+            } catch (e) {
+                this.log.debug(`[onUnload] Error while unsubscribing from the ble-gateway adapter: ${e}`);
+            }
+            this.bleGatewayAdapter = null;
+        }
 
         if (this.onlineCheckTimeout) {
             this.clearTimeout(this.onlineCheckTimeout);
@@ -621,7 +681,11 @@ export class ShellyAdapter extends Adapter {
 
     private async handleBleMessage(val: unknown): Promise<void> {
         const valTyped = val as {
-            scriptVersion: '1.2' | '1.3' | '1.4.0';
+            /** Version of the Shelly script which forwarded the message */
+            scriptVersion?: '1.2' | '1.3' | '1.4.0';
+            /** Set instead of `scriptVersion` if the message has been received through the ble-gateway adapter */
+            srcAdapter?: 'ble-gateway';
+            /** Shelly device ID or instance of the ble-gateway adapter which received the advertisement */
             src: string;
             srcBle: {
                 mac: string;
@@ -629,14 +693,14 @@ export class ShellyAdapter extends Adapter {
             };
             payload: string;
         };
-        if (valTyped?.scriptVersion && valTyped.src && valTyped.payload) {
+        if ((valTyped?.scriptVersion || valTyped?.srcAdapter) && valTyped.src && valTyped.payload) {
             this.log.debug(
                 `[processBleMessage] Received payload ${JSON.stringify(valTyped.payload)} from ${valTyped.src}`,
             );
 
             // Only major/minor is compared - a patch release of the script stays compatible
             const expectedScriptVersion = bleGatewayScriptVersion.split('.').slice(0, 2).join('.');
-            if (!String(valTyped.scriptVersion).startsWith(expectedScriptVersion)) {
+            if (valTyped.scriptVersion && !String(valTyped.scriptVersion).startsWith(expectedScriptVersion)) {
                 this.log.warn(
                     `[BLE] ${valTyped.srcBle.mac} (via ${valTyped.src}): Script version ${valTyped.scriptVersion} is not supported (expected ${expectedScriptVersion}), see documentation for latest version`,
                 );
@@ -944,14 +1008,19 @@ export class ShellyAdapter extends Adapter {
      * off or moved away does not stay in the list forever.
      *
      * @param mac MAC address of the BLE device
-     * @param src Shelly device id of the gateway which received the message
+     * @param src Shelly device id of the gateway (or instance of the ble-gateway adapter) which received the message
      * @param rssi signal strength reported by the gateway
-     * @param scriptVersion version of the BLE gateway script running on the gateway
+     * @param scriptVersion version of the BLE gateway script running on the gateway, undefined for the ble-gateway adapter
      */
-    private async updateBleReceivedBy(mac: string, src: string, rssi: number, scriptVersion: string): Promise<void> {
+    private async updateBleReceivedBy(
+        mac: string,
+        src: string,
+        rssi: number,
+        scriptVersion: string | undefined,
+    ): Promise<void> {
         try {
             const receivedByState = await this.getStateAsync(`ble.${mac}.receivedBy`);
-            let deviceList: Record<string, { rssi: number; scriptVersion: string; ts: number }> = {};
+            let deviceList: Record<string, { rssi: number; scriptVersion?: string; ts: number }> = {};
             if (typeof receivedByState?.val === 'string' && receivedByState.val) {
                 deviceList = JSON.parse(receivedByState.val);
             }

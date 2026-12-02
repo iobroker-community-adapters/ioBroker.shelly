@@ -22,6 +22,7 @@
     "HTTP Username": "HTTP Username",
     "Http Username and Http Password in section RESTRICTED LOGIN on your Shelly device": "Http Username and Http Password in section RESTRICTED LOGIN on your Shelly device",
     "Ignore timezone mismatch": "Ignore timezone mismatch",
+    "In addition to the BLE gateway script on Shelly devices": "In addition to the BLE gateway script on Shelly devices",
     "Log Debug Messages": "Log debug messages",
     "MQTT Listen IP": "MQTT Listen IP",
     "MQTT Password": "MQTT Password",
@@ -33,6 +34,7 @@
     "Periodically scan network for new Shelly devices via mDNS": "Periodically scan network for new Shelly devices via mDNS",
     "Poll time in seconds": "Poll time in seconds",
     "Port": "Port",
+    "Receive BLE devices through the ble-gateway adapter": "Receive BLE devices through the ble-gateway adapter",
     "Save HTTP responses (for debugging)": "Save HTTP responses (for debugging)",
     "Scan for new devices every X seconds (0 = disabled)": "Scan for new devices every X seconds (0 = disabled)",
     "Shelly devices that shall not be displayed. Enter device id of Shelly like 8B22BD": "Shelly devices that shall not be displayed.. Enter device id of Shelly like 8B22BD",
@@ -40,5 +42,6 @@
     "Update objects even if there is no value change": "Update objects even if there is no value change",
     "User credentials for restricted login": "User credentials for restricted login",
     "Will be used to authenticate against generation 1 devices": "Will be used to authenticate against generation 1 devices",
-    "You have to configure the same password on all devices": "You have to configure the same password on all devices"
+    "You have to configure the same password on all devices": "You have to configure the same password on all devices",
+    "ble-gateway instance": "ble-gateway instance"
 }

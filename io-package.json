@@ -298,6 +298,8 @@
     "qos": 0,
     "coapbind": "0.0.0.0",
     "scanInterval": 0,
+    "bleGatewayAdapter": false,
+    "bleGatewayAdapterInstance": "ble-gateway.0",
     "blacklist": [
       {
         "id": "SHBDUO-1#123456789#2"
