@@ -7,6 +7,7 @@ import { Adapter, type AdapterOptions, I18n } from '@iobroker/adapter-core';
 import { name as packageName } from '../package.json';
 import { BleDecoder } from './lib/ble-decoder';
 import {
+    BleGatewayAdapterRepeatFilter,
     bleGatewayAdapterFilter,
     bleGatewayAdapterSubscriptionId,
     convertBleGatewayPacket,
@@ -176,9 +177,10 @@ export class ShellyAdapter extends Adapter {
             }
         });
 
+        const repeatFilter = new BleGatewayAdapterRepeatFilter();
         await this.bleGatewayAdapter.subscribe(bleGatewayAdapterSubscriptionId, bleGatewayAdapterFilter, packet => {
             const message = convertBleGatewayPacket(packet, instance);
-            if (message) {
+            if (message && !repeatFilter.isRepeat(message)) {
                 this.processBleMessage(message).catch(e =>
                     this.log.warn(`[bleGatewayAdapter] Unable to process BLE message of ${message.srcBle.mac}: ${e}`),
                 );

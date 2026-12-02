@@ -37,6 +37,50 @@ export interface BleGatewayAdapterMessage {
     payload: string;
 }
 
+/** Time within which an identical advertisement of the same device is dropped (milliseconds) */
+export const bleGatewayAdapterRepeatWindowMs = 5000;
+
+/**
+ * Drops repeated advertisements before they reach `processBleMessage()`. The ble-gateway adapter scans
+ * all the time and delivers every repetition of an advertisement, while the Shelly script scans only
+ * about a third of the time. A repetition carries the same payload (incl. the same packet id), so it
+ * would only cost object and state operations before the packet id check discards it.
+ */
+export class BleGatewayAdapterRepeatFilter {
+    private readonly lastPayloads = new Map<string, { payload: string; ts: number }>();
+
+    /**
+     * @param windowMs time within which an identical payload of the same device is a repetition
+     */
+    constructor(private readonly windowMs: number = bleGatewayAdapterRepeatWindowMs) {}
+
+    /**
+     * Whether the message repeats the last one of the same device within the time window
+     *
+     * @param message converted advertisement
+     * @param now current time in milliseconds
+     */
+    isRepeat(message: BleGatewayAdapterMessage, now: number = Date.now()): boolean {
+        const mac = message.srcBle.mac;
+        const last = this.lastPayloads.get(mac);
+        if (last && last.payload === message.payload && now - last.ts < this.windowMs) {
+            return true;
+        }
+
+        if (!last && this.lastPayloads.size >= 1000) {
+            // Forget devices which have not been seen within the window (e.g. devices of the neighbours)
+            for (const [key, value] of this.lastPayloads) {
+                if (now - value.ts >= this.windowMs) {
+                    this.lastPayloads.delete(key);
+                }
+            }
+        }
+        this.lastPayloads.set(mac, { payload: message.payload, ts: now });
+
+        return false;
+    }
+}
+
 /**
  * Instance of the ble-gateway adapter from the configuration, e.g. `ble-gateway.0`
  *

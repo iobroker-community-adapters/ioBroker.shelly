@@ -1,6 +1,7 @@
 const { expect } = require('chai');
 
 const {
+    BleGatewayAdapterRepeatFilter,
     bleGatewayAdapterDefaultInstance,
     bleGatewayAdapterFilter,
     bleGatewayAdapterSubscriptionId,
@@ -54,6 +55,23 @@ describe('Test BLE gateway adapter (ble-gateway)', function () {
             srcBle: { mac: 'aa:bb:cc:dd:ee:ff', rssi: -67 },
             payload: BUTTON_PAYLOAD,
         });
+    });
+
+    it('Drops repeated advertisements within the time window only', function () {
+        const filter = new BleGatewayAdapterRepeatFilter(5000);
+        const first = convertBleGatewayPacket(makePacket(), 'ble-gateway.0');
+        const next = convertBleGatewayPacket(
+            makePacket({ serviceData: [{ uuid: 'fcd2', data: Buffer.from('44002b01643a01', 'hex') }] }),
+            'ble-gateway.0',
+        );
+        const otherDevice = convertBleGatewayPacket(makePacket({ address: '11:22:33:44:55:66' }), 'ble-gateway.0');
+
+        expect(filter.isRepeat(first, 1000)).to.equal(false);
+        expect(filter.isRepeat(first, 3000)).to.equal(true); // repetition
+        expect(filter.isRepeat(otherDevice, 3000)).to.equal(false); // same payload, other device
+        expect(filter.isRepeat(next, 3500)).to.equal(false); // new packet id
+        expect(filter.isRepeat(first, 4000)).to.equal(false); // payload changed back
+        expect(filter.isRepeat(first, 9000)).to.equal(false); // window passed since 4000
     });
 
     it('Uses the configured instance as source', function () {
