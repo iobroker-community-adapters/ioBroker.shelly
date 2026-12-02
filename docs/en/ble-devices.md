@@ -6,6 +6,8 @@ This is the English documentation - [🇩🇪 German version](../de/ble-devices.
 
 You have to create a new script (see below) on a Plus or Pro device (Gen 2+) to get Events in this state as JSON: `shelly.0.<device>.BLE.Event`.
 
+Alternatively (or additionally) the Bluetooth controller of the ioBroker host can receive the BLE devices through the [ble-gateway adapter](#receiving-through-the-ble-gateway-adapter).
+
 Devices status of all known BLE-Devices will be collected in `shelly.0.ble.<macAddress>`. *Feel free to change the name of the device object to identify the device.*
 
 Since adapter version 7.1.0 you will get a list of all devices (JSON object) which received the Bluetooth message in `shelly.0.ble.<macAddress>.receivedBy`. Example format:
@@ -32,7 +34,7 @@ If a BLE device restarts (it begins again with a low packet id and sends its dev
 
 ### Requirements
 
-- A custom script on the Shelly Gen2+ Device (see below, just copy/paste)
+- A custom script on the Shelly Gen2+ Device (see below, just copy/paste) - or the [ble-gateway adapter](#receiving-through-the-ble-gateway-adapter)
 - Shelly BLU device
 - The correct script version for the used adapter version
 
@@ -158,6 +160,35 @@ Shelly.call('Mqtt.GetConfig', '', function (res, err_code, err_msg, ud) {
     init();
 });
 ```
+
+## Receiving through the ble-gateway adapter
+
+Instead of a Shelly with the script above - or in addition to it - the Bluetooth controller of the ioBroker host can receive the BLE devices. The controller is owned by the [ble-gateway adapter](https://github.com/ioBroker/ioBroker.ble-gateway), which shares the received advertisements with other adapters.
+
+1. Install an instance of the ble-gateway adapter and select the Bluetooth controller in its settings (see its documentation for the requirements, e.g. Linux with BlueZ).
+2. In the settings of the shelly instance, tab **Bluetooth map**, enable **Receive BLE devices through the ble-gateway adapter** and select the ble-gateway instance (default `ble-gateway.0`).
+
+The shelly adapter subscribes at the ble-gateway adapter to all advertisements with BTHome service data (service UUID `fcd2`) - the same data the script forwards. They are processed exactly like the messages of the script: the devices appear in `shelly.0.ble.<macAddress>`, encryption keys, the packet id and the restart detection work the same way.
+
+- The instance of the ble-gateway adapter is used where the ID of the receiving Shelly is used otherwise: it is listed in `shelly.0.ble.<macAddress>.receivedBy` (without a script version), shown in the Bluetooth map, and it is the source (`c`) of the states written from its packets.
+- If the ble-gateway adapter and one or more Shellys receive the same advertisement, it is processed only once (same packet id), so a button press is not reported twice. All receivers are listed in `receivedBy`, e.g.:
+
+```json
+{
+  "shelly1pmminig3-3030f9e512ac": {
+    "rssi": -49,
+    "scriptVersion": "1.4.0",
+    "ts": 1714383830316
+  },
+  "ble-gateway.0": {
+    "rssi": -62,
+    "ts": 1714383830420
+  }
+}
+```
+
+- The state `shelly.0.<device>.BLE.Event` exists only for Shellys running the script.
+- If the ble-gateway instance is not running yet or restarts, the shelly adapter subscribes again as soon as it is back.
 
 ## Tested devices
 
