@@ -469,6 +469,7 @@ describe('Test Device Definitions', function () {
                         'button',
                         'indicator',
                         'indicator.alarm.flood',
+                        'indicator.maintenance.unreach',
                         'indicator.reachable',
                         'sensor',
                         'sensor.alarm.fire',

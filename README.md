@@ -242,9 +242,9 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 ### **WORK IN PROGRESS**
 
 - (@GermanBluefox) Corrected the roles of energy counters, apparent power, the current cover position, configuration switches (e.g. eco mode, debug mode, access point) and BLE sensor values, so that visualizations and voice assistants recognize the devices better
-
-### 12.2.0-alpha.8 (2026-11-29)
-
+- (@GermanBluefox) Added state `unreach` to every device, the inverse of `online`, so that visualizations and voice assistants show when a device is not reachable
+- (@GermanBluefox) js-controller 8 lists the MQTT port as used by the instance only if the MQTT server is running. Before, the port was listed in CoAP mode as well, which showed false port conflicts with other adapters
+- (schmi1983) stop the CoAP listener completely when the adapter stops (#1739)
 - (@GermanBluefox) Fixed BLE button presses being reported twice when several gateways receive the same button, e.g. a light toggled on and immediately off again
 - (@GermanBluefox) Fixed high CPU load / MQTT reconnect storm with many devices caused by deleteOldStates() (#1727)
 - (mcm1957) Added new state `mqtt.ip` to show the IP address the device has connected from
