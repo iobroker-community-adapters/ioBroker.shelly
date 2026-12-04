@@ -239,6 +239,10 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
   ### **WORK IN PROGRESS**
 
 -->
+### **WORK IN PROGRESS**
+
+- (@GermanBluefox) js-controller 8 lists the MQTT port as used by the instance only if the MQTT server is running. Before, the port was listed in CoAP mode as well, which showed false port conflicts with other adapters
+
 ### 12.2.0-alpha.8 (2026-11-29)
 
 - (@GermanBluefox) Fixed BLE button presses being reported twice when several gateways receive the same button, e.g. a light toggled on and immediately off again
