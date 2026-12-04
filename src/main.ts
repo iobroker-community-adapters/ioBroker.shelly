@@ -414,6 +414,18 @@ export class ShellyAdapter extends Adapter {
             }
         }
 
+        // The inverse for the type-detector and the visualizations, which read the reachability as UNREACH
+        const idUnreachable = `${deviceId}.unreachable`;
+        const unreachableState = await this.getStateAsync(idUnreachable);
+
+        if (unreachableState) {
+            const prevUnreachable = unreachableState.val === 'true' || unreachableState.val === true;
+
+            if (prevUnreachable !== !effectiveStatus) {
+                await this.setState(idUnreachable, { val: !effectiveStatus, ack: true });
+            }
+        }
+
         // Update connection state
         const oldOnlineDeviceCount = Object.keys(this.onlineDevices).length;
 
@@ -453,6 +465,11 @@ export class ShellyAdapter extends Adapter {
 
             if (onlineState) {
                 await this.setState(idOnline, { val: false, ack: true });
+            }
+
+            const idUnreach = `${deviceId}.unreach`;
+            if (await this.getStateAsync(idUnreach)) {
+                await this.setState(idUnreach, { val: true, ack: true });
             }
 
             await this.extendObject(deviceId, {
