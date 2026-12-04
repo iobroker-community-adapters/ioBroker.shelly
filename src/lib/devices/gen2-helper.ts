@@ -1684,7 +1684,7 @@ function addCover(deviceObj: DeviceDefinition, coverId: number, hasSlat: boolean
         common: {
             name: 'Current Position',
             type: 'number',
-            role: 'value.blind',
+            role: 'level.blind',
             read: true,
             write: true,
             def: 0,
