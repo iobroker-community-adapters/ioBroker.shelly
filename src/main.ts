@@ -415,14 +415,14 @@ export class ShellyAdapter extends Adapter {
         }
 
         // The inverse for the type-detector and the visualizations, which read the reachability as UNREACH
-        const idUnreach = `${deviceId}.unreach`;
-        const unreachState = await this.getStateAsync(idUnreach);
+        const idUnreachable = `${deviceId}.unreachable`;
+        const unreachableState = await this.getStateAsync(idUnreachable);
 
-        if (unreachState) {
-            const prevUnreach = unreachState.val === 'true' || unreachState.val === true;
+        if (unreachableState) {
+            const prevUnreachable = unreachableState.val === 'true' || unreachableState.val === true;
 
-            if (prevUnreach !== !effectiveStatus) {
-                await this.setState(idUnreach, { val: !effectiveStatus, ack: true });
+            if (prevUnreachable !== !effectiveStatus) {
+                await this.setState(idUnreachable, { val: !effectiveStatus, ack: true });
             }
         }
 
