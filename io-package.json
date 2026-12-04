@@ -138,6 +138,7 @@
     },
     "platform": "Javascript/Node.js",
     "mode": "daemon",
+    "declareUsedResources": true,
     "icon": "shelly.png",
     "enabled": false,
     "compact": true,
