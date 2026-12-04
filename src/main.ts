@@ -812,9 +812,9 @@ export class ShellyAdapter extends Adapter {
 
                     const typesList: Record<
                         string,
-                        { type: ioBroker.CommonType; unit?: string; states?: Record<string, string> }
+                        { type: ioBroker.CommonType; role?: string; unit?: string; states?: Record<string, string> }
                     > = {
-                        battery: { type: 'number', unit: '%' },
+                        battery: { type: 'number', role: 'value.battery', unit: '%' },
                         battery_low: { type: 'number' },
                         button: {
                             type: 'number',
@@ -828,24 +828,24 @@ export class ShellyAdapter extends Adapter {
                                 254: 'Hold',
                             },
                         },
-                        dewpoint: { type: 'number', unit: '°C' },
+                        dewpoint: { type: 'number', role: 'value.temperature.dewpoint', unit: '°C' },
                         direction: { type: 'number', unit: '°' },
-                        distance_m: { type: 'number', unit: 'm' },
-                        distance_mm: { type: 'number', unit: 'mm' },
+                        distance_m: { type: 'number', role: 'value.distance', unit: 'm' },
+                        distance_mm: { type: 'number', role: 'value.distance', unit: 'mm' },
                         gust_speed: { type: 'number', unit: 'm/s' },
-                        humidity: { type: 'number', unit: '%' },
-                        illuminance: { type: 'number' },
+                        humidity: { type: 'number', role: 'value.humidity', unit: '%' },
+                        illuminance: { type: 'number', role: 'value.brightness' },
                         light: { type: 'number', states: { 0: 'Dark', 1: 'Twilight', 2: 'Light' } },
                         moisture: { type: 'number', unit: '%' },
                         motion: { type: 'number', states: { 0: 'Clear', 1: 'Detected' } },
-                        precipitation: { type: 'number', unit: 'mm' },
-                        pressure: { type: 'number', unit: 'hPa' },
+                        precipitation: { type: 'number', role: 'value.precipitation', unit: 'mm' },
+                        pressure: { type: 'number', role: 'value.pressure', unit: 'hPa' },
                         rain_status: { type: 'number', states: { 0: 'Not raining', 1: 'Raining' } },
                         rotation: { type: 'number' },
-                        speed: { type: 'number', unit: 'm/s' },
-                        temperature: { type: 'number', unit: '°C' },
-                        uv_index: { type: 'number' },
-                        voltage: { type: 'number', unit: 'V' },
+                        speed: { type: 'number', role: 'value.speed', unit: 'm/s' },
+                        temperature: { type: 'number', role: 'value.temperature', unit: '°C' },
+                        uv_index: { type: 'number', role: 'value.uv' },
+                        voltage: { type: 'number', role: 'value.voltage', unit: 'V' },
                         window: { type: 'number', states: { 0: 'Closed', 1: 'Open' } },
                     };
 
@@ -909,7 +909,7 @@ export class ShellyAdapter extends Adapter {
                                     common: {
                                         name: key,
                                         type: stateType,
-                                        role: 'value',
+                                        role: typesList[typeListKey].role || 'value',
                                         read: true,
                                         write: false,
                                         unit: typesList[typeListKey]?.unit,

@@ -74,7 +74,7 @@ const topacportableevcharger: DeviceDefinition = {
         common: {
             name: 'Session energy consumption',
             type: 'number',
-            role: 'value.energy',
+            role: 'value.energy.consumed',
             unit: 'kWh',
             read: true,
             write: false,
@@ -130,7 +130,7 @@ const topacportableevcharger: DeviceDefinition = {
         common: {
             name: 'Total active energy',
             type: 'number',
-            role: 'value.energy',
+            role: 'value.energy.consumed',
             unit: 'kWh',
             read: true,
             write: false,

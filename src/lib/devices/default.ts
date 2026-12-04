@@ -433,7 +433,7 @@ const defaultsgen1: DeviceDefinition = {
         common: {
             name: 'Eco Mode',
             type: 'boolean',
-            role: 'state',
+            role: 'switch.setting',
             read: true,
             write: true,
         },
@@ -1114,7 +1114,7 @@ const defaultsgen2: DeviceDefinition = {
         common: {
             name: 'Eco Mode',
             type: 'boolean',
-            role: 'state',
+            role: 'switch.setting',
             read: true,
             write: true,
         },
@@ -1224,7 +1224,7 @@ const defaultsgen2: DeviceDefinition = {
         common: {
             name: 'Debug mode',
             type: 'boolean',
-            role: 'state',
+            role: 'switch.enable',
             read: true,
             write: true,
         },
@@ -1246,7 +1246,7 @@ const defaultsgen2: DeviceDefinition = {
         common: {
             name: 'Access point enabled',
             type: 'boolean',
-            role: 'state',
+            role: 'switch.enable',
             read: true,
             write: true,
         },
