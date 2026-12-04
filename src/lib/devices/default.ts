@@ -73,23 +73,6 @@ const defaultsgen1: DeviceDefinition = {
             icon: shellyHelper.getIcon('wifi'),
         },
     },
-    // the inverse of online: the type-detector and the visualizations read the reachability as UNREACH
-    unreach: {
-        coap: {
-            init_funct: self => !self.isOnline(),
-        },
-        mqtt: {
-            init_funct: self => !self.isOnline(),
-        },
-        common: {
-            name: 'Device unreachable',
-            type: 'boolean',
-            role: 'indicator.maintenance.unreach',
-            read: true,
-            write: false,
-            icon: shellyHelper.getIcon('wifi'),
-        },
-    },
     firmware: {
         coap: {
             http_publish: '/status',
@@ -121,6 +104,23 @@ const defaultsgen1: DeviceDefinition = {
             read: false,
             write: true,
             icon: shellyHelper.getIcon('update'),
+        },
+    },
+    // the inverse of online: the type-detector and the visualizations read the reachability as UNREACH
+    unreachable: {
+        coap: {
+            init_funct: self => !self.isOnline(),
+        },
+        mqtt: {
+            init_funct: self => !self.isOnline(),
+        },
+        common: {
+            name: 'Device unreachable',
+            type: 'boolean',
+            role: 'indicator.maintenance.unreach',
+            read: true,
+            write: false,
+            icon: shellyHelper.getIcon('wifi'),
         },
     },
     uptime: {
