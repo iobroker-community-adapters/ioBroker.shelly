@@ -57,6 +57,7 @@ import { shellypro2 } from './devices/gen2/shellypro2';
 import { shellypro2cover } from './devices/gen2/shellypro2cover';
 import { shellypro2pm } from './devices/gen2/shellypro2pm';
 import { shellypro3 } from './devices/gen2/shellypro3';
+import { shellypro3cb } from './devices/gen2/shellypro3cb';
 import { shellypro3em } from './devices/gen2/shellypro3em';
 import { shellypro3em400 } from './devices/gen2/shellypro3em400';
 import { shellypro3em63 } from './devices/gen2/shellypro3em63';
@@ -180,6 +181,7 @@ const devices: Record<string, DeviceDefinition> = {
     shellypro2cover,
     shellypro2pm,
     shellypro3,
+    shellypro3cb,
     shellypro3em,
     shellypro3em400,
     shellypro3em63,
@@ -304,6 +306,7 @@ const deviceGen: Record<string, number> = {
     shellypro2cover: 2,
     shellypro2pm: 2,
     shellypro3: 2,
+    shellypro3cb: 2,
     shellypro3em: 2,
     shellypro3em400: 2,
     shellypro3em63: 2,
@@ -429,6 +432,7 @@ const deviceGroupMap: Record<string, string> = {
     shellypro2cover: 'cover',
     shellypro2pm: 'relay',
     shellypro3: 'relay',
+    shellypro3cb: 'relay',
     shellypro3em: 'meter',
     shellypro3em400: 'meter',
     shellypro3em63: 'meter',
@@ -553,6 +557,7 @@ const deviceIcons: Record<string, string> = {
     shellypro2cover: 'shellypro2cover',
     shellypro2pm: 'shellypro2pm',
     shellypro3: 'shellypro3',
+    shellypro3cb: 'shellypro3cb',
     shellypro3em: 'shellypro3em',
     shellypro3em400: 'shellypro3em400',
     shellypro3em63: 'shellypro3em63',
@@ -678,6 +683,7 @@ const deviceKnowledgeBase: Record<string, string | undefined> = {
     shellypro2cover: 'https://kb.shelly.cloud/knowledge-base/shelly-pro-dual-cover-pm',
     shellypro2pm: 'https://kb.shelly.cloud/knowledge-base/shelly-pro-2pm',
     shellypro3: 'https://kb.shelly.cloud/knowledge-base/shelly-pro-3-v1',
+    shellypro3cb: 'https://kb.shelly.cloud/knowledge-base/shelly-pro-3cb',
     shellypro3em: 'https://kb.shelly.cloud/knowledge-base/shelly-pro-3em',
     shellypro3em400: 'https://kb.shelly.cloud/knowledge-base/shelly-pro-3em-3ct400',
     shellypro3em63: 'https://kb.shelly.cloud/knowledge-base/shelly-pro-3em-3ct63',
@@ -804,6 +810,7 @@ const deviceTypes: Record<string, string[]> = {
     shellypro2cover: ['shellypro2cover'],
     shellypro2pm: ['shellypro2pm'],
     shellypro3: ['shellypro3'],
+    shellypro3cb: ['shellypro3cb'],
     shellypro3em: ['shellypro3em'],
     shellypro3em400: ['shellypro3em400'],
     shellypro3em63: ['shellypro3em63'],

@@ -245,6 +245,180 @@ function addAnalogInput(deviceObj: DeviceDefinition, inputId: number): void {
         },
     };
 }
+
+/**
+ * Adds a generic circuit breaker (CB) definition for Gen 2+ devices
+ * see
+ * https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/CB
+ *
+ * TODO: CB.Set and CB.SetConfig are not yet confirmed by the Shelly API docs,
+ * so all states are read-only for now.
+ *
+ * @param deviceObj
+ * @param cbId
+ */
+function addCB(deviceObj: DeviceDefinition, cbId: number): void {
+    deviceObj[`CB${cbId}.Switch`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/cb:${cbId}`,
+            mqtt_publish_funct: value => JSON.parse(value).output,
+        },
+        common: {
+            name: 'Switch',
+            type: 'boolean',
+            role: 'sensor.switch',
+            read: true,
+            write: false,
+            def: false,
+        },
+    };
+
+    deviceObj[`CB${cbId}.source`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/cb:${cbId}`,
+            mqtt_publish_funct: value => JSON.parse(value).source,
+        },
+        common: {
+            name: 'Source of last command',
+            type: 'string',
+            role: 'text',
+            read: true,
+            write: false,
+        },
+    };
+
+    deviceObj[`CB${cbId}.TotalCycles`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/cb:${cbId}`,
+            mqtt_publish_funct: value => JSON.parse(value).total_cycles,
+        },
+        common: {
+            name: 'Total cycles',
+            type: 'number',
+            role: 'value',
+            read: true,
+            write: false,
+        },
+    };
+
+    deviceObj[`CB${cbId}.Safety`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/cb:${cbId}`,
+            mqtt_publish_funct: value => JSON.parse(value).safety,
+        },
+        common: {
+            name: 'Safety',
+            type: 'boolean',
+            role: 'indicator',
+            read: true,
+            write: false,
+        },
+    };
+
+    deviceObj[`CB${cbId}.Temperature`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/cb:${cbId}`,
+            mqtt_publish_funct: value => JSON.parse(value)?.temperature?.tC,
+        },
+        common: {
+            name: 'Temperature',
+            type: 'number',
+            role: 'value.temperature',
+            read: true,
+            write: false,
+            unit: '°C',
+        },
+    };
+
+    deviceObj[`CB${cbId}.UndervoltageLimit`] = {
+        mqtt: {
+            http_publish: `/rpc/CB.GetConfig?id=${cbId}`,
+            http_publish_funct: value => (value ? JSON.parse(value).undervoltage_limit : undefined),
+        },
+        common: {
+            name: 'Undervoltage limit',
+            type: 'number',
+            role: 'value.voltage',
+            read: true,
+            write: false,
+            unit: 'V',
+        },
+    };
+
+    deviceObj[`CB${cbId}.VoltageLimit`] = {
+        mqtt: {
+            http_publish: `/rpc/CB.GetConfig?id=${cbId}`,
+            http_publish_funct: value => (value ? JSON.parse(value).voltage_limit : undefined),
+        },
+        common: {
+            name: 'Voltage Limit',
+            type: 'number',
+            role: 'value.voltage',
+            read: true,
+            write: false,
+            unit: 'V',
+        },
+    };
+
+    deviceObj[`CB${cbId}.ReactionDelay`] = {
+        mqtt: {
+            http_publish: `/rpc/CB.GetConfig?id=${cbId}`,
+            http_publish_funct: value => (value ? JSON.parse(value).reaction_delay : undefined),
+        },
+        common: {
+            name: 'Reaction delay',
+            type: 'number',
+            role: 'value',
+            read: true,
+            write: false,
+        },
+    };
+
+    deviceObj[`CB${cbId}.VoltageThreshold`] = {
+        mqtt: {
+            http_publish: `/rpc/CB.GetConfig?id=${cbId}`,
+            http_publish_funct: value => (value ? JSON.parse(value).voltage_thr : undefined),
+        },
+        common: {
+            name: 'Voltage threshold',
+            type: 'number',
+            role: 'value.voltage',
+            read: true,
+            write: false,
+            unit: 'V',
+        },
+    };
+
+    deviceObj[`CB${cbId}.AutoRecoveryEnable`] = {
+        mqtt: {
+            http_publish: `/rpc/CB.GetConfig?id=${cbId}`,
+            http_publish_funct: value => (value ? JSON.parse(value).autorecovery_enable : undefined),
+        },
+        common: {
+            name: 'Auto recovery enabled',
+            type: 'boolean',
+            role: 'indicator',
+            read: true,
+            write: false,
+        },
+    };
+
+    deviceObj[`CB${cbId}.AutoRecoveryDelay`] = {
+        mqtt: {
+            http_publish: `/rpc/CB.GetConfig?id=${cbId}`,
+            http_publish_funct: value => (value ? JSON.parse(value).autorecovery_delay : undefined),
+        },
+        common: {
+            name: 'Auto recovery delay',
+            type: 'number',
+            role: 'value.interval',
+            read: true,
+            write: false,
+            unit: 's',
+        },
+    };
+}
+
 /**
  * Adds a generic CCT light definition for Gen 2+ devices
  * see
@@ -8581,8 +8755,9 @@ function addTemperatureSensor(deviceObj: DeviceDefinition, sensorId: number): vo
  *
  * @param deviceObj
  * @param sensorId
+ * @param hasRange
  */
-function addVoltmeterSensor(deviceObj: DeviceDefinition, sensorId: number): void {
+function addVoltmeterSensor(deviceObj: DeviceDefinition, sensorId: number, hasRange = true): void {
     deviceObj[`Voltmeter${sensorId}.ChannelName`] = {
         mqtt: {
             http_publish: `/rpc/Voltmeter.GetConfig?id=${sensorId}`,
@@ -8635,28 +8810,30 @@ function addVoltmeterSensor(deviceObj: DeviceDefinition, sensorId: number): void
         },
     };
 
-    deviceObj[`Voltmeter${sensorId}.Range`] = {
-        mqtt: {
-            http_publish: `/rpc/Voltmeter.GetConfig?id=${sensorId}`,
-            http_publish_funct: value => (value ? JSON.parse(value).range : undefined),
-            mqtt_cmd: '<mqttprefix>/rpc',
-            mqtt_cmd_funct: (value, self) => {
-                return JSON.stringify({
-                    id: self.getNextMsgId(),
-                    src: 'iobroker',
-                    method: 'Voltmeter.SetConfig',
-                    params: { id: sensorId, config: { range: value } },
-                });
+    if (hasRange) {
+        deviceObj[`Voltmeter${sensorId}.Range`] = {
+            mqtt: {
+                http_publish: `/rpc/Voltmeter.GetConfig?id=${sensorId}`,
+                http_publish_funct: value => (value ? JSON.parse(value).range : undefined),
+                mqtt_cmd: '<mqttprefix>/rpc',
+                mqtt_cmd_funct: (value, self) => {
+                    return JSON.stringify({
+                        id: self.getNextMsgId(),
+                        src: 'iobroker',
+                        method: 'Voltmeter.SetConfig',
+                        params: { id: sensorId, config: { range: value } },
+                    });
+                },
             },
-        },
-        common: {
-            name: 'Range',
-            type: 'number',
-            role: 'level',
-            read: true,
-            write: true,
-        },
-    };
+            common: {
+                name: 'Range',
+                type: 'number',
+                role: 'level',
+                read: true,
+                write: true,
+            },
+        };
+    }
 
     deviceObj[`Voltmeter${sensorId}.voltage`] = {
         mqtt: {
@@ -8703,6 +8880,7 @@ function addVoltmeterSensor(deviceObj: DeviceDefinition, sensorId: number): void
 
 export {
     addAnalogInput,
+    addCB,
     addCCT,
     addCounterInput,
     addCover,
