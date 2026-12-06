@@ -7,7 +7,6 @@ import * as datapoints from '../datapoints';
 import { version as adapterVersion } from '../../../package.json';
 import type { ShellyAdapter } from '../../main';
 import type ObjectHelper from '../objectHelper';
-import { registerTcpPort } from '../usedResources';
 
 const INIT_SRC = 'iobroker-init';
 
@@ -1315,13 +1314,11 @@ export class MQTTServer extends BaseServer {
 
         this.server.on('error', error => this.adapter.log.debug(`[MQTT Server] Error in listener: ${error}`));
 
-        this.server.listen(this.adapter.config.port as number, this.adapter.config.bind, undefined, () => {
+        this.server.listen(this.adapter.config.port as number, this.adapter.config.bind, undefined, () =>
             this.adapter.log.debug(
                 `[MQTT Server] Started listener on ${this.adapter.config.bind}:${this.adapter.config.port}`,
-            );
-            // only after the port was really opened, so js-controller 8 shows it as used by this instance
-            void registerTcpPort(this.adapter, Number(this.adapter.config.port), this.adapter.config.bind);
-        });
+            ),
+        );
     }
 
     /**
