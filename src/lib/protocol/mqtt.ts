@@ -1314,11 +1314,19 @@ export class MQTTServer extends BaseServer {
 
         this.server.on('error', error => this.adapter.log.debug(`[MQTT Server] Error in listener: ${error}`));
 
-        this.server.listen(this.adapter.config.port as number, this.adapter.config.bind, undefined, () =>
+        this.server.listen(this.adapter.config.port as number, this.adapter.config.bind, undefined, () => {
             this.adapter.log.debug(
                 `[MQTT Server] Started listener on ${this.adapter.config.bind}:${this.adapter.config.port}`,
-            ),
-        );
+            );
+            // only after the port was really opened, so js-controller 8 shows it as used by this instance
+            try {
+                if (this.supportsFeature('CONTROLLER_USED_RESOURCES') {
+                    await this.registerUsedResource('tcpPort', { port: Number(this.adapter.config.port),  bind: this.adapter.config.bind });
+                }
+            } catch {};
+        });
+        
+        this.server.listen(this.adapter.config.port as number, this.adapter.config.bind, undefined, () =>
     }
 
     /**
