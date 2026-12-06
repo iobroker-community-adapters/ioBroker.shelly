@@ -147,6 +147,7 @@
     "type": "iot-systems",
     "restartAdapters": [],
     "connectionType": "local",
+    "declareUsedResources": true,
     "supportedMessages": {
       "deviceManager": true
     },
