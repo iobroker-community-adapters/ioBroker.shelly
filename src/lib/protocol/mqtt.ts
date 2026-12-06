@@ -1323,7 +1323,10 @@ export class MQTTServer extends BaseServer {
                 if (this.supportsFeature('CONTROLLER_USED_RESOURCES') {
                     await this.registerUsedResource('tcpPort', { port: Number(this.adapter.config.port),  bind: this.adapter.config.bind });
                 }
-            } catch {};
+            }  catch (err: unknown) {
+                 // only an overview for the user, the server works without it
+                adapter.log.warn(`Cannot report the used port ${Number(this.adapter.config.port) / ${this.adapter.config.bind}} to js-controller: ${(err as Error).message}`);
+            }
         });
         
         this.server.listen(this.adapter.config.port as number, this.adapter.config.bind, undefined, () =>
