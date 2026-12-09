@@ -17,7 +17,7 @@
         "@iobroker/types": "^7.2.5",
         "@module-federation/runtime": "^2.9.5",
         "@module-federation/vite": "^1.25.2",
-        "@mui/icons-material": "^9.5.0",
+        "@mui/icons-material": "^9.6.0",
         "@mui/material": "^9.6.0",
         "@originjs/vite-plugin-federation": "^1.4.1",
         "@types/node": "^26.6.11",
