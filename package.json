@@ -46,7 +46,7 @@
     "@iobroker/eslint-config": "^2.3.4",
     "@iobroker/testing": "^6.3.4",
     "@iobroker/types": "^7.2.5",
-    "@tsconfig/node22": "^22.0.6",
+    "@tsconfig/node22": "^22.0.7",
     "@types/bl": "^5.1.4",
     "@types/node": "^22.20.7",
     "@types/tcp-ping": "^0.1.6",
