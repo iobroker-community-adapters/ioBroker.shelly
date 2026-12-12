@@ -56,16 +56,19 @@ describe('MQTT reconnect', function () {
         server?.destroy();
     });
 
+    /** @returns all MQTTClients of the server (object or Map, see #1743) */
+    function allClients() {
+        return server.clients instanceof Map ? [...server.clients.values()] : Object.values(server.clients);
+    }
+
     /** Opens a connection and returns the MQTTClient of the server for it, already identified as the device */
     async function connectDevice() {
-        const before = new Set(Object.values(server.clients));
+        const before = new Set(allClients());
         const socket = net.connect(server.server.address().port, '127.0.0.1');
         sockets.push(socket);
         await new Promise(resolve => socket.once('connect', resolve));
         await wait(100);
-        const client = [...Object.values(server.clients), ...(server.clients.values?.() ?? [])].find(
-            c => !before.has(c),
-        );
+        const client = allClients().find(c => !before.has(c));
         assert.ok(client, 'the connection must have reached the MQTT server');
         client.id = ID;
         client.deviceId = DEVICE_ID;
