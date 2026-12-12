@@ -7,7 +7,6 @@ import * as datapoints from '../datapoints';
 import { version as adapterVersion } from '../../../package.json';
 import type { ShellyAdapter } from '../../main';
 import type ObjectHelper from '../objectHelper';
-import { registerTcpPort } from '../usedResources';
 
 const INIT_SRC = 'iobroker-init';
 
@@ -1319,8 +1318,21 @@ export class MQTTServer extends BaseServer {
             this.adapter.log.debug(
                 `[MQTT Server] Started listener on ${this.adapter.config.bind}:${this.adapter.config.port}`,
             );
-            // only after the port was really opened, so js-controller 8 shows it as used by this instance
-            void registerTcpPort(this.adapter, Number(this.adapter.config.port), this.adapter.config.bind);
+            try {
+                // @ts-expect-error CONTROLLER_USED_RESOURCES not yet published at @iobroker/types
+                if (this.adapter.supportsFeature('CONTROLLER_USED_RESOURCES')) {
+                    // @ts-expect-error registerUsedResourecenot yet published at @iobroker/types
+                    this.adapter.registerUsedResource('tcpPort', {
+                        port: Number(this.adapter.config.port),
+                        bind: this.adapter.config.bind,
+                    }); // only the one on that addres
+                }
+            } catch (err: unknown) {
+                // only an overview for the user, the server works without it
+                this.adapter.log.warn(
+                    `Cannot report the used port ${Number(this.adapter.config.port)} to js-controller: ${(err as Error).message}`,
+                );
+            }
         });
     }
 

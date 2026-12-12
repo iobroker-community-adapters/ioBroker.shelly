@@ -138,7 +138,6 @@
     },
     "platform": "Javascript/Node.js",
     "mode": "daemon",
-    "declareUsedResources": true,
     "icon": "shelly.png",
     "enabled": false,
     "compact": true,
@@ -148,6 +147,7 @@
     "type": "iot-systems",
     "restartAdapters": [],
     "connectionType": "local",
+    "declareUsedResources": true,
     "supportedMessages": {
       "deviceManager": true
     },
