@@ -96,14 +96,24 @@ class MQTTClient extends BaseClient {
             const name = self.getId();
             if (name) {
                 const previous = this.clientlist[name];
-                if (previous) {
+                // Register the new client first, so the old one knows that it was replaced
+                this.clientlist[name] = self;
+                if (previous && previous !== self) {
                     previous
                         .destroy()
                         .catch((e: unknown) => previous.adapter.log.error(`[MQTT] destroy failed: ${String(e)}`));
                 }
-                this.clientlist[name] = self;
             }
         }
+    }
+
+    /**
+     * A client is current as long as no newer connection of the same device was registered.
+     */
+    protected isCurrentClient(): boolean {
+        const name = this.getId();
+        const current = name ? MQTTClient.clientlist?.[name] : undefined;
+        return !current || current === this;
     }
 
     /**
@@ -465,8 +475,12 @@ class MQTTClient extends BaseClient {
             );
         }
 
-        // Update MQTT connection state before super.destroy() triggers deviceStatusUpdate(false)
-        void this.adapter.mqttConnectionUpdate(this.getDeviceId(), false);
+        // Update MQTT connection state before super.destroy() triggers deviceStatusUpdate(false).
+        // A connection which was already replaced by a newer one of the same device must not do this,
+        // otherwise the device stays offline although the new connection is up.
+        if (this.isCurrentClient()) {
+            void this.adapter.mqttConnectionUpdate(this.getDeviceId(), false);
+        }
 
         super.destroy();
         this.adapter.log.debug(`[MQTT] Destroying`);

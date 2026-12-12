@@ -354,6 +354,14 @@ export class BaseClient implements ShellyClient {
     }
 
     /**
+     * Whether this client is the current connection of its device. Only the current client may mark
+     * the device offline when it is destroyed.
+     */
+    protected isCurrentClient(): boolean {
+        return true;
+    }
+
+    /**
      * Serial id of the Shelly device
      * Example: shellyplug-s-12345
      */
@@ -1555,9 +1563,11 @@ export class BaseClient implements ShellyClient {
 
     destroy(): void {
         this.adapter.log.debug(`[BaseClient] Destroying ${this.getLogInfo()}`);
-        this.adapter
-            .deviceStatusUpdate(this.getDeviceId(), false) // Device offline
-            .catch((e: unknown) => this.adapter.log.error(`[BaseClient] deviceStatusUpdate failed: ${String(e)}`));
+        if (this.isCurrentClient()) {
+            this.adapter
+                .deviceStatusUpdate(this.getDeviceId(), false) // Device offline
+                .catch((e: unknown) => this.adapter.log.error(`[BaseClient] deviceStatusUpdate failed: ${String(e)}`));
+        }
 
         if (this.httpIoBrokerStateTimeout) {
             clearTimeout(this.httpIoBrokerStateTimeout);
