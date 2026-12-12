@@ -105,6 +105,7 @@ Please connect your devices directly to your (W)LAN and use a classic WLAN Repea
 | Shelly Pro 2 (shellypro2)                      | ❌   | >= v5.2.0  |
 | Shelly Pro 2 PM (shellypro2pm) (2)             | ❌   | >= v5.2.0  |
 | Shelly Pro 3 (shellypro3)                      | ❌   | >= v6.2.0  |
+| Shelly Pro 3CB (shellypro3cb)                  | ❌   | >= v12.2.0 |
 | Shelly Pro 3 EM (shellypro3em) (3)             | ❌   | >= v6.4.0  |
 | Shelly Pro 3 EM (400A) (shellypro3em400) (3)   | ❌   | >= v10.4.1 |
 | Shelly Pro 3 EM 63 (shellypro3em63) (3)        | ❌   | >= v9.1.0  |
@@ -239,6 +240,10 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
   ### **WORK IN PROGRESS**
 
 -->
+### **WORK IN PROGRESS**
+
+* (GermanBluefox) Support for Shelly Pro 3CB added (#1229)
+
 ### 12.2.0-alpha.9 (2026-12-04)
 
 - (@GermanBluefox) Corrected the roles of energy counters, apparent power, the current cover position, configuration switches (e.g. eco mode, debug mode, access point) and BLE sensor values, so that visualizations and voice assistants recognize the devices better
