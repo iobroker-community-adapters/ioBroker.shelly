@@ -213,7 +213,11 @@ export class BaseClient implements ShellyClient {
                 // retry. Firmware 2.x manages nonces per RFC 7616 and may answer an authenticated request
                 // with "401 stale=true" once a nonce expires - in that case retry once with the fresh nonce
                 // instead of treating it as a credential error.
-                const attempt = (config: AxiosRequestConfig, staleRetriesLeft: number): void => {
+                const attempt = (
+                    config: AxiosRequestConfig,
+                    staleRetriesLeft: number,
+                    authRetriesLeft: number,
+                ): void => {
                     axios(config)
                         .then(response => {
                             this.adapter.log.silly(
@@ -238,6 +242,18 @@ export class BaseClient implements ShellyClient {
                             // Already authenticated and the device still rejects with a non-stale nonce
                             // -> genuine credential error. Also stop once the stale retries are exhausted.
                             if (wasAuthenticated && (!isStale || staleRetriesLeft <= 0)) {
+                                // Battery powered devices (e.g. H&T Gen3) sometimes reject a valid authenticated
+                                // request right after waking up - retry once with a fresh challenge after a short delay
+                                if (!isStale && authRetriesLeft > 0) {
+                                    this.adapter.log.debug(
+                                        `[requestAsync] Authentication rejected by ${this.getLogInfo()} "${url}" - retrying with a fresh challenge in 2 seconds`,
+                                    );
+                                    setTimeout(
+                                        () => attempt(axiosRequestObj, staleRetriesLeft, authRetriesLeft - 1),
+                                        2000,
+                                    );
+                                    return;
+                                }
                                 reject(err instanceof Error ? err : new Error(String(err)));
                                 return;
                             }
@@ -246,11 +262,12 @@ export class BaseClient implements ShellyClient {
                             attempt(
                                 { ...axiosRequestObj, headers: { Authorization: authorization } },
                                 wasAuthenticated ? staleRetriesLeft - 1 : staleRetriesLeft,
+                                authRetriesLeft,
                             );
                         });
                 };
 
-                attempt(axiosRequestObj, 1);
+                attempt(axiosRequestObj, 1, 1);
             }
         });
     }
