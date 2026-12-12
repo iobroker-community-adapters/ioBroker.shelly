@@ -521,7 +521,7 @@ const shellydimmer: DeviceDefinition = {
         common: {
             name: 'Factory reset by switch',
             type: 'boolean',
-            role: 'state',
+            role: 'switch.enable',
             read: true,
             write: true,
         },

@@ -1323,11 +1323,26 @@ export class MQTTServer extends BaseServer {
 
         this.server.on('error', error => this.adapter.log.debug(`[MQTT Server] Error in listener: ${error}`));
 
-        this.server.listen(this.adapter.config.port as number, this.adapter.config.bind, undefined, () =>
+        this.server.listen(this.adapter.config.port as number, this.adapter.config.bind, undefined, () => {
             this.adapter.log.debug(
                 `[MQTT Server] Started listener on ${this.adapter.config.bind}:${this.adapter.config.port}`,
-            ),
-        );
+            );
+            try {
+                // @ts-expect-error CONTROLLER_USED_RESOURCES not yet published at @iobroker/types
+                if (this.adapter.supportsFeature('CONTROLLER_USED_RESOURCES')) {
+                    // @ts-expect-error registerUsedResourecenot yet published at @iobroker/types
+                    this.adapter.registerUsedResource('tcpPort', {
+                        port: Number(this.adapter.config.port),
+                        bind: this.adapter.config.bind,
+                    }); // only the one on that addres
+                }
+            } catch (err: unknown) {
+                // only an overview for the user, the server works without it
+                this.adapter.log.warn(
+                    `Cannot report the used port ${Number(this.adapter.config.port)} to js-controller: ${(err as Error).message}`,
+                );
+            }
+        });
     }
 
     /**
