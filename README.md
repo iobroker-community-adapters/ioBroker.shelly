@@ -239,8 +239,9 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
   ### **WORK IN PROGRESS**
 
 -->
-### 12.2.0-alpha.9 (2026-12-04)
+### **WORK IN PROGRESS**
 
+- (Schimi1983) MQTT devices which connect via the same IP address (e.g. behind a range extender) no longer disturb each other
 - (@GermanBluefox) Corrected the roles of energy counters, apparent power, the current cover position, configuration switches (e.g. eco mode, debug mode, access point) and BLE sensor values, so that visualizations and voice assistants recognize the devices better
 - (@GermanBluefox) Added state `unreach` to every device, the inverse of `online`, so that visualizations and voice assistants show when a device is not reachable
 - (schmi1983) stop the CoAP listener completely when the adapter stops (#1739)
