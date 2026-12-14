@@ -238,6 +238,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
   Placeholder for the next version (at the beginning of the line):
   ### **WORK IN PROGRESS**
 
+- (Schimi1983) Fixed: HTTP polling could run twice per device or continue after the connection was closed (#1738)
 -->
 ### **WORK IN PROGRESS**
 
