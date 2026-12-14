@@ -439,6 +439,7 @@ describe('Test Device Definitions', function () {
                         'state',
                         'value',
                         'value.battery',
+                        'value.blind',
                         'value.brightness',
                         'value.current',
                         'value.energy',
@@ -453,6 +454,7 @@ describe('Test Device Definitions', function () {
                         'value.interval',
                         'value.power',
                         'value.power.active',
+                        'value.power.apparent',
                         'value.power.consumed',
                         'value.power.produced',
                         'value.power.reactive',
@@ -467,6 +469,7 @@ describe('Test Device Definitions', function () {
                         'button',
                         'indicator',
                         'indicator.alarm.flood',
+                        'indicator.maintenance.unreach',
                         'indicator.reachable',
                         'sensor',
                         'sensor.alarm.fire',
@@ -478,6 +481,7 @@ describe('Test Device Definitions', function () {
                         'switch',
                         'switch.enable',
                         'switch.lock.window',
+                        'switch.setting',
                     ];
                 } else if (state.common.type === 'string') {
                     validRoles = [
@@ -507,6 +511,8 @@ describe('Test Device Definitions', function () {
                     'value.battery': ['%'],
                     'value.voltage': ['V'],
                     'value.power': ['W', 'kW', 'VA', 'kVA'],
+                    'value.power.apparent': ['VA', 'kVA'],
+                    'value.blind': ['%'],
                     'value.frequency': ['Hz'],
                     'value.power.consumption': ['Wh', 'Wmin', 'kWh'],
                     'value.power.reactive': ['VAR'],
