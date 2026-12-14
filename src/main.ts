@@ -48,6 +48,8 @@ export class ShellyAdapter extends Adapter {
     private onlineCheckIsStartup = true;
     private readonly eventEmitter: EventEmitter = new EventEmitter();
     private readonly bleDecoder: BleDecoder = new BleDecoder();
+    /** Last pending BLE message per BLE device (mac), so that the messages of one device are processed in order. */
+    private bleQueues: Record<string, Promise<void>> = {};
     public isUnloaded = false;
     private readonly objectHelper: ObjectHelper;
 
@@ -412,6 +414,18 @@ export class ShellyAdapter extends Adapter {
             }
         }
 
+        // The inverse for the type-detector and the visualizations, which read the reachability as UNREACH
+        const idUnreachable = `${deviceId}.unreachable`;
+        const unreachableState = await this.getStateAsync(idUnreachable);
+
+        if (unreachableState) {
+            const prevUnreachable = unreachableState.val === 'true' || unreachableState.val === true;
+
+            if (prevUnreachable !== !effectiveStatus) {
+                await this.setState(idUnreachable, { val: !effectiveStatus, ack: true });
+            }
+        }
+
         // Update connection state
         const oldOnlineDeviceCount = Object.keys(this.onlineDevices).length;
 
@@ -451,6 +465,11 @@ export class ShellyAdapter extends Adapter {
 
             if (onlineState) {
                 await this.setState(idOnline, { val: false, ack: true });
+            }
+
+            const idUnreach = `${deviceId}.unreach`;
+            if (await this.getStateAsync(idUnreach)) {
+                await this.setState(idUnreach, { val: true, ack: true });
             }
 
             await this.extendObject(deviceId, {
@@ -592,7 +611,32 @@ export class ShellyAdapter extends Adapter {
         return { model: 'Bluetooth', icon: 'ble-button1' };
     }
 
-    public async processBleMessage(val: unknown): Promise<void> {
+    /**
+     * Process a BLE message received by a gateway. Several gateways usually forward the same
+     * advertisement within a few milliseconds. The messages of one BLE device are processed one after
+     * another, otherwise all of them could read the old packet id before the first one stored the new
+     * one, and an event like a button press would be set several times.
+     *
+     * @param val the parsed message of the gateway script
+     */
+    public processBleMessage(val: unknown): Promise<void> {
+        const mac = (val as { srcBle?: { mac?: string } } | null)?.srcBle?.mac;
+        if (!mac) {
+            return this.handleBleMessage(val);
+        }
+        const previous = this.bleQueues[mac] ?? Promise.resolve(); // This is a dummy to initialize queue
+        const current = previous.catch(() => {}).then(() => this.handleBleMessage(val));
+        this.bleQueues[mac] = current;
+        const cleanup = (): void => {
+            if (this.bleQueues[mac] === current) {
+                delete this.bleQueues[mac];
+            }
+        };
+        void current.then(cleanup, cleanup);
+        return current;
+    }
+
+    private async handleBleMessage(val: unknown): Promise<void> {
         const valTyped = val as {
             scriptVersion: '1.2' | '1.3' | '1.4.0';
             src: string;
@@ -768,9 +812,9 @@ export class ShellyAdapter extends Adapter {
 
                     const typesList: Record<
                         string,
-                        { type: ioBroker.CommonType; unit?: string; states?: Record<string, string> }
+                        { type: ioBroker.CommonType; role?: string; unit?: string; states?: Record<string, string> }
                     > = {
-                        battery: { type: 'number', unit: '%' },
+                        battery: { type: 'number', role: 'value.battery', unit: '%' },
                         battery_low: { type: 'number' },
                         button: {
                             type: 'number',
@@ -784,24 +828,24 @@ export class ShellyAdapter extends Adapter {
                                 254: 'Hold',
                             },
                         },
-                        dewpoint: { type: 'number', unit: '°C' },
+                        dewpoint: { type: 'number', role: 'value.temperature.dewpoint', unit: '°C' },
                         direction: { type: 'number', unit: '°' },
-                        distance_m: { type: 'number', unit: 'm' },
-                        distance_mm: { type: 'number', unit: 'mm' },
+                        distance_m: { type: 'number', role: 'value.distance', unit: 'm' },
+                        distance_mm: { type: 'number', role: 'value.distance', unit: 'mm' },
                         gust_speed: { type: 'number', unit: 'm/s' },
-                        humidity: { type: 'number', unit: '%' },
-                        illuminance: { type: 'number' },
+                        humidity: { type: 'number', role: 'value.humidity', unit: '%' },
+                        illuminance: { type: 'number', role: 'value.brightness' },
                         light: { type: 'number', states: { 0: 'Dark', 1: 'Twilight', 2: 'Light' } },
                         moisture: { type: 'number', unit: '%' },
                         motion: { type: 'number', states: { 0: 'Clear', 1: 'Detected' } },
-                        precipitation: { type: 'number', unit: 'mm' },
-                        pressure: { type: 'number', unit: 'hPa' },
+                        precipitation: { type: 'number', role: 'value.precipitation', unit: 'mm' },
+                        pressure: { type: 'number', role: 'value.pressure', unit: 'hPa' },
                         rain_status: { type: 'number', states: { 0: 'Not raining', 1: 'Raining' } },
                         rotation: { type: 'number' },
-                        speed: { type: 'number', unit: 'm/s' },
-                        temperature: { type: 'number', unit: '°C' },
-                        uv_index: { type: 'number' },
-                        voltage: { type: 'number', unit: 'V' },
+                        speed: { type: 'number', role: 'value.speed', unit: 'm/s' },
+                        temperature: { type: 'number', role: 'value.temperature', unit: '°C' },
+                        uv_index: { type: 'number', role: 'value.uv' },
+                        voltage: { type: 'number', role: 'value.voltage', unit: 'V' },
                         window: { type: 'number', states: { 0: 'Closed', 1: 'Open' } },
                     };
 
@@ -865,7 +909,7 @@ export class ShellyAdapter extends Adapter {
                                     common: {
                                         name: key,
                                         type: stateType,
-                                        role: 'value',
+                                        role: typesList[typeListKey].role || 'value',
                                         read: true,
                                         write: false,
                                         unit: typesList[typeListKey]?.unit,

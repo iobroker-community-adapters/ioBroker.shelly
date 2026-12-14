@@ -239,8 +239,13 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
   ### **WORK IN PROGRESS**
 
 -->
-### 12.2.0-alpha.7 (2026-11-26)
+### **WORK IN PROGRESS**
 
+- (Schimi1983) MQTT devices which connect via the same IP address (e.g. behind a range extender) no longer disturb each other
+- (@GermanBluefox) Corrected the roles of energy counters, apparent power, the current cover position, configuration switches (e.g. eco mode, debug mode, access point) and BLE sensor values, so that visualizations and voice assistants recognize the devices better
+- (@GermanBluefox) Added state `unreach` to every device, the inverse of `online`, so that visualizations and voice assistants show when a device is not reachable
+- (schmi1983) stop the CoAP listener completely when the adapter stops (#1739)
+- (@GermanBluefox) Fixed BLE button presses being reported twice when several gateways receive the same button, e.g. a light toggled on and immediately off again
 - (@GermanBluefox) Fixed high CPU load / MQTT reconnect storm with many devices caused by deleteOldStates() (#1727)
 - (mcm1957) Added new state `mqtt.ip` to show the IP address the device has connected from
 - (typhosj) Added support for shelly range extender (Gen 2+ only)
