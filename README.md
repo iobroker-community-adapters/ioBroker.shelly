@@ -238,6 +238,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
   Placeholder for the next version (at the beginning of the line):
   ### **WORK IN PROGRESS**
 
+- (Schimi1983) Gen 2+: fewer HTTP requests while polling - requests are bundled and the configuration is only read when it changed (#1750)
 -->
 ### **WORK IN PROGRESS**
 
