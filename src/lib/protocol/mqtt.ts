@@ -488,6 +488,12 @@ class MQTTClient extends BaseClient {
             void this.adapter.mqttConnectionUpdate(this.getDeviceId(), false);
         }
 
+        // Forget this client - but only if it was not already replaced by a newer connection
+        const name = this.getId();
+        if (name && MQTTClient.clientlist?.[name] === this) {
+            delete MQTTClient.clientlist[name];
+        }
+
         super.destroy(this.authenticated);
         this.adapter.log.debug(`[MQTT] Destroying`);
 
@@ -1295,8 +1301,11 @@ class MQTTClient extends BaseClient {
 export class MQTTServer extends BaseServer {
     /** The TCP server accepting MQTT connections. */
     private server: net.Server = new net.Server();
-    /** Active MQTT clients keyed by remote address. */
-    private clients: Record<string, MQTTClient> = {};
+    /**
+     * Active MQTT clients per TCP connection. Several devices can share one remote address
+     * (range extender, NAT), so the address must not be used as key.
+     */
+    private clients: Map<net.Socket, MQTTClient> = new Map();
 
     constructor(adapter: ShellyAdapter, objectHelper: ObjectHelper, eventEmitter: EventEmitter) {
         super(adapter, objectHelper, eventEmitter);
@@ -1307,7 +1316,7 @@ export class MQTTServer extends BaseServer {
             this.adapter.log.debug(`[MQTT Server] New connection from ${stream.remoteAddress}`);
 
             const client = new MQTTClient(this.adapter, this.objectHelper, this.eventEmitter, stream);
-            this.clients[stream.remoteAddress ?? ''] = client;
+            this.clients.set(stream, client);
 
             stream.on('timeout', () => {
                 this.adapter.log.debug(`[MQTT Server] Timeout for ${stream.remoteAddress} (${client.getLogInfo()})`);
@@ -1337,7 +1346,7 @@ export class MQTTServer extends BaseServer {
 
             stream.on('close', () => {
                 this.adapter.log.debug(`[MQTT Server] Close for ${stream.remoteAddress} (${client.getLogInfo()})`);
-                delete this.clients[stream.remoteAddress ?? ''];
+                this.clients.delete(stream);
             });
 
             stream.on('end', () => {
@@ -1350,11 +1359,26 @@ export class MQTTServer extends BaseServer {
 
         this.server.on('error', error => this.adapter.log.debug(`[MQTT Server] Error in listener: ${error}`));
 
-        this.server.listen(this.adapter.config.port as number, this.adapter.config.bind, undefined, () =>
+        this.server.listen(this.adapter.config.port as number, this.adapter.config.bind, undefined, () => {
             this.adapter.log.debug(
                 `[MQTT Server] Started listener on ${this.adapter.config.bind}:${this.adapter.config.port}`,
-            ),
-        );
+            );
+            try {
+                // @ts-expect-error CONTROLLER_USED_RESOURCES not yet published at @iobroker/types
+                if (this.adapter.supportsFeature('CONTROLLER_USED_RESOURCES')) {
+                    // @ts-expect-error registerUsedResourecenot yet published at @iobroker/types
+                    this.adapter.registerUsedResource('tcpPort', {
+                        port: Number(this.adapter.config.port),
+                        bind: this.adapter.config.bind,
+                    }); // only the one on that addres
+                }
+            } catch (err: unknown) {
+                // only an overview for the user, the server works without it
+                this.adapter.log.warn(
+                    `Cannot report the used port ${Number(this.adapter.config.port)} to js-controller: ${(err as Error).message}`,
+                );
+            }
+        });
     }
 
     /**
@@ -1364,18 +1388,26 @@ export class MQTTServer extends BaseServer {
      * @param deviceId ioBroker device id, e.g. `SNSN-0013A#a1b2c3#1`
      */
     getClientByDeviceId(deviceId: string): MQTTClient | undefined {
-        return Object.values(this.clients).find(client => client.getDeviceId() === deviceId);
+        for (const client of this.clients.values()) {
+            // a client which is being destroyed stays in the map until its socket is closed -
+            // after a reconnect the new connection of the device is the right one
+            if (client.getDeviceId() === deviceId && !client.destroying) {
+                return client;
+            }
+        }
+        return undefined;
     }
 
     destroy(): void {
         super.destroy();
         this.adapter.log.debug(`[MQTT Server] Destroying`);
 
-        for (const i in this.clients) {
-            this.clients[i]
+        for (const client of this.clients.values()) {
+            client
                 .destroy()
                 .catch((e: unknown) => this.adapter.log.error(`[MQTT Server] destroy failed: ${String(e)}`));
         }
+        this.clients.clear();
         this.server.close();
     }
 }
