@@ -238,6 +238,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
   Placeholder for the next version (at the beginning of the line):
   ### **WORK IN PROGRESS**
 
+- (Schimi1983) Fixed: MQTT commands with QoS 1/2 failed after 65535 messages (#1736)
 -->
 ### **WORK IN PROGRESS**
 
