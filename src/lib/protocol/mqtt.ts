@@ -849,6 +849,17 @@ class MQTTClient extends BaseClient {
         return undefined;
     }
 
+    /**
+     * Tells the adapter how the login of the client ended, for the system health of admin
+     *
+     * @param clientId the client id sent by the device
+     * @param result `ok` - accepted, `unknown` - not a known device, `login` - wrong user or password
+     */
+    emitMqttLogin(clientId: string | undefined, result: 'ok' | 'unknown' | 'login'): void {
+        const ip = this.stream?.remoteAddress ?? '';
+        this.eventEmitter.emit('mqttLogin', clientId || ip, ip, result);
+    }
+
     listener(): void {
         // client connected
         this.client.on('connect', async packet => {
@@ -866,6 +877,7 @@ class MQTTClient extends BaseClient {
 
                     const ip = this.stream?.remoteAddress ?? null;
                     this.connectIp = ip ?? undefined;
+                    this.emitMqttLogin(packet.clientId, 'ok');
 
                     this.adapter.log.info(`[MQTT] Device with client id "${packet.clientId}" connected from ${ip}`);
                     this.initializing = true;
@@ -1081,6 +1093,7 @@ class MQTTClient extends BaseClient {
                             `[MQTT] Wrong MQTT authentication of client "${packet.clientId}": Incorrect password`,
                         );
                     }
+                    this.emitMqttLogin(packet.clientId, 'login');
 
                     try {
                         this.client.connack({ returnCode: 4 });
@@ -1097,6 +1110,7 @@ class MQTTClient extends BaseClient {
                 this.adapter.log.error(
                     `[MQTT] DO NOT CHANGE THE CLIENT-ID OF YOUR SHELLY DEVICES (see adapter documentation for details)`,
                 );
+                this.emitMqttLogin(packet.clientId, 'unknown');
 
                 try {
                     this.client.connack({ returnCode: 4 });
@@ -1371,6 +1385,11 @@ export class MQTTServer extends BaseServer {
                 );
             }
         });
+    }
+
+    /** The connected clients, without the ones being destroyed */
+    getClients(): MQTTClient[] {
+        return [...this.clients.values()].filter(client => !client.destroying);
     }
 
     /**

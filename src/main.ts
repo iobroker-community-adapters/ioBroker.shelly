@@ -8,6 +8,13 @@ import { name as packageName } from '../package.json';
 import { BleDecoder } from './lib/ble-decoder';
 import { bleGatewayScriptVersion } from './lib/ble-gateway-script';
 import DeviceManagement from './lib/deviceManager';
+import {
+    healthFindings,
+    trackMqttLogin,
+    type HealthDevice,
+    type HealthFinding,
+    type MqttRejection,
+} from './lib/health';
 import ObjectHelper from './lib/objectHelper';
 import { CoAPServer } from './lib/protocol/coap';
 import type { BaseClient } from './lib/protocol/base';
@@ -50,6 +57,8 @@ export class ShellyAdapter extends Adapter {
     private readonly bleDecoder: BleDecoder = new BleDecoder();
     /** Last pending BLE message per BLE device (mac), so that the messages of one device are processed in order. */
     private bleQueues: Record<string, Promise<void>> = {};
+    /** MQTT clients that were turned away recently, by client id: reported to the system health of admin */
+    private readonly mqttRejected: Record<string, MqttRejection> = {};
     public isUnloaded = false;
     private readonly objectHelper: ObjectHelper;
 
@@ -66,6 +75,12 @@ export class ShellyAdapter extends Adapter {
         this.on('objectChange', this.onObjectChange);
         this.on('fileChange', this.onFileChange);
         this.on('unload', this.onUnload);
+        // the device manager handles its own messages (dm:...) itself
+        this.on('message', this.onMessage);
+
+        this.eventEmitter.on('mqttLogin', (clientId: string, ip: string, result: 'ok' | MqttRejection['reason']) =>
+            trackMqttLogin(this.mqttRejected, clientId, ip, result),
+        );
     }
 
     private onReady = async (): Promise<void> => {
@@ -224,6 +239,37 @@ export class ShellyAdapter extends Adapter {
 
     private onFileChange = (id: string, fileName: string, size: number | null): void =>
         this.log.debug(`[onFileChange]: id: ${id}, fileName: ${fileName}, size: ${size}`);
+
+    private onMessage = (obj: ioBroker.Message): void => {
+        if (obj?.command === 'getHealth' && obj.callback) {
+            // the system health of admin: from what is known now, without asking the devices
+            this.sendTo(obj.from, obj.command, this.getHealthFindings(), obj.callback);
+        }
+    };
+
+    /** What the adapter reports to the system health of admin */
+    private getHealthFindings(): HealthFinding[] {
+        const describe = (client: BaseClient, id: string): HealthDevice => ({
+            id,
+            name: client.getId() || client.deviceId || '',
+            ip: client.getIP() ?? '',
+        });
+        const coapClients = Object.values(this.serverCoap?.clients ?? {});
+        const loginRejected: HealthDevice[] = [];
+        for (const client of [...(this.serverMqtt?.getClients() ?? []), ...coapClients]) {
+            const deviceId = client.getDeviceId();
+            if (client.httpLoginRejected && deviceId) {
+                loginRejected.push(describe(client, `${this.namespace}.${deviceId}`));
+            }
+        }
+        return healthFindings({
+            loginRejected,
+            unknownCoap: coapClients
+                .filter(client => client.deviceId && !client.deviceExists())
+                .map(client => describe(client, client.deviceId ?? '')),
+            mqttRejected: this.mqttRejected,
+        });
+    }
 
     /**
      * @param callback
