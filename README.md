@@ -244,6 +244,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 - (hanneshoerti) Fixed HTTP polling of Gen2+ devices with authentication enabled when the request contains quoted parameters (e.g. owner/role addressing of virtual components) - the device rejected every request (#1800)
 - (Schimi1983) Gen 2+: the new state `unreachable` stayed `true` although the device was online - it was named `unreach` there and was never updated. The old `unreach` states are removed automatically (#1802)
 - (Schimi1983) MQTT devices which connect via the same IP address (e.g. behind a range extender) no longer disturb each other
+- (Schimi1983) MQTT devices no longer stay offline after a reconnect when the old connection is closed late (#1793)
 - (@GermanBluefox) Corrected the roles of energy counters, apparent power, the current cover position, configuration switches (e.g. eco mode, debug mode, access point) and BLE sensor values, so that visualizations and voice assistants recognize the devices better
 - (@GermanBluefox) Added state `unreachable` to every device, the inverse of `online`, so that visualizations and voice assistants show when a device is not reachable
 - (schmi1983) stop the CoAP listener completely when the adapter stops (#1739)
