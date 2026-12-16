@@ -238,11 +238,12 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
   Placeholder for the next version (at the beginning of the line):
   ### **WORK IN PROGRESS**
 
-- (Schimi1983) Fixed: MQTT commands with QoS 1/2 failed after 65535 messages (#1736)
 -->
 ### **WORK IN PROGRESS**
 
 - (Schimi1983) Fixed: HTTP polling could run twice per device or continue after the connection was closed (#1738)
+- (Schimi1983) Fixed: event listeners of closed connections were not removed (#1735)
+- (Schimi1983) Fixed: MQTT commands with QoS 1/2 failed after 65535 messages (#1736)
 - (hanneshoerti) Fixed HTTP polling of Gen2+ devices with authentication enabled when the request contains quoted parameters (e.g. owner/role addressing of virtual components) - the device rejected every request (#1800)
 - (Schimi1983) Gen 2+: the new state `unreachable` stayed `true` although the device was online - it was named `unreach` there and was never updated. The old `unreach` states are removed automatically (#1802)
 - (Schimi1983) MQTT devices which connect via the same IP address (e.g. behind a range extender) no longer disturb each other
