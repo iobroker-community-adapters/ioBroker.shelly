@@ -95,14 +95,24 @@ class MQTTClient extends BaseClient {
             const name = self.getId();
             if (name) {
                 const previous = this.clientlist[name];
-                if (previous) {
+                // Register the new client first, so the old one knows that it was replaced
+                this.clientlist[name] = self;
+                if (previous && previous !== self) {
                     previous
                         .destroy()
                         .catch((e: unknown) => previous.adapter.log.error(`[MQTT] destroy failed: ${String(e)}`));
                 }
-                this.clientlist[name] = self;
             }
         }
+    }
+
+    /**
+     * A client is current as long as no newer connection of the same device was registered.
+     */
+    protected isCurrentClient(): boolean {
+        const name = this.getId();
+        const current = name ? MQTTClient.clientlist?.[name] : undefined;
+        return !current || current === this;
     }
 
     /**
@@ -467,8 +477,12 @@ class MQTTClient extends BaseClient {
             );
         }
 
-        // Update MQTT connection state before super.destroy() triggers deviceStatusUpdate(false)
-        void this.adapter.mqttConnectionUpdate(this.getDeviceId(), false);
+        // Update MQTT connection state before super.destroy() triggers deviceStatusUpdate(false).
+        // A connection which was already replaced by a newer one of the same device must not do this,
+        // otherwise the device stays offline although the new connection is up.
+        if (this.isCurrentClient()) {
+            void this.adapter.mqttConnectionUpdate(this.getDeviceId(), false);
+        }
 
         // Forget this client - but only if it was not already replaced by a newer connection
         const name = this.getId();
@@ -530,8 +544,22 @@ class MQTTClient extends BaseClient {
 
         const qos = Number(this.adapter.config.qos) || 0;
 
-        this.messageId &= 0xffffffff;
-        this.messageId++;
+        // MQTT packet identifiers are 16 bit (1..65535) - a larger id cannot be encoded and the
+        // publish fails (QoS 1/2), so wrap around instead of counting up forever.
+        // After the wrap-around an id may still belong to an unacknowledged message
+        // (messageCache) - skip those ids, otherwise a late PUBACK would remove the wrong message.
+        for (let i = 0; i < 0xffff; i++) {
+            this.messageId = (this.messageId % 0xffff) + 1;
+            if (!this.messageCache[this.messageId]) {
+                break;
+            }
+        }
+        if (qos > 0 && this.messageCache[this.messageId]) {
+            this.adapter.log.warn(
+                `[MQTT] Unable to publish message to ${this.getLogInfo()} - all MQTT packet identifiers are in use: ${topic}`,
+            );
+            return;
+        }
 
         try {
             this.adapter.log.debug(
