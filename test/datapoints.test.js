@@ -61,6 +61,14 @@ describe('Test Device Definitions', function () {
         });
     });
 
+    it('Every device has the state unreachable (and no state unreach)', function () {
+        runTestOnEachDevice((deviceClass, device) => {
+            expect(device, deviceClass).to.have.own.property('unreachable');
+            expect(device.unreachable.common.role, deviceClass).to.equal('indicator.maintenance.unreach');
+            expect(device, deviceClass).to.not.have.own.property('unreach');
+        });
+    });
+
     it('Protocol properties', function () {
         this.timeout(5000);
 
