@@ -149,7 +149,8 @@
     "connectionType": "local",
     "declareUsedResources": true,
     "supportedMessages": {
-      "deviceManager": true
+      "deviceManager": true,
+      "health": true
     },
     "dataSource": "push",
     "plugins": {

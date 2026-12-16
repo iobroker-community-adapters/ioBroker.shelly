@@ -241,6 +241,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 -->
 ### **WORK IN PROGRESS**
 
+- (@GermanBluefox) Reports to the system health of admin 8.4: devices that reject the login of the adapter, devices with a wrong MQTT login and devices that the adapter does not know
 - (hanneshoerti) Fixed HTTP polling of Gen2+ devices with authentication enabled when the request contains quoted parameters (e.g. owner/role addressing of virtual components) - the device rejected every request (#1800)
 - (Schimi1983) Gen 2+: the new state `unreachable` stayed `true` although the device was online - it was named `unreach` there and was never updated. The old `unreach` states are removed automatically (#1802)
 - (Schimi1983) MQTT devices which connect via the same IP address (e.g. behind a range extender) no longer disturb each other

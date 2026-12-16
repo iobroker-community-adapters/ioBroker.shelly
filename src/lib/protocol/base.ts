@@ -61,6 +61,8 @@ export class BaseClient implements ShellyClient {
     lastNonce: string | undefined;
     httpTimeout: number;
     timezoneChecked: boolean;
+    /** The device rejected the user or the password of the restricted login: reported to the system health of admin */
+    httpLoginRejected = false;
     constructor(type: 'mqtt' | 'coap', adapter: ShellyAdapter, objectHelper: ObjectHelper, eventEmitter: EventEmitter) {
         this.type = type; // mqtt or coap
 
@@ -158,6 +160,7 @@ export class BaseClient implements ShellyClient {
 
                 axios(axiosRequestObj)
                     .then(response => {
+                        this.httpLoginRejected = false;
                         this.adapter.log.silly(
                             `[requestAsync] HTTP response of gen 1 device: "${axiosRequestObj.baseURL}${url}" -> "${response.data}"`,
                         );
@@ -175,7 +178,12 @@ export class BaseClient implements ShellyClient {
 
                         resolve(response.data);
                     })
-                    .catch(reject);
+                    .catch(err => {
+                        if (err?.response?.status === 401) {
+                            this.httpLoginRejected = true;
+                        }
+                        reject(err instanceof Error ? err : new Error(String(err)));
+                    });
             } else if (this.getDeviceGen() >= 2) {
                 this.adapter.log.silly(
                     `[requestAsync] HTTP request to Gen 2+ device (with digest auth): "${axiosRequestObj.baseURL}${url}"`,
@@ -207,6 +215,10 @@ export class BaseClient implements ShellyClient {
                 const attempt = (config: AxiosRequestConfig, staleRetriesLeft: number): void => {
                     axios(config)
                         .then(response => {
+                            // only an accepted login counts: e.g. Shelly.GetDeviceInfo answers without one
+                            if ((config.headers as Record<string, string> | undefined)?.Authorization) {
+                                this.httpLoginRejected = false;
+                            }
                             this.adapter.log.silly(
                                 `[requestAsync] HTTP response of Gen 2+ device: "${axiosRequestObj.baseURL}${url}" -> "${response.data}"`,
                             );
@@ -229,6 +241,9 @@ export class BaseClient implements ShellyClient {
                             // Already authenticated and the device still rejects with a non-stale nonce
                             // -> genuine credential error. Also stop once the stale retries are exhausted.
                             if (wasAuthenticated && (!isStale || staleRetriesLeft <= 0)) {
+                                if (!isStale) {
+                                    this.httpLoginRejected = true;
+                                }
                                 reject(err instanceof Error ? err : new Error(String(err)));
                                 return;
                             }
