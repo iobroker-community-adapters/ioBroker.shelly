@@ -1628,10 +1628,16 @@ export class BaseClient implements ShellyClient {
         }
     }
 
-    destroy(): void {
+    /**
+     * Releases all resources of the client.
+     *
+     * @param updateDeviceStatus false for a connection which never belonged to the device (e.g. refused) -
+     *     the device itself may still be online on another connection
+     */
+    destroy(updateDeviceStatus = true): void {
         this.adapter.log.debug(`[BaseClient] Destroying ${this.getLogInfo()}`);
         this.stopPolling();
-        if (this.isCurrentClient()) {
+        if (updateDeviceStatus && this.isCurrentClient()) {
             this.adapter
                 .deviceStatusUpdate(this.getDeviceId(), false) // Device offline
                 .catch((e: unknown) => this.adapter.log.error(`[BaseClient] deviceStatusUpdate failed: ${String(e)}`));

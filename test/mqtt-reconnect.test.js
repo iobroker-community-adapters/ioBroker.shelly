@@ -72,6 +72,8 @@ describe('MQTT reconnect', function () {
         assert.ok(client, 'the connection must have reached the MQTT server');
         client.id = ID;
         client.deviceId = DEVICE_ID;
+        // like a successful CONNECT with valid credentials
+        client.authenticated = true;
         client.constructor._registerRun(client);
         return { socket, client };
     }
