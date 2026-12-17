@@ -1390,9 +1390,7 @@ export class MQTTServer extends BaseServer {
                 `[MQTT Server] Started listener on ${this.adapter.config.bind}:${this.adapter.config.port}`,
             );
             try {
-                // @ts-expect-error CONTROLLER_USED_RESOURCES not yet published at @iobroker/types
                 if (this.adapter.supportsFeature('CONTROLLER_USED_RESOURCES')) {
-                    // @ts-expect-error registerUsedResourecenot yet published at @iobroker/types
                     this.adapter.registerUsedResource('tcpPort', {
                         port: Number(this.adapter.config.port),
                         bind: this.adapter.config.bind,
