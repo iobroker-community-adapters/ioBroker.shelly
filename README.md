@@ -242,6 +242,9 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 ### **WORK IN PROGRESS**
 
 - (Schimi1983) The firmware update notification is only sent once for new updates instead of every 15 minutes (#1013)
+
+### 12.2.0-alpha.10 (2026-12-17)
+
 - (Schimi1983) Fixed: event listeners of closed connections were not removed (#1735)
 - (Schimi1983) Fixed: MQTT commands with QoS 1/2 failed after 65535 messages (#1736)
 - (hanneshoerti) Fixed HTTP polling of Gen2+ devices with authentication enabled when the request contains quoted parameters (e.g. owner/role addressing of virtual components) - the device rejected every request (#1800)
@@ -250,14 +253,17 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 - (Schimi1983) MQTT devices no longer stay offline after a reconnect when the old connection is closed late (#1793)
 - (@GermanBluefox) Corrected the roles of energy counters, apparent power, the current cover position, configuration switches (e.g. eco mode, debug mode, access point) and BLE sensor values, so that visualizations and voice assistants recognize the devices better
 - (@GermanBluefox) Added state `unreachable` to every device, the inverse of `online`, so that visualizations and voice assistants show when a device is not reachable
+- (mcm1957) minimalistic usedReources support for js-controller 8 has been added
+- (@GermanBluefox) Corrected several roles so that visualizations and voice assistants recognize the devices better
+- (@GermanBluefox) Added state `unreach` as inverse of `online` to every device as typedetector requires this
 - (schmi1983) stop the CoAP listener completely when the adapter stops (#1739)
-- (@GermanBluefox) Fixed BLE button presses being reported twice when several gateways receive the same button, e.g. a light toggled on and immediately off again
+- (@GermanBluefox) Fixed BLE button presses being reported twice when several gateways receive the same button
 - (@GermanBluefox) Fixed high CPU load / MQTT reconnect storm with many devices caused by deleteOldStates() (#1727)
 - (mcm1957) Added new state `mqtt.ip` to show the IP address the device has connected from
 - (typhosj) Added support for shelly range extender (Gen 2+ only)
 - (mcm1957) Added support for Gen2+ devices connected through a Shelly Range Extender; added new states `ip` (real device IP) and `relayed` (true if behind a range extender); `hostname` state now always includes the port
 - (mcm1957) Fixed stale/inverted switch status after MQTT command for Shelly 1PM Gen4 and 1PM Mini Gen4 (refers to #1706)
-- (mcm1957) Added MQTT.connected state for Gen1/Gen2+ devices; online state for MQTT devices now requires both HTTP reachability and an active MQTT connection
+- (mcm1957) Added MQTT.connected state for Gen1/Gen2+ devices; online state for MQTT devices now requires both PING reachability and an active MQTT connection
 - (mcm1957) Added dynamic AP client states (apClients.{mac}.*) updated each poll cycle via WiFi.ListAPClients
 - (mcm1957) Extended device info states: added originalId, matter, provision, profile, discoverable from Shelly.GetDeviceInfo; versionShort now uses the ver field directly
 - (mcm1957) Extended WiFi states for Gen2+ devices: all WiFi.GetConfig fields (AP, station, fallback station, roaming) are now available as individual states
