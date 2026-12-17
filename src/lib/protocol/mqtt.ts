@@ -1391,7 +1391,7 @@ export class MQTTServer extends BaseServer {
             );
             try {
                 if (this.adapter.supportsFeature('CONTROLLER_USED_RESOURCES')) {
-                    this.adapter.registerUsedResource('tcpPort', {
+                    void this.adapter.registerUsedResource('tcpPort', {
                         port: Number(this.adapter.config.port),
                         bind: this.adapter.config.bind,
                     }); // only the one on that addres
