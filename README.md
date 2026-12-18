@@ -239,6 +239,11 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
   ### **WORK IN PROGRESS**
 
 -->
+
+### **WORK IN PROGRESS**
+
+-   Added POWERSTRIP_UI LED control for Shelly Power Strip Gen 4
+
 ### 12.2.0 (2026-12-18)
 
 - (mcm1957) Added: support for Gen2+ devices connected through a Shelly Range Extender
