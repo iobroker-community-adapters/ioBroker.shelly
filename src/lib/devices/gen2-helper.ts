@@ -5402,6 +5402,41 @@ function addPowerStripUI(deviceObj: DeviceDefinition): void {
             max: 100,
         },
     };
+
+    deviceObj['POWERSTRIP_UI.NightModeActiveBetween'] = {
+        firmware_version_min: '2.0.0',
+        mqtt: {
+            http_publish: '/rpc/POWERSTRIP_UI.GetConfig',
+            http_publish_funct: value => {
+                const activeBetween = value ? JSON.parse(value)?.leds?.night_mode?.active_between : undefined;
+                return Array.isArray(activeBetween) ? activeBetween.join(',') : undefined;
+            },
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'POWERSTRIP_UI.SetConfig',
+                    params: {
+                        config: {
+                            leds: {
+                                night_mode: {
+                                    active_between: String(value).split(','),
+                                },
+                            },
+                        },
+                    },
+                });
+            },
+        },
+        common: {
+            name: 'Night Mode Active Between',
+            type: 'string',
+            role: 'state',
+            read: true,
+            write: true,
+        },
+    };
 }
 
 /**

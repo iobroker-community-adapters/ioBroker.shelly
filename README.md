@@ -243,6 +243,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 ### **WORK IN PROGRESS**
 
 - (Joylancer) Fixed: Added POWERSTRIP_UI LED control for Shelly Power Strip Gen 4
+- Added night mode schedule (active_between) for POWERSTRIP_UI
 
 ### 12.2.0 (2026-12-18)
 
