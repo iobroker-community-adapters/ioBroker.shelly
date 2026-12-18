@@ -13,4 +13,6 @@ shellyHelperGen2.addSwitch(shellypro1, 0, false);
 shellyHelperGen2.addInput(shellypro1, 0);
 shellyHelperGen2.addInput(shellypro1, 1);
 
+shellyHelperGen2.addPlusAddon(shellypro1, 8);
+
 export { shellypro1 };
