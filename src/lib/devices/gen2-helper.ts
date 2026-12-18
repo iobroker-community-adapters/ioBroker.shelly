@@ -4941,7 +4941,7 @@ function addPlugsUI(deviceObj: DeviceDefinition): void {
         common: {
             name: 'Color',
             type: 'string',
-            role: 'state',
+            role: 'level.color.rgb',
             read: true,
             write: true,
         },
@@ -5020,7 +5020,7 @@ function addPlugsUI(deviceObj: DeviceDefinition): void {
         common: {
             name: 'Color',
             type: 'string',
-            role: 'state',
+            role: 'level.color.rgb',
             read: true,
             write: true,
         },
@@ -5249,7 +5249,7 @@ function addPowerStripUI(deviceObj: DeviceDefinition): void {
         common: {
             name: 'Color',
             type: 'string',
-            role: 'state',
+            role: 'level.color.rgb',
             read: true,
             write: true,
         },
@@ -5328,7 +5328,7 @@ function addPowerStripUI(deviceObj: DeviceDefinition): void {
         common: {
             name: 'Color',
             type: 'string',
-            role: 'state',
+            role: 'level.color.rgb',
             read: true,
             write: true,
         },
