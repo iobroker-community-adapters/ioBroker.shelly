@@ -40,6 +40,12 @@ If you use **generation 1 (Gen1)** devices, it is not possible to use MQTT and t
 
 **Generation 2+ (Gen2+)** devices are able to connect via MQTT and keep the cloud connection running.
 
+## Why is my battery device (e.g. H&T) shown offline most of the time?
+
+The adapter checks every 60 seconds whether the devices are reachable via TCP (port 80). Battery devices which sleep most of the time (H&T, Plus H&T, H&T Gen3, AZ H&T, Door/Window, Flood, Button, Smoke) are excluded from this check, because they cannot answer while they are asleep. The setting `pingFailureThreshold` never disconnects their MQTT connection either.
+
+The online state of these devices is set by the protocol only: the device is online when it connects (MQTT) or sends data (CoAP), and offline when the MQTT connection is closed. A device which only wakes up for a short time is therefore shown offline while it sleeps.
+
 ## Which Shelly-Devices can record negative Power / delivered Energy?
 
 Please see listing at Shelly Forum (GERMAN language only):  

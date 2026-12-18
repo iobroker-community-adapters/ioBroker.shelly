@@ -902,6 +902,31 @@ const pollTime: Record<string, number> = {
 };
 
 /**
+ * Battery-powered devices which sleep most of the time and are not reachable via TCP/HTTP while asleep
+ */
+const sleepingDeviceClasses: string[] = [
+    // Gen 1
+    'shellybutton1',
+    'shellydw',
+    'shellydw2',
+    'shellyflood',
+    'shellyht',
+    'shellysmoke',
+
+    // Gen 2
+    'shellyplusht',
+    'shellyplussmoke',
+
+    // Gen 3
+    'shellyazht',
+    'shellyhtg3',
+
+    // Gen 4
+    'shellyfloodg4',
+    'shellyfloodsg4',
+];
+
+/**
  * Copy an object
  *
  * @param obj
@@ -1045,6 +1070,10 @@ function getPollTime(deviceClass: string): number | undefined {
     return pollTime?.[deviceClass];
 }
 
+function isSleepingDeviceClass(deviceClass: string | undefined): boolean {
+    return deviceClass !== undefined && sleepingDeviceClasses.includes(deviceClass);
+}
+
 function getAllDeviceDefinitions(): Record<string, DeviceDefinition> {
     return Object.entries(devices).reduce((o: Record<string, DeviceDefinition>, [deviceClass, device]) => {
         switch (getDeviceGen(deviceClass)) {
@@ -1074,6 +1103,7 @@ export {
     getDeviceTypeByClass,
     getKnowledgeBaseUrlByClass,
     getPollTime,
+    isSleepingDeviceClass,
 
     // Raw data structures (exposed for testing only, do NOT use elsewhere)
     devices,
@@ -1083,4 +1113,5 @@ export {
     deviceKnowledgeBase,
     deviceTypes,
     pollTime,
+    sleepingDeviceClasses,
 };

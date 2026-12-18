@@ -7,6 +7,7 @@ import { Adapter, type AdapterOptions, I18n } from '@iobroker/adapter-core';
 import { name as packageName } from '../package.json';
 import { BleDecoder } from './lib/ble-decoder';
 import { bleGatewayScriptVersion } from './lib/ble-gateway-script';
+import * as datapoints from './lib/datapoints';
 import DeviceManagement from './lib/deviceManager';
 import ObjectHelper from './lib/objectHelper';
 import { CoAPServer } from './lib/protocol/coap';
@@ -16,6 +17,16 @@ import { parseHostnameWithPort } from './lib/shelly-helper';
 import type { ShellyAdapterConfig } from './lib/types';
 
 const adapterName = packageName.split('.').pop() ?? 'shelly';
+
+/**
+ * Check if the device id (`<deviceType>#<serial>#1`) belongs to a sleeping battery device
+ *
+ * @param deviceId - device id, e.g. `SHHT-1#a1b2c3#1` or `shellyhtg3#a1b2c3d4e5f6#1`
+ */
+function isSleepingDeviceId(deviceId: string): boolean {
+    const deviceType = deviceId.split('#')[0];
+    return datapoints.isSleepingDeviceClass(datapoints.getDeviceClassByType(deviceType));
+}
 
 /**
  * A gateway which did not receive a BLE device for this time is removed from its `receivedBy` list.
@@ -296,6 +307,13 @@ export class ShellyAdapter extends Adapter {
         try {
             const deviceIds = await this.getAllDeviceIds();
             for (const deviceId of deviceIds) {
+                // Battery devices sleep most of the time - their online status comes from the protocol layer only
+                const isSleeping = isSleepingDeviceId(deviceId);
+                if (isSleeping) {
+                    this.log.debug(`[onlineCheck] Skipping ${deviceId} (sleeping battery device)`);
+                    continue;
+                }
+
                 const stateHostName = await this.getStateAsync(`${deviceId}.hostname`);
                 const valHostname = stateHostName?.val;
 
@@ -319,7 +337,8 @@ export class ShellyAdapter extends Adapter {
                         } else {
                             this.pingFailureCount[deviceId] = (this.pingFailureCount[deviceId] ?? 0) + 1;
                             const threshold = this.config.pingFailureThreshold ?? 3;
-                            if (threshold > 0 && this.pingFailureCount[deviceId] >= threshold) {
+                            // Never disconnect sleeping battery devices, they are offline most of the time
+                            if (threshold > 0 && !isSleeping && this.pingFailureCount[deviceId] >= threshold) {
                                 const mqttClient = this.serverMqtt?.getClientByDeviceId(deviceId);
                                 if (mqttClient) {
                                     this.log.info(

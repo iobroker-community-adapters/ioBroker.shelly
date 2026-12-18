@@ -40,6 +40,12 @@ Bei Geräten der **Generation 1 (Gen1)** ist es nicht möglich, MQTT und die She
 
 Geräte der **Generation 2+ (Gen2+)** können per MQTT verbunden werden und gleichzeitig die Cloud-Verbindung aufrecht erhalten.
 
+## Warum wird mein Batteriegerät (z. B. H&T) meistens als offline angezeigt?
+
+Der Adapter prüft alle 60 Sekunden per TCP (Port 80), ob die Geräte erreichbar sind. Batteriegeräte, die die meiste Zeit schlafen (H&T, Plus H&T, H&T Gen3, AZ H&T, Tür-/Fenstersensor, Flood, Button, Smoke), sind von dieser Prüfung ausgenommen, weil sie im Schlaf nicht antworten können. Die Einstellung `pingFailureThreshold` trennt ihre MQTT-Verbindung ebenfalls nie.
+
+Der Online-Status dieser Geräte wird nur über das Protokoll gesetzt: Das Gerät ist online, sobald es sich verbindet (MQTT) oder Daten sendet (CoAP), und offline, sobald die MQTT-Verbindung geschlossen wird. Ein Gerät, das nur kurz aufwacht, wird daher während des Schlafs als offline angezeigt.
+
 ## Welche Shelly-Geräte können negative Leistung / zurückgespeiste Energie messen ?
 
 Siehe Auflistung im Shelly Forum:  
