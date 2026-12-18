@@ -239,6 +239,10 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
   ### **WORK IN PROGRESS**
 
 -->
+### **WORK IN PROGRESS**
+
+- (@GermanBluefox) Skip TCP online check for sleeping battery devices (#1775)
+
 ### 12.2.0-alpha.10 (2026-12-17)
 
 - (Schimi1983) Fixed: event listeners of closed connections were not removed (#1735)

@@ -5,7 +5,16 @@ const datapoints = require('../build/lib/datapoints');
 
 const allDevices = datapoints.getAllDeviceDefinitions();
 
-const { devices, deviceTypes, deviceGen, deviceKnowledgeBase, deviceIcons, deviceGroupMap, pollTime } = datapoints;
+const {
+    devices,
+    deviceTypes,
+    deviceGen,
+    deviceKnowledgeBase,
+    deviceIcons,
+    deviceGroupMap,
+    pollTime,
+    sleepingDeviceClasses,
+} = datapoints;
 
 function runTestOnEachDevice(cb) {
     for (const [deviceClass, device] of Object.entries(allDevices)) {
@@ -726,6 +735,14 @@ describe('Test Device Registry Completeness', function () {
         }
     });
 
+    it('Every device in "sleepingDeviceClasses" has an entry in "devices"', function () {
+        for (const deviceClass of sleepingDeviceClasses) {
+            expect(devices, `"${deviceClass}" in sleepingDeviceClasses is missing from devices`).to.have.own.property(
+                deviceClass,
+            );
+        }
+    });
+
     it('Non-gen1 devices in "deviceTypes": array content must equal the deviceId key', function () {
         for (const [deviceClass, types] of Object.entries(deviceTypes)) {
             const gen = deviceGen[deviceClass] ?? 1;
@@ -761,6 +778,27 @@ describe('Test Device Registry Completeness', function () {
                 `"${deviceClass}" does not use its own icon - uses "${iconName}.png" as fallback`,
             ).to.be.true;
         }
+    });
+
+    it('getDeviceClassByType() maps device types back to their device class', function () {
+        expect(datapoints.getDeviceClassByType('SHHT-1')).to.equal('shellyht');
+        expect(datapoints.getDeviceClassByType('SHBTN-2')).to.equal('shellybutton1');
+        expect(datapoints.getDeviceClassByType('shellyhtg3')).to.equal('shellyhtg3');
+        expect(datapoints.getDeviceClassByType('SHSW-1')).to.equal('shelly1');
+        expect(datapoints.getDeviceClassByType('unknown')).to.be.undefined;
+        expect(datapoints.getDeviceClassByType(undefined)).to.be.undefined;
+    });
+
+    it('isSleepingDeviceClass() detects sleeping battery devices', function () {
+        const sleeping = ['shellyht', 'shellydw', 'shellydw2', 'shellyflood', 'shellybutton1', 'shellyplusht', 'shellyhtg3'];
+        for (const deviceClass of sleeping) {
+            expect(datapoints.isSleepingDeviceClass(deviceClass), deviceClass).to.be.true;
+        }
+        for (const deviceClass of ['shelly1', 'shellyplus1pm', 'shellytrv', 'shellymotionsensor', 'shellymotion2']) {
+            expect(datapoints.isSleepingDeviceClass(deviceClass), deviceClass).to.be.false;
+        }
+        expect(datapoints.isSleepingDeviceClass(undefined)).to.be.false;
+        expect(datapoints.isSleepingDeviceClass(datapoints.getDeviceClassByType('SHHT-1'))).to.be.true;
     });
 
     it('Every value in "deviceGroupMap" is a valid group', function () {
