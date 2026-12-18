@@ -5437,6 +5437,45 @@ function addPowerStripUI(deviceObj: DeviceDefinition): void {
             write: true,
         },
     };
+
+    for (let i = 0; i <= 3; i++) {
+        deviceObj[`POWERSTRIP_UI.Controls${i}.InputMode`] = {
+            firmware_version_min: '2.0.0',
+            mqtt: {
+                http_publish: '/rpc/POWERSTRIP_UI.GetConfig',
+                http_publish_funct: value =>
+                    value ? JSON.parse(value)?.controls?.[`switch:${i}`]?.in_mode : undefined,
+                mqtt_cmd: '<mqttprefix>/rpc',
+                mqtt_cmd_funct: (value, self) => {
+                    return JSON.stringify({
+                        id: self.getNextMsgId(),
+                        src: 'iobroker',
+                        method: 'POWERSTRIP_UI.SetConfig',
+                        params: {
+                            config: {
+                                controls: {
+                                    [`switch:${i}`]: {
+                                        in_mode: value,
+                                    },
+                                },
+                            },
+                        },
+                    });
+                },
+            },
+            common: {
+                name: `Input Mode (Switch ${i})`,
+                type: 'string',
+                role: 'state',
+                read: true,
+                write: true,
+                states: {
+                    momentary: 'momentary',
+                    detached: 'detached',
+                },
+            },
+        };
+    }
 }
 
 /**
