@@ -239,6 +239,10 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
   ### **WORK IN PROGRESS**
 
 -->
+### **WORK IN PROGRESS**
+
+- (Apropo1710) Sporadic "Wrong http username or http password" errors of battery powered devices (e.g. H&T Gen3) right after waking up should no longer appear (refers to #872, #1097)
+
 ### 12.2.0 (2026-12-18)
 
 - (mcm1957) Added: support for Gen2+ devices connected through a Shelly Range Extender
