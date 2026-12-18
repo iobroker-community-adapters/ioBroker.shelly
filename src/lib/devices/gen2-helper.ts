@@ -5250,10 +5250,12 @@ function addPlugpmUI(deviceObj: DeviceDefinition): void {
  * see
  * https://kb.shelly.cloud/knowledge-base/shelly-plus-add-on
  * https://shelly-api-docs.shelly.cloud/gen2/Addons/ShellySensorAddon
+ * https://kb.shelly.cloud/knowledge-base/shelly-pro-sensor-add-on
  *
  * @param deviceObj
+ * @param temperatureCount number of supported temperature sensors (5 for Plus Add-on, 8 for Pro Sensor Add-on)
  */
-function addPlusAddon(deviceObj: DeviceDefinition): void {
+function addPlusAddon(deviceObj: DeviceDefinition, temperatureCount = 5): void {
     deviceObj['Ext.input100digital'] = {
         mqtt: {
             mqtt_publish: `<mqttprefix>/status/input:100`,
@@ -5481,6 +5483,39 @@ function addPlusAddon(deviceObj: DeviceDefinition): void {
             unit: '°F',
         },
     };
+
+    // Pro Sensor Add-on supports more temperature sensors (temperature:100 - temperature:107)
+    for (let id = 105; id < 100 + temperatureCount; id++) {
+        deviceObj[`Ext.temperature${id}C`] = {
+            mqtt: {
+                mqtt_publish: `<mqttprefix>/status/temperature:${id}`,
+                mqtt_publish_funct: value => JSON.parse(value).tC,
+            },
+            common: {
+                name: 'Temperature',
+                type: 'number',
+                role: 'value.temperature',
+                read: true,
+                write: false,
+                unit: '°C',
+            },
+        };
+
+        deviceObj[`Ext.temperature${id}F`] = {
+            mqtt: {
+                mqtt_publish: `<mqttprefix>/status/temperature:${id}`,
+                mqtt_publish_funct: value => JSON.parse(value).tF,
+            },
+            common: {
+                name: 'Temperature',
+                type: 'number',
+                role: 'value.temperature',
+                read: true,
+                write: false,
+                unit: '°F',
+            },
+        };
+    }
 
     deviceObj['Ext.humidity100'] = {
         mqtt: {

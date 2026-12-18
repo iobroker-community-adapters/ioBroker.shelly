@@ -50,4 +50,6 @@ shellyHelperGen2.addInput(shellypro2pm, 1);
 
 shellyHelperGen2.addCover(shellypro2pm, 0, true);
 
+shellyHelperGen2.addPlusAddon(shellypro2pm, 8);
+
 export { shellypro2pm };
