@@ -5042,7 +5042,6 @@ function addPlugsUI(deviceObj: DeviceDefinition): void {
                             leds: {
                                 night_mode: {
                                     enable: value,
-                                    brightness: 100,
                                 },
                             },
                         },
@@ -5351,7 +5350,6 @@ function addPowerStripUI(deviceObj: DeviceDefinition): void {
                             leds: {
                                 night_mode: {
                                     enable: value,
-                                    brightness: 100,
                                 },
                             },
                         },
@@ -5575,7 +5573,6 @@ function addPlugpmUI(deviceObj: DeviceDefinition): void {
                             leds: {
                                 night_mode: {
                                     enable: value,
-                                    brightness: 100,
                                 },
                             },
                         },
