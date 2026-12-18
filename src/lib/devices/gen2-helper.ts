@@ -4211,6 +4211,238 @@ function addInput(deviceObj: DeviceDefinition, inputId: number): void {
 }
 
 /**
+ * Adds a generic LED strip definition for Gen 2+ devices (e.g. Shelly Nolu Floor)
+ *
+ * @param deviceObj
+ * @param ledStripId
+ */
+function addLedStrip(deviceObj: DeviceDefinition, ledStripId: number): void {
+    deviceObj[`LedStrip${ledStripId}.ChannelName`] = {
+        mqtt: {
+            http_publish: `/rpc/LedStrip.GetConfig?id=${ledStripId}`,
+            http_publish_funct: async (value, self) => {
+                return value
+                    ? await shellyHelper.setChannelName(self, `LedStrip${ledStripId}`, JSON.parse(value).name)
+                    : undefined;
+            },
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'LedStrip.SetConfig',
+                    params: { id: ledStripId, config: { name: value } },
+                });
+            },
+        },
+        common: {
+            name: 'Channel name',
+            type: 'string',
+            role: 'text',
+            read: true,
+            write: true,
+            def: `ledstrip_${ledStripId}`,
+        },
+    };
+
+    deviceObj[`LedStrip${ledStripId}.Switch`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/ledstrip:${ledStripId}`,
+            mqtt_publish_funct: value => JSON.parse(value).on,
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'LedStrip.Set',
+                    params: { id: ledStripId, on: value },
+                });
+            },
+        },
+        common: {
+            name: 'Switch',
+            type: 'boolean',
+            role: 'switch',
+            read: true,
+            write: true,
+            def: false,
+        },
+    };
+
+    deviceObj[`LedStrip${ledStripId}.Brightness`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/ledstrip:${ledStripId}`,
+            mqtt_publish_funct: value => JSON.parse(value).brightness,
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'LedStrip.Set',
+                    params: { id: ledStripId, brightness: value },
+                });
+            },
+        },
+        common: {
+            name: 'Brightness',
+            type: 'number',
+            role: 'level.brightness',
+            read: true,
+            write: true,
+            min: 0,
+            max: 100,
+            unit: '%',
+        },
+    };
+
+    deviceObj[`LedStrip${ledStripId}.Effect`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/ledstrip:${ledStripId}`,
+            mqtt_publish_funct: value => JSON.parse(value).effect,
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'LedStrip.Set',
+                    params: { id: ledStripId, effect: value },
+                });
+            },
+        },
+        common: {
+            name: 'Effect',
+            type: 'string',
+            role: 'state',
+            read: true,
+            write: true,
+            states: {
+                rainbow: 'rainbow',
+                aurora: 'aurora',
+                colorwipe: 'colorwipe',
+                freqwave: 'freqwave',
+                pixeldance: 'pixeldance',
+                solid: 'solid',
+            },
+        },
+    };
+
+    deviceObj[`LedStrip${ledStripId}.NextEffect`] = {
+        mqtt: {
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'LedStrip.NextEffect',
+                    params: { id: ledStripId },
+                });
+            },
+        },
+        common: {
+            name: 'Next effect',
+            type: 'boolean',
+            role: 'button',
+            read: false,
+            write: true,
+        },
+    };
+
+    deviceObj[`LedStrip${ledStripId}.Speed`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/ledstrip:${ledStripId}`,
+            mqtt_publish_funct: value => JSON.parse(value).speed,
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'LedStrip.Set',
+                    params: { id: ledStripId, speed: value },
+                });
+            },
+        },
+        common: {
+            name: 'Effect speed',
+            type: 'number',
+            role: 'level',
+            read: true,
+            write: true,
+            min: 0,
+            max: 100,
+        },
+    };
+
+    deviceObj[`LedStrip${ledStripId}.Reverse`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/ledstrip:${ledStripId}`,
+            mqtt_publish_funct: value => JSON.parse(value).reverse,
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'LedStrip.Set',
+                    params: { id: ledStripId, reverse: value },
+                });
+            },
+        },
+        common: {
+            name: 'Reverse effect direction',
+            type: 'boolean',
+            role: 'switch',
+            read: true,
+            write: true,
+        },
+    };
+
+    deviceObj[`LedStrip${ledStripId}.AudioGain`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/ledstrip:${ledStripId}`,
+            mqtt_publish_funct: value => JSON.parse(value).audio_gain,
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'LedStrip.Set',
+                    params: { id: ledStripId, audio_gain: value },
+                });
+            },
+        },
+        common: {
+            name: 'Audio gain',
+            type: 'number',
+            role: 'level',
+            read: true,
+            write: true,
+        },
+    };
+
+    deviceObj[`LedStrip${ledStripId}.AudioNorm`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/ledstrip:${ledStripId}`,
+            mqtt_publish_funct: value => JSON.parse(value).audio_norm,
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'LedStrip.Set',
+                    params: { id: ledStripId, audio_norm: value },
+                });
+            },
+        },
+        common: {
+            name: 'Audio normalization',
+            type: 'boolean',
+            role: 'switch',
+            read: true,
+            write: true,
+        },
+    };
+}
+
+/**
  * Adds a generic light definition for Gen 2+ devices
  * see
  * https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/Light
@@ -8717,6 +8949,7 @@ export {
     addHumiditySensor,
     addIlluminanceSensor,
     addInput,
+    addLedStrip,
     addLight,
     addPlugpmUI,
     addPlugsUI,
