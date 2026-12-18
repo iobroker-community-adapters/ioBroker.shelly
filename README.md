@@ -239,7 +239,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
   ### **WORK IN PROGRESS**
 
 -->
-### **WORK IN PROGRESS**
+### 12.2.0 (2026-12-18)
 
 - (mcm1957) Added: support for Gen2+ devices connected through a Shelly Range Extender
 - (@GermanBluefox) Added: state `unreachable`, the inverse of `online`, added to satisfy state-detector
