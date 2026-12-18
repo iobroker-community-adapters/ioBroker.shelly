@@ -4941,7 +4941,7 @@ function addPlugsUI(deviceObj: DeviceDefinition): void {
         common: {
             name: 'Color',
             type: 'string',
-            role: 'state',
+            role: 'level.color.rgb',
             read: true,
             write: true,
         },
@@ -5020,7 +5020,7 @@ function addPlugsUI(deviceObj: DeviceDefinition): void {
         common: {
             name: 'Color',
             type: 'string',
-            role: 'state',
+            role: 'level.color.rgb',
             read: true,
             write: true,
         },
@@ -5042,7 +5042,6 @@ function addPlugsUI(deviceObj: DeviceDefinition): void {
                             leds: {
                                 night_mode: {
                                     enable: value,
-                                    brightness: 100,
                                 },
                             },
                         },
@@ -5250,7 +5249,7 @@ function addPowerStripUI(deviceObj: DeviceDefinition): void {
         common: {
             name: 'Color',
             type: 'string',
-            role: 'state',
+            role: 'level.color.rgb',
             read: true,
             write: true,
         },
@@ -5329,7 +5328,7 @@ function addPowerStripUI(deviceObj: DeviceDefinition): void {
         common: {
             name: 'Color',
             type: 'string',
-            role: 'state',
+            role: 'level.color.rgb',
             read: true,
             write: true,
         },
@@ -5351,7 +5350,6 @@ function addPowerStripUI(deviceObj: DeviceDefinition): void {
                             leds: {
                                 night_mode: {
                                     enable: value,
-                                    brightness: 100,
                                 },
                             },
                         },
@@ -5402,6 +5400,80 @@ function addPowerStripUI(deviceObj: DeviceDefinition): void {
             max: 100,
         },
     };
+
+    deviceObj['POWERSTRIP_UI.NightModeActiveBetween'] = {
+        firmware_version_min: '2.0.0',
+        mqtt: {
+            http_publish: '/rpc/POWERSTRIP_UI.GetConfig',
+            http_publish_funct: value => {
+                const activeBetween = value ? JSON.parse(value)?.leds?.night_mode?.active_between : undefined;
+                return Array.isArray(activeBetween) ? activeBetween.join(',') : undefined;
+            },
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'POWERSTRIP_UI.SetConfig',
+                    params: {
+                        config: {
+                            leds: {
+                                night_mode: {
+                                    active_between: String(value).split(','),
+                                },
+                            },
+                        },
+                    },
+                });
+            },
+        },
+        common: {
+            name: 'Night Mode Active Between',
+            type: 'string',
+            role: 'state',
+            read: true,
+            write: true,
+        },
+    };
+
+    for (let i = 0; i <= 3; i++) {
+        deviceObj[`POWERSTRIP_UI.Controls${i}.InputMode`] = {
+            firmware_version_min: '2.0.0',
+            mqtt: {
+                http_publish: '/rpc/POWERSTRIP_UI.GetConfig',
+                http_publish_funct: value =>
+                    value ? JSON.parse(value)?.controls?.[`switch:${i}`]?.in_mode : undefined,
+                mqtt_cmd: '<mqttprefix>/rpc',
+                mqtt_cmd_funct: (value, self) => {
+                    return JSON.stringify({
+                        id: self.getNextMsgId(),
+                        src: 'iobroker',
+                        method: 'POWERSTRIP_UI.SetConfig',
+                        params: {
+                            config: {
+                                controls: {
+                                    [`switch:${i}`]: {
+                                        in_mode: value,
+                                    },
+                                },
+                            },
+                        },
+                    });
+                },
+            },
+            common: {
+                name: `Input Mode (Switch ${i})`,
+                type: 'string',
+                role: 'state',
+                read: true,
+                write: true,
+                states: {
+                    momentary: 'momentary',
+                    detached: 'detached',
+                },
+            },
+        };
+    }
 }
 
 /**
@@ -5501,7 +5573,6 @@ function addPlugpmUI(deviceObj: DeviceDefinition): void {
                             leds: {
                                 night_mode: {
                                     enable: value,
-                                    brightness: 100,
                                 },
                             },
                         },
