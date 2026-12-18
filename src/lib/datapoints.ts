@@ -111,6 +111,7 @@ import { shellyemminig4 } from './devices/gen4/shellyemminig4';
 import { shellyfloodg4 } from './devices/gen4/shellyfloodg4';
 import { shellyfloodsg4 } from './devices/gen4/shellyfloodsg4';
 import { shellyi4g4 } from './devices/gen4/shellyi4g4';
+import { shellynolufloor } from './devices/gen4/shellynolufloor';
 import { shellypresence } from './devices/gen4/shellypresence';
 import { shellypstripg4 } from './devices/gen4/shellypstripg4';
 
@@ -234,6 +235,7 @@ const devices: Record<string, DeviceDefinition> = {
     shellyfloodg4,
     shellyfloodsg4,
     shellyi4g4,
+    shellynolufloor,
     shellypresence,
     shellypstripg4,
 
@@ -358,6 +360,7 @@ const deviceGen: Record<string, number> = {
     shellyfloodg4: 4,
     shellyfloodsg4: 4,
     shellyi4g4: 4,
+    shellynolufloor: 4,
     shellypresence: 4,
     shellypstripg4: 4,
 
@@ -483,6 +486,7 @@ const deviceGroupMap: Record<string, string> = {
     shellyfloodg4: 'sensor',
     shellyfloodsg4: 'sensor',
     shellyi4g4: 'input',
+    shellynolufloor: 'light',
     shellypresence: 'sensor',
     shellypstripg4: 'light',
 
@@ -607,6 +611,7 @@ const deviceIcons: Record<string, string> = {
     shellyfloodg4: 'shellyfloodg4',
     shellyfloodsg4: 'shellyfloodsg4',
     shellyi4g4: 'shellyi4g4',
+    shellynolufloor: 'shellynolufloor',
     shellypresence: 'shellypresence',
     shellypstripg4: 'shellypstripg4',
 
@@ -732,6 +737,7 @@ const deviceKnowledgeBase: Record<string, string | undefined> = {
     shellyfloodg4: 'https://kb.shelly.cloud/knowledge-base/shelly-flood-gen4',
     shellyfloodsg4: 'https://kb.shelly.cloud/knowledge-base/shelly-flood-s-gen4',
     shellyi4g4: 'https://kb.shelly.cloud/knowledge-base/shelly-i4-gen4',
+    shellynolufloor: 'https://kb.shelly.cloud/knowledge-base/shelly-nolu-floor',
     shellypresence: 'https://kb.shelly.cloud/knowledge-base/shelly-presence-gen4',
     shellypstripg4: 'https://kb.shelly.cloud/knowledge-base/shelly-power-strip-gen4',
 
@@ -858,6 +864,7 @@ const deviceTypes: Record<string, string[]> = {
     shellyfloodg4: ['shellyfloodg4'],
     shellyfloodsg4: ['shellyfloodsg4'],
     shellyi4g4: ['shellyi4g4'],
+    shellynolufloor: ['shellynolufloor'],
     shellypresence: ['shellypresence'],
     shellypstripg4: ['shellypstripg4'],
 
