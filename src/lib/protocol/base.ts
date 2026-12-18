@@ -61,6 +61,9 @@ export class BaseClient implements ShellyClient {
     lastNonce: string | undefined;
     httpTimeout: number;
     timezoneChecked: boolean;
+    /** Handlers registered on the shared event emitter, removed again in destroy(). */
+    private readonly onFirmwareUpdateHandler: () => Promise<void>;
+    private readonly onScriptDownloadHandler: () => Promise<void>;
     constructor(type: 'mqtt' | 'coap', adapter: ShellyAdapter, objectHelper: ObjectHelper, eventEmitter: EventEmitter) {
         this.type = type; // mqtt or coap
 
@@ -81,11 +84,17 @@ export class BaseClient implements ShellyClient {
         this.httpTimeout = 8 * 1000;
         this.timezoneChecked = false;
 
+        // The emitter is shared by all clients and a new client is created for every
+        // MQTT connection, so the handlers must be removed in destroy() - otherwise every
+        // reconnect leaves a listener (and the whole client) behind.
+        this.onFirmwareUpdateHandler = async (): Promise<void> => await this.firmwareUpdate();
+        this.onScriptDownloadHandler = async (): Promise<void> => await this.downloadAllScripts();
+
         // Handle firmware updates
-        this.eventEmitter.on('onFirmwareUpdate', async () => await this.firmwareUpdate());
+        this.eventEmitter.on('onFirmwareUpdate', this.onFirmwareUpdateHandler);
 
         // Handle script download
-        this.eventEmitter.on('onScriptDownload', async () => await this.downloadAllScripts());
+        this.eventEmitter.on('onScriptDownload', this.onScriptDownloadHandler);
     }
 
     /**
@@ -117,6 +126,12 @@ export class BaseClient implements ShellyClient {
             }
 
             const httpDebugFilePath = `${httpDebugDir}/${url.replace(/[^a-zA-Z0-9-_.]/g, '_')}.json`;
+
+            // Use the request target exactly as it goes over the wire. Axios (WHATWG URL) percent-encodes
+            // characters like '"' in the query (e.g. owner="service:0" -> owner=%22service:0%22). The digest
+            // "uri" must match the request target (RFC 7616), otherwise the device answers every request
+            // with 401 (e.g. role based virtual components of "Powered by Shelly" devices)
+            url = BaseClient.normalizeRequestTarget(url);
 
             let axiosRequestObj: AxiosRequestConfig = {
                 method,
@@ -315,6 +330,20 @@ export class BaseClient implements ShellyClient {
         return `Digest username="${username}", realm="${realm}", nonce="${nonce}", uri="${url}", cnonce="${cnonce}", nc=${nonceCount}, qop=auth, response="${response}", algorithm=SHA-256`;
     }
 
+    /**
+     * Returns path and query of the given url as they are sent over the wire (percent-encoded like axios does it)
+     *
+     * @param url relative request url, e.g. /rpc/Number.GetStatus?owner="service:0"&role="energy_charge"
+     */
+    static normalizeRequestTarget(url: string): string {
+        try {
+            const parsed = new URL(url, 'http://localhost');
+            return `${parsed.pathname}${parsed.search}`;
+        } catch {
+            return url;
+        }
+    }
+
     getNextMsgId(): number {
         return this.msgId++ & 0xffff;
     }
@@ -351,6 +380,14 @@ export class BaseClient implements ShellyClient {
      */
     getId(): string | undefined {
         return this.id;
+    }
+
+    /**
+     * Whether this client is the current connection of its device. Only the current client may mark
+     * the device offline when it is destroyed.
+     */
+    protected isCurrentClient(): boolean {
+        return true;
     }
 
     /**
@@ -1554,15 +1591,21 @@ export class BaseClient implements ShellyClient {
     }
 
     /**
-     * @param setOffline - false if the device is still online (e.g. a newer connection of the same device took over)
+     * Releases all resources of the client.
+     *
+     * @param updateDeviceStatus false for a connection which never belonged to the device (e.g. refused) -
+     *     the device itself may still be online on another connection
      */
-    destroy(setOffline = true): void {
+    destroy(updateDeviceStatus = true): void {
         this.adapter.log.debug(`[BaseClient] Destroying ${this.getLogInfo()}`);
-        if (setOffline) {
+        if (updateDeviceStatus && this.isCurrentClient()) {
             this.adapter
                 .deviceStatusUpdate(this.getDeviceId(), false) // Device offline
                 .catch((e: unknown) => this.adapter.log.error(`[BaseClient] deviceStatusUpdate failed: ${String(e)}`));
         }
+
+        this.eventEmitter.removeListener('onFirmwareUpdate', this.onFirmwareUpdateHandler);
+        this.eventEmitter.removeListener('onScriptDownload', this.onScriptDownloadHandler);
 
         if (this.httpIoBrokerStateTimeout) {
             clearTimeout(this.httpIoBrokerStateTimeout);

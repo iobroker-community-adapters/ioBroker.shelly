@@ -241,26 +241,37 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 -->
 ### **WORK IN PROGRESS**
 - (patricknitsch) Added support for an external MQTT broker (client mode): instead of starting the internal broker, the adapter can connect to an existing MQTT broker (e.g. Mosquitto). Select the new option "MQTT mode" in the MQTT settings. Devices with the default topic prefix and with a folder in front of it (e.g. `shelly/<prefix>`) are supported.
-- (patricknitsch) Devices behind a Shelly range extender: RSSI and uptime are also updated via MQTT and a reconnect of the same device does not set it offline anymore
+- (patricknitsch) Devices behind a Shelly range extender: RSSI and uptime are also updated via MQTT
 - (patricknitsch) **ADAPTER MEETS ioBroker SECRETS**: The central credentials of the Admin settings (Admin 8 and newer) can now be used for the MQTT and HTTP user credentials (credential "Login & password").
 - (patricknitsch) The device name of Gen2+ devices is also taken via MQTT, so devices behind a Shelly range extender show their name instead of "Device ...". A name changed in ioBroker is now confirmed for these devices as well.
 - (patricknitsch) External MQTT broker: a warning is logged if a device does not answer requests via MQTT (e.g. "RPC over MQTT" disabled on the device).
 - (patricknitsch) Device manager: with the external MQTT broker, new devices are configured with the address of the external broker and the topic prefix `<topic folder>/<device id>` (default folder `shelly`, configurable), so they are found by the adapter
 - (patricknitsch) External MQTT broker: devices with a folder in front of the topic prefix (e.g. `shelly/`) answer below this folder, so name, firmware and model are also received if the broker only allows the devices to publish below their folder.
 
-### 12.2.0-alpha.8 (2026-11-29)
+### 12.2.0 (2026-12-18)
 
-- (@GermanBluefox) Fixed BLE button presses being reported twice when several gateways receive the same button, e.g. a light toggled on and immediately off again
-- (@GermanBluefox) Fixed high CPU load / MQTT reconnect storm with many devices caused by deleteOldStates() (#1727)
-- (mcm1957) Added new state `mqtt.ip` to show the IP address the device has connected from
-- (typhosj) Added support for shelly range extender (Gen 2+ only)
-- (mcm1957) Added support for Gen2+ devices connected through a Shelly Range Extender; added new states `ip` (real device IP) and `relayed` (true if behind a range extender); `hostname` state now always includes the port
-- (mcm1957) Fixed stale/inverted switch status after MQTT command for Shelly 1PM Gen4 and 1PM Mini Gen4 (refers to #1706)
-- (mcm1957) Added MQTT.connected state for Gen1/Gen2+ devices; online state for MQTT devices now requires both HTTP reachability and an active MQTT connection
-- (mcm1957) Added dynamic AP client states (apClients.{mac}.*) updated each poll cycle via WiFi.ListAPClients
-- (mcm1957) Extended device info states: added originalId, matter, provision, profile, discoverable from Shelly.GetDeviceInfo; versionShort now uses the ver field directly
-- (mcm1957) Extended WiFi states for Gen2+ devices: all WiFi.GetConfig fields (AP, station, fallback station, roaming) are now available as individual states
-- (mcm1957) Limit timezone difference messages to one message per connection (if enabled at all)
+- (mcm1957) Added: support for Gen2+ devices connected through a Shelly Range Extender
+- (@GermanBluefox) Added: state `unreachable`, the inverse of `online`, added to satisfy state-detector
+- (mcm1957) Added: usedReources support for js-controller 8 has been added
+- (mcm1957) Added: new state `mqtt.ip` to show the IP address the device has connected from
+- (mcm1957) Added: new states `ip` (real device IP) and `relayed` (true if behind a range extender)
+- (mcm1957) Added: MQTT.connected state for Gen1/Gen2+ devices 
+- (mcm1957) Added: dynamic AP client states (apClients.{mac}.*) have been added, updated from WiFi.ListAPClients
+- (mcm1957) Added: extended device info states added: originalId, matter, provision, profile, discoverable
+- (mcm1957) Added: extended WiFi states for Gen2+ devices: all WiFi.GetConfig fields (AP, station, fallback station, roaming)
+- (mcm1957) Changed: online state for MQTT devices now requires both PING reachability and an active MQTT connection
+- (mcm1957) Changed: `hostname` state now always includes the port
+- (mcm1957) Changed: Limit timezone difference messages to one message per connection (if enabled at all)
+- (mcm1957) Fixed: stale/inverted switch status after MQTT command for Shelly 1PM Gen4 and 1PM Mini Gen4 (refers to #1706)
+- (Schimi1983) Fixed: event listeners of closed connections were not removed (#1735)
+- (Schimi1983) Fixed: MQTT commands with QoS 1/2 failed after 65535 messages (#1736)- (hanneshoerti) Fixed HTTP polling of Gen2+ devices with authentication enabled when the request contains quoted parameters (e.g. owner/role addressing of virtual components) - the device rejected every request (#1800)
+- (Schimi1983) Fixed: the new state `unreachable` stayed `true` although the device was online - it was named `unreach` there and was never updated. The old `unreach` states are removed automatically (#1802)
+- (Schimi1983) Fixed: MQTT devices which connect via the same IP address (e.g. behind a range extender) no longer disturb each other
+- (Schimi1983) Fixed: MQTT devices no longer stay offline after a reconnect when the old connection is closed late (#1793)
+- (@GermanBluefox) Fixed: Corrected several roles so that visualizations and voice assistants recognize the devices better
+- (schmi1983) Fixed: stop the CoAP listener completely when the adapter stops (#1739)
+- (@GermanBluefox) Fixed: BLE button presses being reported twice when several gateways receive the same button
+- (@GermanBluefox) Fixed: high CPU load / MQTT reconnect storm with many devices caused by deleteOldStates() (#1727)
 - (mcm1957) dependencies have been updated
 
 ### 12.1.2 (2026-11-13)
