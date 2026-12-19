@@ -5462,7 +5462,7 @@ function addPowerStripUI(deviceObj: DeviceDefinition): void {
                 },
             },
             common: {
-                name: `Input Mode (Switch ${i})`,
+                name: `Input Mode`,
                 type: 'string',
                 role: 'state',
                 read: true,
