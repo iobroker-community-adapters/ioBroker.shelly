@@ -242,6 +242,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 
 ### **WORK IN PROGRESS**
 
+- (Schimi1983) Gen 2+: lower CPU load - the WiFi AP clients no longer read all objects of the instance in every poll cycle (#1823)
 - (Joylancer) Fixed: Added POWERSTRIP_UI LED control for Shelly Power Strip Gen 4
 - Added night mode schedule (active_between) for POWERSTRIP_UI
 - Added button input mode control for all 4 channels of POWERSTRIP_UI
