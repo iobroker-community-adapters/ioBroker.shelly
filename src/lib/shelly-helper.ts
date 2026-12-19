@@ -483,7 +483,7 @@ async function updateWifiApClients(self: ShellyClient, value: string): Promise<n
             startkey: prefix,
             endkey: `${prefix}\u9999`,
         });
-        
+
         const macs = new Set<string>();
         for (const row of view?.rows ?? []) {
             const mac = row.id.slice(prefix.length);
@@ -491,7 +491,7 @@ async function updateWifiApClients(self: ShellyClient, value: string): Promise<n
                 macs.add(mac);
             }
         }
-        
+
         // Unknown after a restart - every client which is not in the response is set to disconnected once
         known = { macs, connected: new Set(macs) };
         knownApClients.set(deviceId, known);
