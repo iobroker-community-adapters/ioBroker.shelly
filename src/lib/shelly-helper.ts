@@ -483,6 +483,7 @@ async function updateWifiApClients(self: ShellyClient, value: string): Promise<n
             startkey: prefix,
             endkey: `${prefix}\u9999`,
         });
+        
         const macs = new Set<string>();
         for (const row of view?.rows ?? []) {
             const mac = row.id.slice(prefix.length);
@@ -490,10 +491,12 @@ async function updateWifiApClients(self: ShellyClient, value: string): Promise<n
                 macs.add(mac);
             }
         }
+        
         // Unknown after a restart - every client which is not in the response is set to disconnected once
         known = { macs, connected: new Set(macs) };
         knownApClients.set(deviceId, known);
 
+        // ensure that channel exists
         await self.adapter.setObjectNotExistsAsync(`${deviceId}.apClients`, {
             type: 'channel',
             common: { name: 'AP clients' },
@@ -505,7 +508,6 @@ async function updateWifiApClients(self: ShellyClient, value: string): Promise<n
         const mac = client.mac.replace(/[^a-f0-9]/gi, '').toLowerCase();
         currentMacs.add(mac);
 
-        const channelId = `${deviceId}.apClients.${mac}`;
         const stateDefs: Array<[string, ioBroker.StateCommon, ioBroker.StateValue]> = [
             ['ip', { name: 'IP address', type: 'string', role: 'info.ip', read: true, write: false }, client.ip ?? ''],
             [
@@ -526,6 +528,9 @@ async function updateWifiApClients(self: ShellyClient, value: string): Promise<n
             ],
         ];
 
+        const channelId = `${deviceId}.apClients.${mac}`;
+
+        // optimization: do not try to create channel and states multiple times
         if (!known.macs.has(mac)) {
             await self.adapter.setObjectNotExistsAsync(channelId, {
                 type: 'channel',
