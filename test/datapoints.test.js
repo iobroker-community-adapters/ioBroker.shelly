@@ -496,6 +496,7 @@ describe('Test Device Definitions', function () {
                         'info.ip',
                         'info.name',
                         'json',
+                        'level.color.rgb',
                         'level.color.rgbw',
                         'state',
                         'text',
