@@ -498,6 +498,7 @@ describe('Test Device Definitions', function () {
                         'json',
                         'level.color.rgb',
                         'level.color.rgbw',
+                        'level.color.rgb',
                         'state',
                         'text',
                         'text.url',

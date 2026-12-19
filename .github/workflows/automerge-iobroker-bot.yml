@@ -5,9 +5,10 @@
 name: Auto-Merge ioBroker-Bot PRs
 
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened, edited]
-
+  workflow_run:
+    workflows: ["Test and Release"]
+    types: [completed]
+    
 jobs:
   auto-merge:
     runs-on: ubuntu-latest
