@@ -239,6 +239,10 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
   ### **WORK IN PROGRESS**
 
 -->
+### **WORK IN PROGRESS**
+
+- (Schimi1983) The firmware update notification is only sent once for new updates instead of every 15 minutes (#1013)
+
 ### 12.2.1 (2026-12-19)
 
 - (Joylancer) Added: Added POWERSTRIP_UI LED control for Shelly Power Strip Gen 4
