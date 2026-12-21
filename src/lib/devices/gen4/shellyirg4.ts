@@ -11,4 +11,9 @@ const shellyirg4: DeviceDefinition = {};
 
 shellyHelperGen2.addIR(shellyirg4, 0);
 
+shellyHelperGen2.addIRUI(shellyirg4);
+
+// IRDevice and IRCode are dynamic components (IDs 200-299), created/deleted via device API.
+// Static instances are not added here - dynamic initialization from device will be handled separately.
+
 export { shellyirg4 };
