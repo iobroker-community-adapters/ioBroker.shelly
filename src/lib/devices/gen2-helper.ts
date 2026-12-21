@@ -9081,6 +9081,89 @@ function addVoltmeterSensor(deviceObj: DeviceDefinition, sensorId: number): void
     };
 }
 
+function addIR(deviceObj: DeviceDefinition, irId: number): void {
+    deviceObj[`IR${irId}.RawReceiveEnabled`] = {
+        mqtt: {
+            http_publish: `/rpc/IR.GetConfig?id=${irId}`,
+            http_publish_funct: value => (value ? JSON.parse(value).raw_receive : undefined),
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'IR.SetConfig',
+                    params: { id: irId, config: { raw_receive: value } },
+                });
+            },
+        },
+        common: {
+            name: 'Raw Receive Enabled',
+            type: 'boolean',
+            role: 'switch',
+            read: true,
+            write: true,
+        },
+    };
+
+    deviceObj[`IR${irId}.EmitRaw`] = {
+        mqtt: {
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'IR.EmitRaw',
+                    params: typeof value === 'string' ? JSON.parse(value) : { timings: value },
+                });
+            },
+        },
+        common: {
+            name: {
+                en: 'Emit Raw IR Signal',
+                de: 'Rohes IR-Signal senden',
+                ru: 'Отправить необработанный ИК-сигнал',
+                pt: 'Emitir sinal IR bruto',
+                nl: 'Ruw IR-signaal verzenden',
+                fr: 'Émettre un signal IR brut',
+                it: 'Emetti segnale IR grezzo',
+                es: 'Emitir señal IR sin procesar',
+                pl: 'Wyślij surowy sygnał IR',
+                uk: 'Надіслати необроблений ІЧ-сигнал',
+                'zh-cn': '发送原始红外信号',
+            },
+            type: 'string',
+            role: 'json',
+            read: false,
+            write: true,
+        },
+    };
+
+    deviceObj[`IR${irId}.RawReceived`] = {
+        mqtt: {
+            mqtt_publish: '<mqttprefix>/events/rpc',
+            mqtt_publish_funct: value => {
+                const valueObj = JSON.parse(value);
+                if (valueObj?.method === 'NotifyEvent' && valueObj?.params?.events) {
+                    for (const e in valueObj.params.events) {
+                        const event = valueObj.params.events[e];
+                        if (typeof event === 'object' && event.component === `ir:${irId}` && event.event === 'raw_receive') {
+                            return JSON.stringify(event.data);
+                        }
+                    }
+                }
+                return undefined;
+            },
+        },
+        common: {
+            name: 'Raw Received IR Signal',
+            type: 'string',
+            role: 'json',
+            read: true,
+            write: false,
+        },
+    };
+}
+
 export {
     addAnalogInput,
     addCCT,
@@ -9097,6 +9180,7 @@ export {
     addHumiditySensor,
     addIlluminanceSensor,
     addInput,
+    addIR,
     addLight,
     addPlugpmUI,
     addPlugsUI,
