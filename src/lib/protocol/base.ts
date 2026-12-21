@@ -55,6 +55,14 @@ export class BaseClient implements ShellyClient {
     deviceMode: string | undefined; // e.g. color or white / relay or roller
     deviceFirmwareVersion: string | undefined; // parsed semver, e.g. 1.7.1
     deviceClass: string | undefined; // e.g. ShellyBulbDuo or shellyrgbw2
+    /** Keys of the dynamic components which exist on the device, e.g. irdevice:200 */
+    dynamicComponents: string[] = [];
+    private dynamicComponentsRefresh: Promise<void> = Promise.resolve();
+    /** Urls of `http_publish_on_change` states which do not have to be read again */
+    private readonly httpReadUrls = new Set<string>();
+    private httpReadGeneration = 0;
+    private httpPollRunning = false;
+    private httpPollRequested = false;
     serialId: string | undefined; // e.g. 8CAAB5616291
     deviceGen: number | undefined; // 1 or 2
     nonceCount: number;
@@ -458,6 +466,122 @@ export class BaseClient implements ShellyClient {
         }
     }
 
+    async initDynamicComponentsFromState(): Promise<void> {
+        if (!datapoints.getDynamicComponents(this.getDeviceClass())) {
+            return;
+        }
+
+        const componentsState = await this.adapter.getStateAsync(`${this.getDeviceId()}.Sys.dynamicComponents`);
+        if (componentsState?.val) {
+            try {
+                this.dynamicComponents = JSON.parse(String(componentsState.val));
+            } catch (err) {
+                this.adapter.log.debug(`[initDynamicComponentsFromState] ${this.getLogInfo()}: ${err}`);
+            }
+        }
+    }
+
+    /**
+     * Read the dynamic components of the device and recreate the states if the list has changed.
+     * Calls are executed one after the other.
+     */
+    refreshDynamicComponents(): Promise<void> {
+        this.dynamicComponentsRefresh = this.dynamicComponentsRefresh.then(() => this.updateDynamicComponents());
+        return this.dynamicComponentsRefresh;
+    }
+
+    /**
+     * Read the dynamic components and the configuration values of the device again
+     *
+     * @param readNow false if the values are going to be read anyway
+     */
+    async refreshConfiguration(readNow = true): Promise<void> {
+        this.invalidateHttpStates();
+        await this.refreshDynamicComponents();
+
+        if (readNow && this.hasOnChangeStates()) {
+            void this.httpIoBrokerState();
+        }
+    }
+
+    /**
+     * Whether a notification of the device indicates that its configuration has been changed
+     *
+     * @param payload message received on <mqttprefix>/events/rpc
+     */
+    isConfigChange(payload: string): boolean {
+        try {
+            const message = JSON.parse(payload);
+            if (message?.method === 'NotifyStatus') {
+                return message.params?.sys?.cfg_rev !== undefined;
+            }
+            if (message?.method === 'NotifyEvent') {
+                const events = [
+                    'config_changed',
+                    'component_added',
+                    'component_removed',
+                    ...(datapoints.getDynamicComponents(this.getDeviceClass())?.refreshOnEvents ?? []),
+                ];
+                return !!message.params?.events?.some((e: { event: string }) => events.includes(e?.event));
+            }
+        } catch {
+            // not a valid notification
+        }
+
+        return false;
+    }
+
+    private async updateDynamicComponents(): Promise<void> {
+        const types = datapoints.getDynamicComponents(this.getDeviceClass())?.components.map(c => c.type);
+        if (!types || !this.getDeviceId() || !this.getHttpEndpoint()) {
+            return;
+        }
+
+        try {
+            const keys: string[] = [];
+            let offset = 0;
+            let total = 0;
+
+            do {
+                const body = await this.requestWithRetry(
+                    `/rpc/Shelly.GetComponents?dynamic_only=true&offset=${offset}`,
+                );
+                const result = JSON.parse(body) as { components: { key: string }[]; total: number };
+
+                keys.push(...result.components.map(component => component.key));
+                offset += result.components.length;
+                total = result.components.length ? result.total : 0;
+            } while (offset < total);
+
+            const components = keys.filter(key => types.includes(key.split(':')[0])).sort();
+
+            // The connection may have been closed while waiting for the device
+            if (!this.getDeviceId() || JSON.stringify(components) === JSON.stringify(this.dynamicComponents)) {
+                return;
+            }
+
+            this.adapter.log.info(
+                `[updateDynamicComponents] Components of ${this.getLogInfo()} changed to "${components.join(', ')}" - recreating states`,
+            );
+
+            this.dynamicComponents = components;
+            // States of a re-added component must be written again
+            this.stateValueCache = {};
+
+            await this.deleteOldStates();
+            await this.createObjects();
+            await this.adapter.setState(`${this.getDeviceId()}.Sys.dynamicComponents`, {
+                val: JSON.stringify(components),
+                ack: true,
+            });
+        } catch (err) {
+            // Keep the known components - a failed request must not delete any states
+            this.adapter.log.warn(
+                `[updateDynamicComponents] Unable to read components of ${this.getLogInfo()}: ${err}`,
+            );
+        }
+    }
+
     async initDeviceFirmwareVersionFromState(): Promise<void> {
         if (!this.deviceFirmwareVersion) {
             const versionState = await this.adapter.getStateAsync(`${this.getDeviceId()}.versionShort`);
@@ -701,6 +825,48 @@ export class BaseClient implements ShellyClient {
      * Missing data will be pulled by HTTP
      */
     async httpIoBrokerState(): Promise<void> {
+        // Never run two poll loops - a call during a running cycle repeats it afterwards
+        if (this.httpPollRunning) {
+            this.httpPollRequested = true;
+            return;
+        }
+        this.httpPollRunning = true;
+
+        try {
+            do {
+                this.httpPollRequested = false;
+                if (this.httpIoBrokerStateTimeout) {
+                    clearTimeout(this.httpIoBrokerStateTimeout);
+                }
+                await this.pollHttpStates();
+            } while (this.httpPollRequested && this.getDeviceId());
+        } finally {
+            this.httpPollRunning = false;
+        }
+    }
+
+    /** Whether the device has states which are only read after a configuration change */
+    hasOnChangeStates(): boolean {
+        return Object.values(this.device).some(state => state[this.type]?.http_publish_on_change);
+    }
+
+    /**
+     * Read `http_publish_on_change` states again with the next poll cycle
+     *
+     * @param url only the states of this url, all if omitted
+     */
+    invalidateHttpStates(url?: string): void {
+        // A request which is in flight right now may return outdated data
+        this.httpReadGeneration++;
+
+        if (url) {
+            this.httpReadUrls.delete(url);
+        } else {
+            this.httpReadUrls.clear();
+        }
+    }
+
+    private async pollHttpStates(): Promise<void> {
         if (!this.isOnline() || !this.getHttpEndpoint()) {
             this.adapter.log.silly(
                 `[httpIoBrokerState] Device ${this.getLogInfo()} is offline (or HTTP endpoint is unknown) - waiting`,
@@ -718,11 +884,20 @@ export class BaseClient implements ShellyClient {
         let pollTime = this.getPollTime();
         for (const httpUrl in this.http) {
             const dps = this.http[httpUrl];
+            const onChangeOnly = dps.every(id => this.device[id]?.[this.type]?.http_publish_on_change);
+            if (onChangeOnly && this.httpReadUrls.has(httpUrl)) {
+                continue;
+            }
+            const generation = this.httpReadGeneration;
+
             try {
                 this.adapter.log.debug(
                     `[httpIoBrokerState] ${this.getDeviceId()} - requesting ${this.getHttpEndpoint()} ${httpUrl}`,
                 );
                 const body = await this.requestAsync(httpUrl);
+                if (onChangeOnly && generation === this.httpReadGeneration) {
+                    this.httpReadUrls.add(httpUrl);
+                }
                 for (const id of dps) {
                     const dp = this.device[id];
                     if (dp?.state) {
@@ -830,6 +1005,7 @@ export class BaseClient implements ShellyClient {
                     this.type,
                     this.getDeviceMode(),
                     this.getDeviceFirmwareVersion(),
+                    this.dynamicComponents,
                 );
 
                 if (deviceStates) {
@@ -1017,6 +1193,11 @@ export class BaseClient implements ShellyClient {
                                         this.publishStateValue(httpBlock?.mqtt_cmd ?? '', publishValue);
                                     }
 
+                                    // Read the value back, even without a notification of the device
+                                    if (httpBlock?.http_publish_on_change) {
+                                        this.invalidateHttpStates(httpBlock.http_publish);
+                                    }
+
                                     if (value == this.stateValueCache?.[fullStateId]) {
                                         this.adapter.log.debug(
                                             `[mqtt controlFunction] Ack state.${this.type}.mqtt_cmd of state ${fullStateId} for ${this.getLogInfo()} in adapter: Value not changed`,
@@ -1033,6 +1214,20 @@ export class BaseClient implements ShellyClient {
                                 } else {
                                     this.adapter.log.warn(
                                         `[mqtt controlFunction] Unable to perform request - device ${this.getLogInfo()} is offline`,
+                                    );
+                                }
+                            };
+                        }
+
+                        // Action of the adapter itself, nothing is sent by this state directly
+                        const localCmd = this.type === 'mqtt' ? httpBlock?.local_cmd : undefined;
+                        if (localCmd) {
+                            controlFunction = async () => {
+                                if (this.isOnline()) {
+                                    await localCmd(this);
+                                } else {
+                                    this.adapter.log.warn(
+                                        `[local controlFunction] Unable to execute ${fullStateId} - device ${this.getLogInfo()} is offline`,
                                     );
                                 }
                             };
@@ -1078,6 +1273,7 @@ export class BaseClient implements ShellyClient {
                 this.objectHelper.processObjectQueue(() => {
                     this.http = deviceStatesHttp;
                     this.device = deviceStates ?? {};
+                    this.invalidateHttpStates();
 
                     this.adapter.log.debug(`[createObjects] Finished object creation of ${this.getLogInfo()}`);
                     resolve(true);
@@ -1100,6 +1296,7 @@ export class BaseClient implements ShellyClient {
             this.type,
             this.getDeviceMode(),
             this.getDeviceFirmwareVersion(),
+            this.dynamicComponents,
         );
 
         if (dps) {
@@ -1625,6 +1822,7 @@ export class BaseClient implements ShellyClient {
         this.deviceMode = undefined;
         this.deviceFirmwareVersion = undefined;
         this.deviceClass = undefined;
+        this.dynamicComponents = [];
         this.serialId = undefined;
         this.deviceGen = undefined;
     }

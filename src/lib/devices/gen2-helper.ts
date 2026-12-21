@@ -9085,6 +9085,7 @@ function addIR(deviceObj: DeviceDefinition, irId: number): void {
     deviceObj[`IR${irId}.RawReceiveEnabled`] = {
         mqtt: {
             http_publish: `/rpc/IR.GetConfig?id=${irId}`,
+            http_publish_on_change: true,
             http_publish_funct: value => (value ? JSON.parse(value).raw_receive : undefined),
             mqtt_cmd: '<mqttprefix>/rpc',
             mqtt_cmd_funct: (value, self) => {
@@ -9183,6 +9184,7 @@ function addIRUI(deviceObj: DeviceDefinition): void {
         deviceObj[`${prefix}.Enable`] = {
             mqtt: {
                 http_publish: '/rpc/IR_UI.GetConfig',
+                http_publish_on_change: true,
                 http_publish_funct: value => (value ? JSON.parse(value)?.indications?.[indication]?.enable : undefined),
                 mqtt_cmd: '<mqttprefix>/rpc',
                 mqtt_cmd_funct: (value, self) => {
@@ -9206,6 +9208,7 @@ function addIRUI(deviceObj: DeviceDefinition): void {
         deviceObj[`${prefix}.Brightness`] = {
             mqtt: {
                 http_publish: '/rpc/IR_UI.GetConfig',
+                http_publish_on_change: true,
                 http_publish_funct: value =>
                     value ? JSON.parse(value)?.indications?.[indication]?.brightness : undefined,
                 mqtt_cmd: '<mqttprefix>/rpc',
@@ -9233,6 +9236,7 @@ function addIRUI(deviceObj: DeviceDefinition): void {
         deviceObj[`${prefix}.Red`] = {
             mqtt: {
                 http_publish: '/rpc/IR_UI.GetConfig',
+                http_publish_on_change: true,
                 http_publish_funct: value =>
                     value ? JSON.parse(value)?.indications?.[indication]?.rgb?.[0] : undefined,
                 mqtt_cmd: '<mqttprefix>/rpc',
@@ -9259,6 +9263,7 @@ function addIRUI(deviceObj: DeviceDefinition): void {
         deviceObj[`${prefix}.Green`] = {
             mqtt: {
                 http_publish: '/rpc/IR_UI.GetConfig',
+                http_publish_on_change: true,
                 http_publish_funct: value =>
                     value ? JSON.parse(value)?.indications?.[indication]?.rgb?.[1] : undefined,
                 mqtt_cmd: '<mqttprefix>/rpc',
@@ -9285,6 +9290,7 @@ function addIRUI(deviceObj: DeviceDefinition): void {
         deviceObj[`${prefix}.Blue`] = {
             mqtt: {
                 http_publish: '/rpc/IR_UI.GetConfig',
+                http_publish_on_change: true,
                 http_publish_funct: value =>
                     value ? JSON.parse(value)?.indications?.[indication]?.rgb?.[2] : undefined,
                 mqtt_cmd: '<mqttprefix>/rpc',
@@ -9314,6 +9320,7 @@ function addIRDevice(deviceObj: DeviceDefinition, deviceId: number): void {
     deviceObj[`IRDevice${deviceId}.Name`] = {
         mqtt: {
             http_publish: `/rpc/IRDevice.GetConfig?id=${deviceId}`,
+            http_publish_on_change: true,
             http_publish_funct: value => (value ? JSON.parse(value).name : undefined),
             mqtt_cmd: '<mqttprefix>/rpc',
             mqtt_cmd_funct: (value, self) => {
@@ -9337,6 +9344,7 @@ function addIRDevice(deviceObj: DeviceDefinition, deviceId: number): void {
     deviceObj[`IRDevice${deviceId}.Type`] = {
         mqtt: {
             http_publish: `/rpc/IRDevice.GetConfig?id=${deviceId}`,
+            http_publish_on_change: true,
             http_publish_funct: value => (value ? JSON.parse(value).type : undefined),
             mqtt_cmd: '<mqttprefix>/rpc',
             mqtt_cmd_funct: (value, self) => {
@@ -9360,6 +9368,7 @@ function addIRDevice(deviceObj: DeviceDefinition, deviceId: number): void {
     deviceObj[`IRDevice${deviceId}.Model`] = {
         mqtt: {
             http_publish: `/rpc/IRDevice.GetConfig?id=${deviceId}`,
+            http_publish_on_change: true,
             http_publish_funct: value => (value ? JSON.parse(value).model : undefined),
             mqtt_cmd: '<mqttprefix>/rpc',
             mqtt_cmd_funct: (value, self) => {
@@ -9508,6 +9517,7 @@ function addIRCode(deviceObj: DeviceDefinition, codeId: number): void {
     deviceObj[`IRCode${codeId}.Name`] = {
         mqtt: {
             http_publish: `/rpc/IRCode.GetConfig?id=${codeId}`,
+            http_publish_on_change: true,
             http_publish_funct: value => (value ? JSON.parse(value).name : undefined),
             mqtt_cmd: '<mqttprefix>/rpc',
             mqtt_cmd_funct: (value, self) => {
@@ -9531,6 +9541,7 @@ function addIRCode(deviceObj: DeviceDefinition, codeId: number): void {
     deviceObj[`IRCode${codeId}.Function`] = {
         mqtt: {
             http_publish: `/rpc/IRCode.GetConfig?id=${codeId}`,
+            http_publish_on_change: true,
             http_publish_funct: value => (value ? JSON.parse(value).function : undefined),
             mqtt_cmd: '<mqttprefix>/rpc',
             mqtt_cmd_funct: (value, self) => {
@@ -9554,6 +9565,7 @@ function addIRCode(deviceObj: DeviceDefinition, codeId: number): void {
     deviceObj[`IRCode${codeId}.DeviceId`] = {
         mqtt: {
             http_publish: `/rpc/IRCode.GetConfig?id=${codeId}`,
+            http_publish_on_change: true,
             http_publish_funct: value => (value ? JSON.parse(value).device_id : undefined),
         },
         common: {
@@ -9568,6 +9580,7 @@ function addIRCode(deviceObj: DeviceDefinition, codeId: number): void {
     deviceObj[`IRCode${codeId}.Symbols`] = {
         mqtt: {
             http_publish: `/rpc/IRCode.GetStatus?id=${codeId}`,
+            http_publish_on_change: true,
             http_publish_funct: value => (value ? JSON.parse(value).symbols : undefined),
         },
         common: {
