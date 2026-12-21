@@ -417,13 +417,8 @@ class MQTTClient extends BaseClient {
                 packet.topic === `${this.getMqttPrefix()}/events/rpc` &&
                 this.isConfigChange(packet.payload.toString())
             ) {
-                this.invalidateHttpStates();
-                await this.refreshDynamicComponents();
-
-                // Read the changed values now - during initialization this is done anyway
-                if (!this.initializing && this.hasOnChangeStates()) {
-                    void this.httpIoBrokerState();
-                }
+                // During initialization the values are read anyway
+                await this.refreshConfiguration(!this.initializing);
             }
         }
     }

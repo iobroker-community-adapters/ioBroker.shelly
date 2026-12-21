@@ -491,6 +491,20 @@ export class BaseClient implements ShellyClient {
     }
 
     /**
+     * Read the dynamic components and the configuration values of the device again
+     *
+     * @param readNow false if the values are going to be read anyway
+     */
+    async refreshConfiguration(readNow = true): Promise<void> {
+        this.invalidateHttpStates();
+        await this.refreshDynamicComponents();
+
+        if (readNow && this.hasOnChangeStates()) {
+            void this.httpIoBrokerState();
+        }
+    }
+
+    /**
      * Whether a notification of the device indicates that its configuration has been changed
      *
      * @param payload message received on <mqttprefix>/events/rpc
@@ -1200,6 +1214,20 @@ export class BaseClient implements ShellyClient {
                                 } else {
                                     this.adapter.log.warn(
                                         `[mqtt controlFunction] Unable to perform request - device ${this.getLogInfo()} is offline`,
+                                    );
+                                }
+                            };
+                        }
+
+                        // Action of the adapter itself, nothing is sent by this state directly
+                        const localCmd = this.type === 'mqtt' ? httpBlock?.local_cmd : undefined;
+                        if (localCmd) {
+                            controlFunction = async () => {
+                                if (this.isOnline()) {
+                                    await localCmd(this);
+                                } else {
+                                    this.adapter.log.warn(
+                                        `[local controlFunction] Unable to execute ${fullStateId} - device ${this.getLogInfo()} is offline`,
                                     );
                                 }
                             };

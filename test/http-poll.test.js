@@ -43,6 +43,17 @@ describe('HTTP polling of states which are read on change only', function () {
         expect(requests).to.deep.equal(['/config', '/status', '/status']);
     });
 
+    it('reads components and configuration again on refresh', async function () {
+        await client.httpIoBrokerState();
+        client.refreshDynamicComponents = async () => requests.push('components');
+        requests.length = 0;
+
+        await client.refreshConfiguration();
+        await new Promise(resolve => setImmediate(resolve));
+
+        expect(requests).to.deep.equal(['components', '/config', '/status']);
+    });
+
     it('detects configuration changes', function () {
         const is = message => client.isConfigChange(JSON.stringify(message));
         expect(is({ method: 'NotifyStatus', params: { sys: { cfg_rev: 3 } } })).to.be.true;

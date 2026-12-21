@@ -58,6 +58,7 @@ The `xxxx_publish` attribute contains the trigger of the action which should be 
 
 If the requested value isn't published automatically by the client device, you can request/poll it via HTTP manually by using:
 
+- `local_cmd` is an action of the adapter itself which is executed when the state is written (Gen 2+)
 - `http_publish` + `http_publish_funct`
   - `http_publish_on_change: true` reads the value only on connect, after a configuration change of the device and after writing the state (Gen 2+). Use it for configuration values; all states sharing the URL need the flag.
 

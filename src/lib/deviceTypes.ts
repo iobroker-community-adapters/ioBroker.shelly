@@ -88,6 +88,8 @@ export interface ShellyClient {
     isOnline: () => boolean;
     /** Performs an authenticated HTTP GET against the device and resolves the raw response body. */
     requestAsync: (url: string) => Promise<string>;
+    /** Reads the dynamic components and configuration values of the device again. */
+    refreshConfiguration: (readNow?: boolean) => Promise<void>;
     /** Publishes a value to the device (implemented by the MQTT/CoAP subclasses). */
     publishStateValue: (cmd: string, value: unknown) => void;
 }
@@ -155,6 +157,9 @@ export interface ProtocolBlock {
     http_cmd?: string;
     /** Transforms the written state value into HTTP request parameters. */
     http_cmd_funct?: CmdFunct;
+
+    /** Action executed by the adapter itself when this state is written (MQTT clients only). */
+    local_cmd?: (self: ShellyClient) => Promise<void>;
 
     /** Static initial value applied on object creation. */
     init_value?: ioBroker.StateValue;

@@ -284,6 +284,19 @@ function addDynamicComponents(device: DeviceDefinition, deviceClass: string, com
         },
     };
 
+    device['Sys.refreshComponents'] = {
+        mqtt: {
+            local_cmd: self => self.refreshConfiguration(),
+        },
+        common: {
+            name: 'Refresh components',
+            type: 'boolean',
+            role: 'button',
+            read: false,
+            write: true,
+        },
+    };
+
     for (const key of componentKeys) {
         const [type, id] = key.split(':');
         definition.components.find(component => component.type === type)?.add(device, Number(id));

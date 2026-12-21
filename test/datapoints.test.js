@@ -784,6 +784,7 @@ describe('Test Device Registry Completeness', function () {
             'boolean:200',
         ]);
         expect(device).to.include.keys('IRDevice200.Name', 'IRCode201.Emit', 'Sys.dynamicComponents');
+        expect(without).to.include.keys('Sys.refreshComponents');
         expect(Object.keys(device).filter(id => id.startsWith('Boolean'))).to.be.empty;
 
         const i18n = require('../src/i18n/en.json');
