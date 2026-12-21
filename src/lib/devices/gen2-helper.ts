@@ -9146,7 +9146,11 @@ function addIR(deviceObj: DeviceDefinition, irId: number): void {
                 if (valueObj?.method === 'NotifyEvent' && valueObj?.params?.events) {
                     for (const e in valueObj.params.events) {
                         const event = valueObj.params.events[e];
-                        if (typeof event === 'object' && event.component === `ir:${irId}` && event.event === 'raw_receive') {
+                        if (
+                            typeof event === 'object' &&
+                            event.component === `ir:${irId}` &&
+                            event.event === 'raw_receive'
+                        ) {
                             return JSON.stringify(event.data);
                         }
                     }
@@ -9165,7 +9169,13 @@ function addIR(deviceObj: DeviceDefinition, irId: number): void {
 }
 
 function addIRUI(deviceObj: DeviceDefinition): void {
-    const indications = ['learning_started', 'code_saved', 'learning_timeout', 'learning_stopped', 'code_emitted'] as const;
+    const indications = [
+        'learning_started',
+        'code_saved',
+        'learning_timeout',
+        'learning_stopped',
+        'code_emitted',
+    ] as const;
 
     for (const indication of indications) {
         const prefix = `IR_UI.${indication}`;
@@ -9196,7 +9206,8 @@ function addIRUI(deviceObj: DeviceDefinition): void {
         deviceObj[`${prefix}.Brightness`] = {
             mqtt: {
                 http_publish: '/rpc/IR_UI.GetConfig',
-                http_publish_funct: value => (value ? JSON.parse(value)?.indications?.[indication]?.brightness : undefined),
+                http_publish_funct: value =>
+                    value ? JSON.parse(value)?.indications?.[indication]?.brightness : undefined,
                 mqtt_cmd: '<mqttprefix>/rpc',
                 mqtt_cmd_funct: (value, self) => {
                     return JSON.stringify({
@@ -9222,7 +9233,8 @@ function addIRUI(deviceObj: DeviceDefinition): void {
         deviceObj[`${prefix}.Red`] = {
             mqtt: {
                 http_publish: '/rpc/IR_UI.GetConfig',
-                http_publish_funct: value => (value ? JSON.parse(value)?.indications?.[indication]?.rgb?.[0] : undefined),
+                http_publish_funct: value =>
+                    value ? JSON.parse(value)?.indications?.[indication]?.rgb?.[0] : undefined,
                 mqtt_cmd: '<mqttprefix>/rpc',
                 mqtt_cmd_funct: (value, self) => {
                     return JSON.stringify({
@@ -9247,7 +9259,8 @@ function addIRUI(deviceObj: DeviceDefinition): void {
         deviceObj[`${prefix}.Green`] = {
             mqtt: {
                 http_publish: '/rpc/IR_UI.GetConfig',
-                http_publish_funct: value => (value ? JSON.parse(value)?.indications?.[indication]?.rgb?.[1] : undefined),
+                http_publish_funct: value =>
+                    value ? JSON.parse(value)?.indications?.[indication]?.rgb?.[1] : undefined,
                 mqtt_cmd: '<mqttprefix>/rpc',
                 mqtt_cmd_funct: (value, self) => {
                     return JSON.stringify({
@@ -9272,7 +9285,8 @@ function addIRUI(deviceObj: DeviceDefinition): void {
         deviceObj[`${prefix}.Blue`] = {
             mqtt: {
                 http_publish: '/rpc/IR_UI.GetConfig',
-                http_publish_funct: value => (value ? JSON.parse(value)?.indications?.[indication]?.rgb?.[2] : undefined),
+                http_publish_funct: value =>
+                    value ? JSON.parse(value)?.indications?.[indication]?.rgb?.[2] : undefined,
                 mqtt_cmd: '<mqttprefix>/rpc',
                 mqtt_cmd_funct: (value, self) => {
                     return JSON.stringify({
@@ -9380,7 +9394,8 @@ function addIRDevice(deviceObj: DeviceDefinition, deviceId: number): void {
                 return undefined;
             },
             http_publish: `/rpc/IRDevice.GetStatus?id=${deviceId}`,
-            http_publish_funct: value => (value ? JSON.parse(value).learning !== null && JSON.parse(value).learning !== undefined : undefined),
+            http_publish_funct: value =>
+                value ? JSON.parse(value).learning !== null && JSON.parse(value).learning !== undefined : undefined,
         },
         common: {
             name: 'Learning active',
@@ -9467,7 +9482,11 @@ function addIRDevice(deviceObj: DeviceDefinition, deviceId: number): void {
                 if (valueObj?.method === 'NotifyEvent' && valueObj?.params?.events) {
                     for (const e in valueObj.params.events) {
                         const event = valueObj.params.events[e];
-                        if (typeof event === 'object' && event.component === `irdevice:${deviceId}` && event.event === 'code_learned') {
+                        if (
+                            typeof event === 'object' &&
+                            event.component === `irdevice:${deviceId}` &&
+                            event.event === 'code_learned'
+                        ) {
                             return JSON.stringify(event.data);
                         }
                     }
