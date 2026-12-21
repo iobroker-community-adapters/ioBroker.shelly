@@ -242,7 +242,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 -->
 ### **WORK IN PROGRESS**
 
-- Added device pictures for Shelly IR Controller Gen4, Shelly Nolu (Floor, Trigon, Hexo, Mosaic, Bars) Gen4, and Inkbird IAM-T1
+- (mcm1957) Added device pictures for Shelly IR Controller Gen4, Shelly Nolu (Floor, Trigon, Hexo, Mosaic, Bars) Gen4, and Inkbird IAM-T1
 - (mcm1957) Added: Shelly IR Controller Gen4 (shellyirg4) has been added
 - (mcm1957) Added: IR devices and IR codes stored on a Shelly IR Controller Gen4 are now shown as states, with a button to refresh them
 
