@@ -240,7 +240,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
   ### **WORK IN PROGRESS**
 
 -->
-### **WORK IN PROGRESS**
+### 12.3.0-alpha.0 (2026-12-21)
 
 - (mcm1957) Added device pictures for Shelly IR Controller Gen4, Shelly Nolu (Floor, Trigon, Hexo, Mosaic, Bars) Gen4, and Inkbird IAM-T1
 - (mcm1957) Added: Shelly IR Controller Gen4 (shellyirg4) has been added
@@ -287,26 +287,6 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 ### 12.1.1 (2026-11-08)
 
 - (mcm1957) Shelly Pro 1PM: fixed outdated switch status after Switch.Set via MQTT (refers to #1694)
-
-### 12.1.0 (2026-11-07)
-- (@GermanBluefox) Shelly Dimmer / Dimmer 2: the minimum brightness is no longer recognized as a separate device in visualizations and smart assistants
-- (GermanBluefox) Restarts of Bluetooth devices are detected (new state "lastRestart" and a warning in the log). Frequent restarts usually indicate a weak battery
-- (GermanBluefox) Button presses of a Bluetooth device are no longer lost after the device has restarted
-- (GermanBluefox) Updated packages
-- (GermanBluefox) (docs) Added note that BLE scanning is not supported on Gen4 devices in Zigbee mode (#1678)
-- (mcm1957) Fixed missing PLUGS_UI states after MQTT reconnect when firmware version was not yet known
-- (mcm1957) EMTemperature added to shellypro3em
-- (@mcm1957) Fixed digest authentication failing after ~7530 requests due to nonce counter never resetting and being formatted as decimal instead of hex (#1667). Thanks to @sadam6752-tech for detailled problemanalyses and solution.
-- (@mcm1957) Updated device icons to use device-specific images where available
-- (@mcm1957) Added support for Shelly I4 Gen4 (shellyi4g4) (#1645)
-- (@mcm1957) Fix stale switch state after MQTT command on Shelly Pro 4 PM and Shelly 2 PM Gen3. (#1640, #1627)
-- (GermanBluefox) Fixed switching of virtual boolean and button datapoints (e.g. Neo Smart Water Valve)
-- (@mcm1957) Fixed false "IP address is unknown" error during auto firmware update on adapter restart. [#1539]
-- (@mcm1957) Fixed devices being marked online too early on adapter startup before protocol initialization is complete. [#1539]
-- (@mcm1957) Added support for Shelly Camera (shellycamera) - **EXPERIMENTAL ONLY** [#1617]
-- (@mcm1957) Device manager now refreshes the device list after adding devices via discovery and after a firmware update completes. [#1484]
-- (@mcm1957) PLUG_UI states (LED control) are now activated for supported plug devices when firmware version 2.0.0 or newer is detected.
-- (@mcm1957) dependencies have been updated
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
