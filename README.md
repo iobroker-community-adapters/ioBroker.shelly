@@ -239,6 +239,11 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
   ### **WORK IN PROGRESS**
 
 -->
+
+### **WORK IN PROGRESS**
+
+- Added device pictures for Shelly IR Controller Gen4, Shelly Nolu (Floor, Trigon, Hexo, Mosaic, Bars) Gen4, and Inkbird IAM-T1
+
 ### 12.2.1 (2026-12-19)
 
 - (Joylancer) Added: Added POWERSTRIP_UI LED control for Shelly Power Strip Gen 4
