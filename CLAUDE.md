@@ -120,6 +120,18 @@ The device-id is the first part of the data transmitted by a device or specified
 - Add new device to table of supported devices (https://github.com/iobroker-community-adapters/ioBroker.shelly#supported-devices)
 using next minor version. Use correct alphabetically sorting within table.
 
+## Updating device pictures
+
+Device pictures are stored in `external/device-pictures/<Generation>/` with an index at `external/device-pictures/pictures-index.json`.
+
+Steps to add a missing device picture:
+
+1. Identify devices in `src/lib/devices/gen*/` (or `poweredbyshelly/`) that have no entry in `pictures-index.json`.
+2. Find the device's KB page at `https://kb.shelly.cloud/knowledge-base/<device-name>` and locate the main product image URL.
+3. Download the image to `external/device-pictures/<Generation>/<device-id>.<ext>` (use the original file extension from the source URL).
+4. Add an entry to `pictures-index.json` under the correct generation key with: `file`, `dir`, `kbPage`, and `sourceUrl`.
+5. Commit and create a PR.
+
 ## General instructions
 
 - Minimize all code changes. Do not beautify code and do not perform optimizations unless technical required or explicitly requested.
