@@ -199,6 +199,15 @@ export interface DynamicComponentDefinition {
     type: string;
     /** Adds the states of one instance to the device definition. */
     add: (deviceObj: DeviceDefinition, id: number) => void;
-    /** Device specific events after which the list of instances has to be read again. */
+}
+
+/** The dynamic components of a device. */
+export interface DynamicComponentsDefinition {
+    /** Supported component types. */
+    components: DynamicComponentDefinition[];
+    /**
+     * Device specific events after which the list of all dynamic components is read again,
+     * whichever component sends them.
+     */
     refreshOnEvents?: string[];
 }

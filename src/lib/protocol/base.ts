@@ -467,7 +467,7 @@ export class BaseClient implements ShellyClient {
     }
 
     async initDynamicComponentsFromState(): Promise<void> {
-        if (!datapoints.getDynamicComponentDefinitions(this.getDeviceClass()).length) {
+        if (!datapoints.getDynamicComponents(this.getDeviceClass())) {
             return;
         }
 
@@ -502,12 +502,11 @@ export class BaseClient implements ShellyClient {
                 return message.params?.sys?.cfg_rev !== undefined;
             }
             if (message?.method === 'NotifyEvent') {
-                const definitions = datapoints.getDynamicComponentDefinitions(this.getDeviceClass());
                 const events = [
                     'config_changed',
                     'component_added',
                     'component_removed',
-                    ...definitions.flatMap(definition => definition.refreshOnEvents ?? []),
+                    ...(datapoints.getDynamicComponents(this.getDeviceClass())?.refreshOnEvents ?? []),
                 ];
                 return !!message.params?.events?.some((e: { event: string }) => events.includes(e?.event));
             }
@@ -519,8 +518,8 @@ export class BaseClient implements ShellyClient {
     }
 
     private async updateDynamicComponents(): Promise<void> {
-        const types = datapoints.getDynamicComponentDefinitions(this.getDeviceClass()).map(d => d.type);
-        if (!types.length || !this.getDeviceId() || !this.getHttpEndpoint()) {
+        const types = datapoints.getDynamicComponents(this.getDeviceClass())?.components.map(c => c.type);
+        if (!types || !this.getDeviceId() || !this.getHttpEndpoint()) {
             return;
         }
 

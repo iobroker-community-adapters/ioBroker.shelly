@@ -1,4 +1,4 @@
-import type { DeviceDefinition, DynamicComponentDefinition } from './deviceTypes';
+import type { DeviceDefinition, DynamicComponentsDefinition } from './deviceTypes';
 // Defaults
 import { defaultsgen1, defaultsgen2, defaultsgen3, defaultsgen4 } from './devices/default';
 
@@ -251,12 +251,12 @@ const devices: Record<string, DeviceDefinition> = {
 };
 
 /** Devices which support components that are created/deleted at runtime */
-const deviceDynamicComponents: Record<string, DynamicComponentDefinition[]> = {
+const deviceDynamicComponents: Record<string, DynamicComponentsDefinition> = {
     shellyirg4: shellyirg4DynamicComponents,
 };
 
-function getDynamicComponentDefinitions(deviceClass: string): DynamicComponentDefinition[] {
-    return deviceDynamicComponents[deviceClass] ?? [];
+function getDynamicComponents(deviceClass: string): DynamicComponentsDefinition | undefined {
+    return deviceDynamicComponents[deviceClass];
 }
 
 /**
@@ -267,8 +267,8 @@ function getDynamicComponentDefinitions(deviceClass: string): DynamicComponentDe
  * @param componentKeys keys as reported by the device, e.g. irdevice:200
  */
 function addDynamicComponents(device: DeviceDefinition, deviceClass: string, componentKeys: string[]): void {
-    const definitions = getDynamicComponentDefinitions(deviceClass);
-    if (!definitions.length) {
+    const definition = getDynamicComponents(deviceClass);
+    if (!definition) {
         return;
     }
 
@@ -286,7 +286,7 @@ function addDynamicComponents(device: DeviceDefinition, deviceClass: string, com
 
     for (const key of componentKeys) {
         const [type, id] = key.split(':');
-        definitions.find(definition => definition.type === type)?.add(device, Number(id));
+        definition.components.find(component => component.type === type)?.add(device, Number(id));
     }
 }
 
@@ -1116,7 +1116,7 @@ function getAllDeviceDefinitions(): Record<string, DeviceDefinition> {
 export {
     getAllDeviceDefinitions,
     getDeviceByClass,
-    getDynamicComponentDefinitions,
+    getDynamicComponents,
     getDeviceClassByType,
     getDeviceGroupByClass,
     getDeviceGen,
