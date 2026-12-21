@@ -58,6 +58,11 @@ export class BaseClient implements ShellyClient {
     /** Keys of the dynamic components which exist on the device, e.g. irdevice:200 */
     dynamicComponents: string[] = [];
     private dynamicComponentsRefresh: Promise<void> = Promise.resolve();
+    /** Urls of `http_publish_on_change` states which do not have to be read again */
+    private readonly httpReadUrls = new Set<string>();
+    private httpReadGeneration = 0;
+    private httpPollRunning = false;
+    private httpPollRequested = false;
     serialId: string | undefined; // e.g. 8CAAB5616291
     deviceGen: number | undefined; // 1 or 2
     nonceCount: number;
@@ -486,22 +491,18 @@ export class BaseClient implements ShellyClient {
     }
 
     /**
-     * Whether a notification of the device indicates that dynamic components may have been changed
+     * Whether a notification of the device indicates that its configuration has been changed
      *
      * @param payload message received on <mqttprefix>/events/rpc
      */
-    isDynamicComponentsChange(payload: string): boolean {
-        const definitions = datapoints.getDynamicComponentDefinitions(this.getDeviceClass());
-        if (!definitions.length) {
-            return false;
-        }
-
+    isConfigChange(payload: string): boolean {
         try {
             const message = JSON.parse(payload);
             if (message?.method === 'NotifyStatus') {
                 return message.params?.sys?.cfg_rev !== undefined;
             }
             if (message?.method === 'NotifyEvent') {
+                const definitions = datapoints.getDynamicComponentDefinitions(this.getDeviceClass());
                 const events = [
                     'config_changed',
                     'component_added',
@@ -811,6 +812,48 @@ export class BaseClient implements ShellyClient {
      * Missing data will be pulled by HTTP
      */
     async httpIoBrokerState(): Promise<void> {
+        // Never run two poll loops - a call during a running cycle repeats it afterwards
+        if (this.httpPollRunning) {
+            this.httpPollRequested = true;
+            return;
+        }
+        this.httpPollRunning = true;
+
+        try {
+            do {
+                this.httpPollRequested = false;
+                if (this.httpIoBrokerStateTimeout) {
+                    clearTimeout(this.httpIoBrokerStateTimeout);
+                }
+                await this.pollHttpStates();
+            } while (this.httpPollRequested && this.getDeviceId());
+        } finally {
+            this.httpPollRunning = false;
+        }
+    }
+
+    /** Whether the device has states which are only read after a configuration change */
+    hasOnChangeStates(): boolean {
+        return Object.values(this.device).some(state => state[this.type]?.http_publish_on_change);
+    }
+
+    /**
+     * Read `http_publish_on_change` states again with the next poll cycle
+     *
+     * @param url only the states of this url, all if omitted
+     */
+    invalidateHttpStates(url?: string): void {
+        // A request which is in flight right now may return outdated data
+        this.httpReadGeneration++;
+
+        if (url) {
+            this.httpReadUrls.delete(url);
+        } else {
+            this.httpReadUrls.clear();
+        }
+    }
+
+    private async pollHttpStates(): Promise<void> {
         if (!this.isOnline() || !this.getHttpEndpoint()) {
             this.adapter.log.silly(
                 `[httpIoBrokerState] Device ${this.getLogInfo()} is offline (or HTTP endpoint is unknown) - waiting`,
@@ -828,11 +871,20 @@ export class BaseClient implements ShellyClient {
         let pollTime = this.getPollTime();
         for (const httpUrl in this.http) {
             const dps = this.http[httpUrl];
+            const onChangeOnly = dps.every(id => this.device[id]?.[this.type]?.http_publish_on_change);
+            if (onChangeOnly && this.httpReadUrls.has(httpUrl)) {
+                continue;
+            }
+            const generation = this.httpReadGeneration;
+
             try {
                 this.adapter.log.debug(
                     `[httpIoBrokerState] ${this.getDeviceId()} - requesting ${this.getHttpEndpoint()} ${httpUrl}`,
                 );
                 const body = await this.requestAsync(httpUrl);
+                if (onChangeOnly && generation === this.httpReadGeneration) {
+                    this.httpReadUrls.add(httpUrl);
+                }
                 for (const id of dps) {
                     const dp = this.device[id];
                     if (dp?.state) {
@@ -1128,6 +1180,11 @@ export class BaseClient implements ShellyClient {
                                         this.publishStateValue(httpBlock?.mqtt_cmd ?? '', publishValue);
                                     }
 
+                                    // Read the value back, even without a notification of the device
+                                    if (httpBlock?.http_publish_on_change) {
+                                        this.invalidateHttpStates(httpBlock.http_publish);
+                                    }
+
                                     if (value == this.stateValueCache?.[fullStateId]) {
                                         this.adapter.log.debug(
                                             `[mqtt controlFunction] Ack state.${this.type}.mqtt_cmd of state ${fullStateId} for ${this.getLogInfo()} in adapter: Value not changed`,
@@ -1189,6 +1246,7 @@ export class BaseClient implements ShellyClient {
                 this.objectHelper.processObjectQueue(() => {
                     this.http = deviceStatesHttp;
                     this.device = deviceStates ?? {};
+                    this.invalidateHttpStates();
 
                     this.adapter.log.debug(`[createObjects] Finished object creation of ${this.getLogInfo()}`);
                     resolve(true);

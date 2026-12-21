@@ -415,17 +415,14 @@ class MQTTClient extends BaseClient {
 
             if (
                 packet.topic === `${this.getMqttPrefix()}/events/rpc` &&
-                this.isDynamicComponentsChange(packet.payload.toString())
+                this.isConfigChange(packet.payload.toString())
             ) {
-                const known = this.dynamicComponents;
+                this.invalidateHttpStates();
                 await this.refreshDynamicComponents();
 
-                // Read the values of new components - during initialization this is done anyway
-                if (known !== this.dynamicComponents && !this.initializing) {
-                    if (this.httpIoBrokerStateTimeout) {
-                        clearTimeout(this.httpIoBrokerStateTimeout);
-                    }
-                    await this.httpIoBrokerState();
+                // Read the changed values now - during initialization this is done anyway
+                if (!this.initializing && this.hasOnChangeStates()) {
+                    void this.httpIoBrokerState();
                 }
             }
         }

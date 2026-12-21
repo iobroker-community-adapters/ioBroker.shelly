@@ -145,6 +145,12 @@ export interface ProtocolBlock {
     http_publish?: string;
     /** Transforms the HTTP response body into the state value. */
     http_publish_funct?: PublishFunct;
+    /**
+     * Read `http_publish` only on connect, after a configuration change of the device and after the
+     * state has been written - instead of on every poll cycle. Use it for values which are part of
+     * the device configuration. A url shared by several states needs the flag on all of them.
+     */
+    http_publish_on_change?: boolean;
     /** HTTP endpoint called when this state is written (Gen1 only). */
     http_cmd?: string;
     /** Transforms the written state value into HTTP request parameters. */
