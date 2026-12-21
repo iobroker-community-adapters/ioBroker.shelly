@@ -1,4 +1,4 @@
-import type { DeviceDefinition } from './deviceTypes';
+import type { DeviceDefinition, DynamicComponentDefinition } from './deviceTypes';
 // Defaults
 import { defaultsgen1, defaultsgen2, defaultsgen3, defaultsgen4 } from './devices/default';
 
@@ -111,7 +111,7 @@ import { shellyemminig4 } from './devices/gen4/shellyemminig4';
 import { shellyfloodg4 } from './devices/gen4/shellyfloodg4';
 import { shellyfloodsg4 } from './devices/gen4/shellyfloodsg4';
 import { shellyi4g4 } from './devices/gen4/shellyi4g4';
-import { shellyirg4 } from './devices/gen4/shellyirg4';
+import { shellyirg4, shellyirg4DynamicComponents } from './devices/gen4/shellyirg4';
 import { shellypresence } from './devices/gen4/shellypresence';
 import { shellypstripg4 } from './devices/gen4/shellypstripg4';
 
@@ -249,6 +249,46 @@ const devices: Record<string, DeviceDefinition> = {
     topacportableevcharger,
     watervalve,
 };
+
+/** Devices which support components that are created/deleted at runtime */
+const deviceDynamicComponents: Record<string, DynamicComponentDefinition[]> = {
+    shellyirg4: shellyirg4DynamicComponents,
+};
+
+function getDynamicComponentDefinitions(deviceClass: string): DynamicComponentDefinition[] {
+    return deviceDynamicComponents[deviceClass] ?? [];
+}
+
+/**
+ * Adds the states of the dynamic components which exist on a device
+ *
+ * @param device definition to be extended
+ * @param deviceClass device class like shellyirg4
+ * @param componentKeys keys as reported by the device, e.g. irdevice:200
+ */
+function addDynamicComponents(device: DeviceDefinition, deviceClass: string, componentKeys: string[]): void {
+    const definitions = getDynamicComponentDefinitions(deviceClass);
+    if (!definitions.length) {
+        return;
+    }
+
+    // Persisted list, so the states survive a reconnect until the device has been asked again
+    device['Sys.dynamicComponents'] = {
+        mqtt: {},
+        common: {
+            name: 'Dynamic components',
+            type: 'string',
+            role: 'json',
+            read: true,
+            write: false,
+        },
+    };
+
+    for (const key of componentKeys) {
+        const [type, id] = key.split(':');
+        definitions.find(definition => definition.type === type)?.add(device, Number(id));
+    }
+}
 
 const deviceGen: Record<string, number> = {
     // Gen 1
@@ -999,6 +1039,7 @@ function getDeviceByClass(
     protocol: 'coap' | 'mqtt',
     mode?: string,
     firmwareVersion?: string,
+    componentKeys: string[] = [],
 ): DeviceDefinition | undefined {
     if (!devices[deviceClass]) {
         return;
@@ -1020,6 +1061,7 @@ function getDeviceByClass(
             device = clone(Object.assign(Object.assign({}, defaultsgen1), devices[deviceClass]));
     }
 
+    addDynamicComponents(device, deviceClass, componentKeys);
     device = deleteNoDisplay(device, protocol, mode, firmwareVersion);
     return device;
 }
@@ -1074,6 +1116,7 @@ function getAllDeviceDefinitions(): Record<string, DeviceDefinition> {
 export {
     getAllDeviceDefinitions,
     getDeviceByClass,
+    getDynamicComponentDefinitions,
     getDeviceClassByType,
     getDeviceGroupByClass,
     getDeviceGen,

@@ -1,4 +1,4 @@
-import type { DeviceDefinition } from '../../deviceTypes';
+import type { DeviceDefinition, DynamicComponentDefinition } from '../../deviceTypes';
 import * as shellyHelperGen2 from '../gen2-helper';
 
 /**
@@ -13,7 +13,10 @@ shellyHelperGen2.addIR(shellyirg4, 0);
 
 shellyHelperGen2.addIRUI(shellyirg4);
 
-// IRDevice and IRCode are dynamic components (IDs 200-299), created/deleted via device API.
-// Static instances are not added here - dynamic initialization from device will be handled separately.
+// Instances are created/deleted on the device, the states are added for the existing ones only
+const shellyirg4DynamicComponents: DynamicComponentDefinition[] = [
+    { type: 'irdevice', add: shellyHelperGen2.addIRDevice, refreshOnEvents: ['code_learned'] },
+    { type: 'ircode', add: shellyHelperGen2.addIRCode },
+];
 
-export { shellyirg4 };
+export { shellyirg4, shellyirg4DynamicComponents };

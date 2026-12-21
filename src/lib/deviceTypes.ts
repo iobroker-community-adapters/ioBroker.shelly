@@ -181,3 +181,18 @@ export interface DeviceState {
  * {@link DeviceState}. This is the shape each `devices/**` module exports.
  */
 export type DeviceDefinition = Record<string, DeviceState>;
+
+/**
+ * A component type whose instances are created/deleted on the device at runtime (ids 200-299).
+ * A device file lists the types it supports, the instances are read with `Shelly.GetComponents`.
+ *
+ * see https://shelly-api-docs.shelly.cloud/gen2/DynamicComponents/
+ */
+export interface DynamicComponentDefinition {
+    /** Component type as used in the component key `<type>:<id>`, e.g. `irdevice`. */
+    type: string;
+    /** Adds the states of one instance to the device definition. */
+    add: (deviceObj: DeviceDefinition, id: number) => void;
+    /** Device specific events after which the list of instances has to be read again. */
+    refreshOnEvents?: string[];
+}

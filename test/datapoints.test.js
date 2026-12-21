@@ -773,4 +773,24 @@ describe('Test Device Registry Completeness', function () {
             ).to.be.oneOf(validGroups);
         }
     });
+
+    it('Adds states for existing dynamic components only', function () {
+        const without = datapoints.getDeviceByClass('shellyirg4', 'mqtt');
+        expect(Object.keys(without).filter(id => /^IR(Device|Code)/.test(id))).to.be.empty;
+
+        const device = datapoints.getDeviceByClass('shellyirg4', 'mqtt', undefined, undefined, [
+            'irdevice:200',
+            'ircode:201',
+            'boolean:200',
+        ]);
+        expect(device).to.include.keys('IRDevice200.Name', 'IRCode201.Emit', 'Sys.dynamicComponents');
+        expect(Object.keys(device).filter(id => id.startsWith('Boolean'))).to.be.empty;
+
+        const i18n = require('../src/i18n/en.json');
+        for (const [id, state] of Object.entries(device)) {
+            if (typeof state.common.name === 'string') {
+                expect(i18n, id).to.have.property(state.common.name);
+            }
+        }
+    });
 });

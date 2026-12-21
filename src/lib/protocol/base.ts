@@ -55,6 +55,9 @@ export class BaseClient implements ShellyClient {
     deviceMode: string | undefined; // e.g. color or white / relay or roller
     deviceFirmwareVersion: string | undefined; // parsed semver, e.g. 1.7.1
     deviceClass: string | undefined; // e.g. ShellyBulbDuo or shellyrgbw2
+    /** Keys of the dynamic components which exist on the device, e.g. irdevice:200 */
+    dynamicComponents: string[] = [];
+    private dynamicComponentsRefresh: Promise<void> = Promise.resolve();
     serialId: string | undefined; // e.g. 8CAAB5616291
     deviceGen: number | undefined; // 1 or 2
     nonceCount: number;
@@ -458,6 +461,113 @@ export class BaseClient implements ShellyClient {
         }
     }
 
+    async initDynamicComponentsFromState(): Promise<void> {
+        if (!datapoints.getDynamicComponentDefinitions(this.getDeviceClass()).length) {
+            return;
+        }
+
+        const componentsState = await this.adapter.getStateAsync(`${this.getDeviceId()}.Sys.dynamicComponents`);
+        if (componentsState?.val) {
+            try {
+                this.dynamicComponents = JSON.parse(String(componentsState.val));
+            } catch (err) {
+                this.adapter.log.debug(`[initDynamicComponentsFromState] ${this.getLogInfo()}: ${err}`);
+            }
+        }
+    }
+
+    /**
+     * Read the dynamic components of the device and recreate the states if the list has changed.
+     * Calls are executed one after the other.
+     */
+    refreshDynamicComponents(): Promise<void> {
+        this.dynamicComponentsRefresh = this.dynamicComponentsRefresh.then(() => this.updateDynamicComponents());
+        return this.dynamicComponentsRefresh;
+    }
+
+    /**
+     * Whether a notification of the device indicates that dynamic components may have been changed
+     *
+     * @param payload message received on <mqttprefix>/events/rpc
+     */
+    isDynamicComponentsChange(payload: string): boolean {
+        const definitions = datapoints.getDynamicComponentDefinitions(this.getDeviceClass());
+        if (!definitions.length) {
+            return false;
+        }
+
+        try {
+            const message = JSON.parse(payload);
+            if (message?.method === 'NotifyStatus') {
+                return message.params?.sys?.cfg_rev !== undefined;
+            }
+            if (message?.method === 'NotifyEvent') {
+                const events = [
+                    'config_changed',
+                    'component_added',
+                    'component_removed',
+                    ...definitions.flatMap(definition => definition.refreshOnEvents ?? []),
+                ];
+                return !!message.params?.events?.some((e: { event: string }) => events.includes(e?.event));
+            }
+        } catch {
+            // not a valid notification
+        }
+
+        return false;
+    }
+
+    private async updateDynamicComponents(): Promise<void> {
+        const types = datapoints.getDynamicComponentDefinitions(this.getDeviceClass()).map(d => d.type);
+        if (!types.length || !this.getDeviceId() || !this.getHttpEndpoint()) {
+            return;
+        }
+
+        try {
+            const keys: string[] = [];
+            let offset = 0;
+            let total = 0;
+
+            do {
+                const body = await this.requestWithRetry(
+                    `/rpc/Shelly.GetComponents?dynamic_only=true&offset=${offset}`,
+                );
+                const result = JSON.parse(body) as { components: { key: string }[]; total: number };
+
+                keys.push(...result.components.map(component => component.key));
+                offset += result.components.length;
+                total = result.components.length ? result.total : 0;
+            } while (offset < total);
+
+            const components = keys.filter(key => types.includes(key.split(':')[0])).sort();
+
+            // The connection may have been closed while waiting for the device
+            if (!this.getDeviceId() || JSON.stringify(components) === JSON.stringify(this.dynamicComponents)) {
+                return;
+            }
+
+            this.adapter.log.info(
+                `[updateDynamicComponents] Components of ${this.getLogInfo()} changed to "${components.join(', ')}" - recreating states`,
+            );
+
+            this.dynamicComponents = components;
+            // States of a re-added component must be written again
+            this.stateValueCache = {};
+
+            await this.deleteOldStates();
+            await this.createObjects();
+            await this.adapter.setState(`${this.getDeviceId()}.Sys.dynamicComponents`, {
+                val: JSON.stringify(components),
+                ack: true,
+            });
+        } catch (err) {
+            // Keep the known components - a failed request must not delete any states
+            this.adapter.log.warn(
+                `[updateDynamicComponents] Unable to read components of ${this.getLogInfo()}: ${err}`,
+            );
+        }
+    }
+
     async initDeviceFirmwareVersionFromState(): Promise<void> {
         if (!this.deviceFirmwareVersion) {
             const versionState = await this.adapter.getStateAsync(`${this.getDeviceId()}.versionShort`);
@@ -830,6 +940,7 @@ export class BaseClient implements ShellyClient {
                     this.type,
                     this.getDeviceMode(),
                     this.getDeviceFirmwareVersion(),
+                    this.dynamicComponents,
                 );
 
                 if (deviceStates) {
@@ -1100,6 +1211,7 @@ export class BaseClient implements ShellyClient {
             this.type,
             this.getDeviceMode(),
             this.getDeviceFirmwareVersion(),
+            this.dynamicComponents,
         );
 
         if (dps) {
@@ -1625,6 +1737,7 @@ export class BaseClient implements ShellyClient {
         this.deviceMode = undefined;
         this.deviceFirmwareVersion = undefined;
         this.deviceClass = undefined;
+        this.dynamicComponents = [];
         this.serialId = undefined;
         this.deviceGen = undefined;
     }
