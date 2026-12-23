@@ -111,7 +111,7 @@ import { shellyemminig4 } from './devices/gen4/shellyemminig4';
 import { shellyfloodg4 } from './devices/gen4/shellyfloodg4';
 import { shellyfloodsg4 } from './devices/gen4/shellyfloodsg4';
 import { shellyi4g4 } from './devices/gen4/shellyi4g4';
-import { shellyirg4, shellyirg4DynamicComponents } from './devices/gen4/shellyirg4';
+import { shellyirctrlg4, shellyirctrlg4DynamicComponents } from './devices/gen4/shellyirctrlg4';
 import { shellypresence } from './devices/gen4/shellypresence';
 import { shellypstripg4 } from './devices/gen4/shellypstripg4';
 
@@ -235,7 +235,7 @@ const devices: Record<string, DeviceDefinition> = {
     shellyfloodg4,
     shellyfloodsg4,
     shellyi4g4,
-    shellyirg4,
+    shellyirctrlg4,
     shellypresence,
     shellypstripg4,
 
@@ -252,7 +252,7 @@ const devices: Record<string, DeviceDefinition> = {
 
 /** Devices which support components that are created/deleted at runtime */
 const deviceDynamicComponents: Record<string, DynamicComponentsDefinition> = {
-    shellyirg4: shellyirg4DynamicComponents,
+    shellyirctrlg4: shellyirctrlg4DynamicComponents,
 };
 
 function getDynamicComponents(deviceClass: string): DynamicComponentsDefinition | undefined {
@@ -263,7 +263,7 @@ function getDynamicComponents(deviceClass: string): DynamicComponentsDefinition 
  * Adds the states of the dynamic components which exist on a device
  *
  * @param device definition to be extended
- * @param deviceClass device class like shellyirg4
+ * @param deviceClass device class like shellyirctrlg4
  * @param componentKeys keys as reported by the device, e.g. irdevice:200
  */
 function addDynamicComponents(device: DeviceDefinition, deviceClass: string, componentKeys: string[]): void {
@@ -413,7 +413,7 @@ const deviceGen: Record<string, number> = {
     shellyfloodg4: 4,
     shellyfloodsg4: 4,
     shellyi4g4: 4,
-    shellyirg4: 4,
+    shellyirctrlg4: 4,
     shellypresence: 4,
     shellypstripg4: 4,
 
@@ -539,7 +539,7 @@ const deviceGroupMap: Record<string, string> = {
     shellyfloodg4: 'sensor',
     shellyfloodsg4: 'sensor',
     shellyi4g4: 'input',
-    shellyirg4: 'other',
+    shellyirctrlg4: 'other',
     shellypresence: 'sensor',
     shellypstripg4: 'light',
 
@@ -664,7 +664,7 @@ const deviceIcons: Record<string, string> = {
     shellyfloodg4: 'shellyfloodg4',
     shellyfloodsg4: 'shellyfloodsg4',
     shellyi4g4: 'shellyi4g4',
-    shellyirg4: 'shellyirg4',
+    shellyirctrlg4: 'shellyirctrlg4',
     shellypresence: 'shellypresence',
     shellypstripg4: 'shellypstripg4',
 
@@ -790,7 +790,7 @@ const deviceKnowledgeBase: Record<string, string | undefined> = {
     shellyfloodg4: 'https://kb.shelly.cloud/knowledge-base/shelly-flood-gen4',
     shellyfloodsg4: 'https://kb.shelly.cloud/knowledge-base/shelly-flood-s-gen4',
     shellyi4g4: 'https://kb.shelly.cloud/knowledge-base/shelly-i4-gen4',
-    shellyirg4: 'https://kb.shelly.cloud/knowledge-base/shelly-ir-controller-gen4',
+    shellyirctrlg4: 'https://kb.shelly.cloud/knowledge-base/shelly-ir-controller-gen4',
     shellypresence: 'https://kb.shelly.cloud/knowledge-base/shelly-presence-gen4',
     shellypstripg4: 'https://kb.shelly.cloud/knowledge-base/shelly-power-strip-gen4',
 
@@ -917,7 +917,7 @@ const deviceTypes: Record<string, string[]> = {
     shellyfloodg4: ['shellyfloodg4'],
     shellyfloodsg4: ['shellyfloodsg4'],
     shellyi4g4: ['shellyi4g4'],
-    shellyirg4: ['shellyirg4'],
+    shellyirctrlg4: ['shellyirctrlg4'],
     shellypresence: ['shellypresence'],
     shellypstripg4: ['shellypstripg4'],
 

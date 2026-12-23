@@ -686,8 +686,8 @@
       "kbPage": "https://kb.shelly.cloud/knowledge-base/shelly-power-strip-gen4",
       "sourceUrl": "https://kb.shelly.cloud/__attachments/a_4b4803fef25c2ec9d4f50618793f6a0bdbfde5809a241b6fa85e5f238b92cb52/Power%20Strip%204%20Gen4.jpg"
     },
-    "shellyirg4": {
-      "file": "shellyirg4.jpg",
+    "shellyirctrlg4": {
+      "file": "shellyirctrlg4.jpg",
       "dir": "Gen4",
       "kbPage": "https://kb.shelly.cloud/knowledge-base/shelly-ir-controller-gen4",
       "sourceUrl": "https://kb.shelly.cloud/__attachments/a_eb670816be950fae2a506de7a430508f22e922d2d12fa6cdaa2f0ba9760ccf9c/Shelly%20IR%20Controller.jpg"

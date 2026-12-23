@@ -178,7 +178,7 @@ Notes:
 | Shelly Flood Gen4 (shellyfloodg4)               | ❌   | >= v10.3.0 |
 | Shelly Flood S Gen4 (shellyfloodsg4)            | ❌   | >= v12.0.0 |
 | Shelly I4 Gen4 (shellyi4g4)                     | ❌   | >= v12.1.0 |
-| Shelly IR Controller Gen4 (shellyirg4) (*)      | ❌   | >= v12.3.0 |
+| Shelly IR Controller Gen4 (shellyirctrlg4) (*)  | ❌   | >= v12.3.0 |
 | Shelly Power Strip Gen4 (shellypstripg4) (*)    | ❌   | >= v10.3.0 |
 | Shelly Presence Gen4 (shellypresenceg4)         | ❌   | >= v11.0.0 |
 
@@ -240,6 +240,10 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
   ### **WORK IN PROGRESS**
 
 -->
+### **WORK IN PROGRESS**
+
+- (mcm1957) Fixed: Shelly IR Controller Gen4 uses the device id shellyirctrlg4
+
 ### 12.3.0-alpha.0 (2026-12-21)
 
 - (mcm1957) Added device pictures for Shelly IR Controller Gen4, Shelly Nolu (Floor, Trigon, Hexo, Mosaic, Bars) Gen4, and Inkbird IAM-T1
