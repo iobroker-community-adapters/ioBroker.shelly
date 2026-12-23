@@ -13,8 +13,8 @@ describe('HTTP polling of states which are read on change only', function () {
         client = new BaseClient('mqtt', { config: { polltime: 0 }, log }, objectHelper, new EventEmitter());
         client.isOnline = () => true;
         client.getHttpEndpoint = () => '127.0.0.1:80';
-        client.getDeviceId = () => 'shellyirg4#abc#1';
-        client.getDeviceClass = () => 'shellyirg4';
+        client.getDeviceId = () => 'shellyirctrlg4#abc#1';
+        client.getDeviceClass = () => 'shellyirctrlg4';
         client.requestAsync = async url => {
             requests.push(url);
             return '{}';

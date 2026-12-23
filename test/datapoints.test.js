@@ -775,10 +775,10 @@ describe('Test Device Registry Completeness', function () {
     });
 
     it('Adds states for existing dynamic components only', function () {
-        const without = datapoints.getDeviceByClass('shellyirg4', 'mqtt');
+        const without = datapoints.getDeviceByClass('shellyirctrlg4', 'mqtt');
         expect(Object.keys(without).filter(id => /^IR(Device|Code)/.test(id))).to.be.empty;
 
-        const device = datapoints.getDeviceByClass('shellyirg4', 'mqtt', undefined, undefined, [
+        const device = datapoints.getDeviceByClass('shellyirctrlg4', 'mqtt', undefined, undefined, [
             'irdevice:200',
             'ircode:201',
             'boolean:200',
