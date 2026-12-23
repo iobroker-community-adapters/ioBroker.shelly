@@ -721,6 +721,18 @@
       "dir": "Gen4",
       "kbPage": "https://kb.shelly.cloud/knowledge-base/shelly-nolu-bars-gen4",
       "sourceUrl": "https://kb.shelly.cloud/__attachments/a_2725e9d29bd2ae66ee489e883ecab918cdf3832258805a5f848331bbe97e6d58/Shelly%20Nolu%20Bars%20Gen4.jpg"
+    },
+    "shellyneonixg4": {
+      "file": "shellyneonixg4.png",
+      "dir": "Gen4",
+      "kbPage": "https://kb.shelly.cloud/knowledge-base/shelly-nolu-neonix-gen4",
+      "sourceUrl": "https://kb.shelly.cloud/__attachments/a_2e991c6ae71f9049e61d5460853a6176c4d6521d19e3266270885a444f76ac2e/productdb-2462f3bc-fe22-41e9-b269-c1d54c3e2894.png"
+    },
+    "shellyropixg4": {
+      "file": "shellyropixg4.png",
+      "dir": "Gen4",
+      "kbPage": "https://kb.shelly.cloud/knowledge-base/shelly-nolu-ropix-gen4",
+      "sourceUrl": "https://kb.shelly.cloud/__attachments/a_3a4673244f3b04eba5fa9a64a9adea7a352831f6cb0331c6a1ace33209029816/productdb-8a5a1ba1-5f8a-4775-9582-72bc3974c57a.png"
     }
   },
   "poweredbyshelly": {
