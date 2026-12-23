@@ -114,6 +114,13 @@ import { shellyi4g4 } from './devices/gen4/shellyi4g4';
 import { shellyirctrlg4, shellyirctrlg4DynamicComponents } from './devices/gen4/shellyirctrlg4';
 import { shellypresence } from './devices/gen4/shellypresence';
 import { shellypstripg4 } from './devices/gen4/shellypstripg4';
+import { shellynolubars } from './devices/gen4/shellynolubars';
+import { shellynolufloor } from './devices/gen4/shellynolufloor';
+import { shellynoluhexo } from './devices/gen4/shellynoluhexo';
+import { shellynolumosaic } from './devices/gen4/shellynolumosaic';
+import { shellyneonixg4 } from './devices/gen4/shellyneonixg4';
+import { shellyropixg4 } from './devices/gen4/shellyropixg4';
+import { shellynolutrigon } from './devices/gen4/shellynolutrigon';
 
 // Pwowered by Shelly
 import { cury } from './devices/poweredbyshelly/cury';
@@ -238,6 +245,13 @@ const devices: Record<string, DeviceDefinition> = {
     shellyirctrlg4,
     shellypresence,
     shellypstripg4,
+    shellynolubars,
+    shellynolufloor,
+    shellynoluhexo,
+    shellynolumosaic,
+    shellyneonixg4,
+    shellyropixg4,
+    shellynolutrigon,
 
     // poweredbyshelly
     cury,
@@ -416,6 +430,13 @@ const deviceGen: Record<string, number> = {
     shellyirctrlg4: 4,
     shellypresence: 4,
     shellypstripg4: 4,
+    shellynolubars: 4,
+    shellynolufloor: 4,
+    shellynoluhexo: 4,
+    shellynolumosaic: 4,
+    shellyneonixg4: 4,
+    shellyropixg4: 4,
+    shellynolutrigon: 4,
 
     // Powered by Shelly
     cury: 3,
@@ -542,6 +563,13 @@ const deviceGroupMap: Record<string, string> = {
     shellyirctrlg4: 'other',
     shellypresence: 'sensor',
     shellypstripg4: 'light',
+    shellynolubars: 'light',
+    shellynolufloor: 'light',
+    shellynoluhexo: 'light',
+    shellynolumosaic: 'light',
+    shellyneonixg4: 'light',
+    shellyropixg4: 'light',
+    shellynolutrigon: 'light',
 
     // Powered by Shelly
     cury: 'other',
@@ -667,6 +695,13 @@ const deviceIcons: Record<string, string> = {
     shellyirctrlg4: 'shellyirctrlg4',
     shellypresence: 'shellypresence',
     shellypstripg4: 'shellypstripg4',
+    shellynolubars: 'shellynolubars',
+    shellynolufloor: 'shellynolufloor',
+    shellynoluhexo: 'shellynoluhexo',
+    shellynolumosaic: 'shellynolumosaic',
+    shellyneonixg4: 'shellyneonixg4',
+    shellyropixg4: 'shellyropixg4',
+    shellynolutrigon: 'shellynolutrigon',
 
     // Powered by Shelly
     cury: 'cury',
@@ -793,6 +828,13 @@ const deviceKnowledgeBase: Record<string, string | undefined> = {
     shellyirctrlg4: 'https://kb.shelly.cloud/knowledge-base/shelly-ir-controller-gen4',
     shellypresence: 'https://kb.shelly.cloud/knowledge-base/shelly-presence-gen4',
     shellypstripg4: 'https://kb.shelly.cloud/knowledge-base/shelly-power-strip-gen4',
+    shellynolubars: 'https://kb.shelly.cloud/knowledge-base/shelly-nolu-bars-gen4',
+    shellynolufloor: 'https://kb.shelly.cloud/knowledge-base/shelly-nolu-floor-gen4',
+    shellynoluhexo: 'https://kb.shelly.cloud/knowledge-base/shelly-nolu-hexo-gen4',
+    shellynolumosaic: 'https://kb.shelly.cloud/knowledge-base/shelly-nolu-mosaic-gen4',
+    shellyneonixg4: 'https://kb.shelly.cloud/knowledge-base/shelly-nolu-neonix-gen4',
+    shellyropixg4: 'https://kb.shelly.cloud/knowledge-base/shelly-nolu-ropix-gen4',
+    shellynolutrigon: 'https://kb.shelly.cloud/knowledge-base/shelly-nolu-trigon-gen4',
 
     // Powered by Shelly
     cury: 'https://kb.shelly.cloud/knowledge-base/cury',
@@ -920,6 +962,13 @@ const deviceTypes: Record<string, string[]> = {
     shellyirctrlg4: ['shellyirctrlg4'],
     shellypresence: ['shellypresence'],
     shellypstripg4: ['shellypstripg4'],
+    shellynolubars: ['shellynolubars'],
+    shellynolufloor: ['shellynolufloor'],
+    shellynoluhexo: ['shellynoluhexo'],
+    shellynolumosaic: ['shellynolumosaic'],
+    shellyneonixg4: ['shellyneonixg4'],
+    shellyropixg4: ['shellyropixg4'],
+    shellynolutrigon: ['shellynolutrigon'],
 
     // Powered by Shelly
     cury: ['cury'],
