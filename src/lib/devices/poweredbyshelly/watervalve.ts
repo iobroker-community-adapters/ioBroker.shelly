@@ -1,6 +1,6 @@
 import type { DeviceDefinition } from '../../deviceTypes';
 import * as shellyHelperGen2 from '../gen2-helper';
-import * as shellyHelperVirtual from '../virtual-helper';
+import * as shellyHelperDynamic from '../dynamic-helper';
 
 /**
  * SHELLY_??? / watervalve
@@ -18,11 +18,11 @@ const watervalve: DeviceDefinition = {};
 
 shellyHelperGen2.addTemperatureSensor(watervalve, 100);
 
-shellyHelperVirtual.addBoolean(watervalve, 200, 'cr', {});
+shellyHelperDynamic.addVirtualBoolean(watervalve, 200, 'cr', {});
 
-shellyHelperVirtual.addButton(watervalve, 200, 'cw', {});
-shellyHelperVirtual.addButton(watervalve, 201, 'cw', {});
+shellyHelperDynamic.addVirtualButton(watervalve, 200, 'cw', {});
+shellyHelperDynamic.addVirtualButton(watervalve, 201, 'cw', {});
 
-shellyHelperVirtual.addNumber(watervalve, 200, 'crw', { unit: '%', min: 0, max: 100 });
+shellyHelperDynamic.addVirtualNumber(watervalve, 200, 'crw', { unit: '%', min: 0, max: 100 });
 
 export { watervalve };

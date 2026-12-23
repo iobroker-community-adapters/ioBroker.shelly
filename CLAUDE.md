@@ -58,7 +58,7 @@ npm run build:admin
 
 ### Device Definitions (`src/lib/devices/`)
 
-Organized by generation: `gen1/`, `gen2/`, `gen3/`, `gen4/`, `poweredbyshelly/`. Each file defines one device model's capabilities, states, and mappings. Generation-specific shared logic lives in `gen1-helper.ts`, `gen2-helper.ts`, `virtual-helper.ts`. `default.ts` provides a fallback template. `datapoints.ts` imports every device module and is the registry that maps a model id to its definition. The shared types (`DeviceDefinition`, `DeviceState`, `ProtocolBlock`, `ShellyClient`) live in `src/lib/deviceTypes.ts`; device modules are typed with `: DeviceDefinition`/`satisfies DeviceDefinition` so the embedded callbacks get contextual typing (`value: any`, `self: ShellyClient`).
+Organized by generation: `gen1/`, `gen2/`, `gen3/`, `gen4/`, `poweredbyshelly/`. Each file defines one device model's capabilities, states, and mappings. Generation-specific shared logic lives in `gen1-helper.ts`, `gen2-helper.ts`, `dynamic-helper.ts` (virtual and IR dynamic components). `default.ts` provides a fallback template. `datapoints.ts` imports every device module and is the registry that maps a model id to its definition. The shared types (`DeviceDefinition`, `DeviceState`, `ProtocolBlock`, `ShellyClient`) live in `src/lib/deviceTypes.ts`; device modules are typed with `: DeviceDefinition`/`satisfies DeviceDefinition` so the embedded callbacks get contextual typing (`value: any`, `self: ShellyClient`).
 
 Each device is a plain object keyed by ioBroker state id (e.g. `'Relay0.Switch'`). Each state holds a `common` block (the ioBroker object definition) plus per-protocol blocks (`coap`, `mqtt`):
 

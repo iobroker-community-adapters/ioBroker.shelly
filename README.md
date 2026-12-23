@@ -240,6 +240,10 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
   ### **WORK IN PROGRESS**
 
 -->
+### **WORK IN PROGRESS**
+
+- (mcm1957) Added: support for virtual components Enum, Group and Text
+
 ### 12.3.0-alpha.1 (2026-12-23)
 
 - (mcm1957) Fixed: Shelly IR Controller Gen4 uses the device id shellyirctrlg4

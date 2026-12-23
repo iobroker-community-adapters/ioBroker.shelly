@@ -1,5 +1,6 @@
 import type { DeviceDefinition, DynamicComponentsDefinition } from '../../deviceTypes';
 import * as shellyHelperGen2 from '../gen2-helper';
+import * as shellyHelperDynamic from '../dynamic-helper';
 
 /**
  * Shelly IR Controller Gen 4 / shellyirctrlg4
@@ -16,8 +17,8 @@ shellyHelperGen2.addIRUI(shellyirctrlg4);
 // Instances are created/deleted on the device, the states are added for the existing ones only
 const shellyirctrlg4DynamicComponents: DynamicComponentsDefinition = {
     components: [
-        { type: 'irdevice', add: shellyHelperGen2.addIRDevice },
-        { type: 'ircode', add: shellyHelperGen2.addIRCode },
+        { type: 'irdevice', add: shellyHelperDynamic.addIRDevice },
+        { type: 'ircode', add: shellyHelperDynamic.addIRCode },
     ],
     refreshOnEvents: ['code_learned'],
 };
