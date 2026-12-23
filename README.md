@@ -240,7 +240,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
   ### **WORK IN PROGRESS**
 
 -->
-### **WORK IN PROGRESS**
+### 12.3.0-alpha.1 (2026-12-23)
 
 - (mcm1957) Fixed: Shelly IR Controller Gen4 uses the device id shellyirctrlg4
 
@@ -287,10 +287,6 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 ### 12.1.2 (2026-11-13)
 
 - (mcm1957) Power units corrected for Top AC Portable EV Charger (topacportableevcharger) (#1702)
-
-### 12.1.1 (2026-11-08)
-
-- (mcm1957) Shelly Pro 1PM: fixed outdated switch status after Switch.Set via MQTT (refers to #1694)
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 

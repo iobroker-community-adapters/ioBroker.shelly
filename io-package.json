@@ -1,20 +1,20 @@
 {
   "common": {
     "name": "shelly",
-    "version": "12.3.0-alpha.0",
+    "version": "12.3.0-alpha.1",
     "news": {
-      "12.3.0-alpha.0": {
-        "en": "Added device pictures for Shelly IR Controller Gen4, Shelly Nolu (Floor, Trigon, Hexo, Mosaic, Bars) Gen4, and Inkbird IAM-T1\nAdded: Shelly IR Controller Gen4 (shellyirg4) has been added\nAdded: IR devices and IR codes stored on a Shelly IR Controller Gen4 are now shown as states, with a button to refresh them",
-        "de": "Gerätebilder für Shelly IR Controller Gen4, Shelly Nolu (Floor, Trigon, Hexo, Mosaic, Bars) Gen4 und Inkbird IAM-T1 hinzugefügt\nHinzugefügt: Shelly IR Controller Gen4 (shellyirg4)\nHinzugefügt: IR-Geräte und IR-Codes auf dem Shelly IR Controller Gen4 werden jetzt als Status angezeigt und aktualisiert",
-        "ru": "Добавлены изображения устройств для ИК-контроллера Shelly 4-го поколения, Shelly Nolu (пол, тригон, гексо, мозаика, стержни) 4-го поколения и Inkbird IAM-T1\nДобавлено: Добавлен ИК-контроллер Shelly 4-го поколения (shellyirg4)\nДобавлено: ИК-устройства и ИК-коды, хранящиеся на контроллере Shelly IR Controller 4-го поколения, теперь отображаются в виде состояний с кнопкой для их обновления",
-        "pt": "Foram adicionadas imagens de Shelly IR Controller Gen4, Shelly Nolu (Floor, Trigon, Hexo, Mosaic, Bars) Gen4 e Inkbird IAM-T1\nAdicionado: Shelly IR Controller Gen4 (shellyirg4)\nAdicionado: dispositivos e códigos IR armazenados no Shelly IR Controller Gen4 agora são exibidos com um botão",
-        "nl": "Toestelafbeeldingen toegevoegd voor Shelly IR Controller Gen4, Shelly Nolu (Floor, Trigon, Hexo, Mosaic, Bars) Gen4 en Inkbird IAM-T1\nToegevoegd: Shelly IR Controller Gen4 (shellyirg4) is toegevoegd\nToegevoegd: IR-apparaten en IR-codes die zijn opgeslagen op een Shelly IR Controller Gen4 worden nu weergegeven als statussen, met een knop om ze te verversen",
-        "fr": "Photos ajoutées pour la manette IR Shelly Gen4, Shelly Nolu (Floor, Trigon, Hexo, Mosaic, Bars) Gen4 et Inkbird IAM-T1\nAjouté : La manette IR Shelly Gen4 (shellyirg4) a été ajoutée\nAjouté : Les appareils et codes IR d'une manette Shelly IR Gen4 sont désormais affichés par état, avec un bouton pour les actualiser",
-        "it": "Aggiunte immagini per Shelly IR Controller Gen4, Shelly Nolu (Floor, Trigon, Hexo, Mosaic, Bars) Gen4 e Inkbird IAM-T1\nAggiunto: Shelly IR Controller Gen4 (shellyirg4)\nAggiunto: i codici IR memorizzati su un controller IR Shelly Gen4 sono ora in stato, con un pulsante",
-        "es": "Se han añadido imágenes para Shelly IR Controller Gen4, Shelly Nolu (Floor, Trigon, Hexo, Mosaic, Bars) Gen4 e Inkbird IAM-T1\nAñadido: Se ha añadido el controlador IR Shelly Gen4 (shellyirg4)\nAñadido: Los dispositivos IR y códigos IR guardados en un controlador IR Shelly Gen4 ahora se muestran como estados, con un botón para actualizarlos",
-        "pl": "Dodano zdjęcia urządzeń dla Shelly IR Controller Gen4, Shelly Nolu (Floor, Trigon, Hexo, Mosaic, Bars) Gen4 i Inkbird IAM-T1\nDodano: Shelly IR Controller Gen4 (shellyirg4) został dodany\nDodano: Urządzenia podczerwieni i kody IR przechowywane w kontrolerze Shelly IR Gen4 są teraz wyświetlane jako stany, z przyciskiem, aby je odświeżyć",
-        "uk": "Додані зображення пристроїв для ІЧ-контролера Shelly Gen4, Шеллі Нолу (підлога, тригон, гексо, мозаїка, бари) Gen4 та Inkbird IAM-T1\nДодано: додано ІЧ-контролер Shelly Gen4 (shellyirg4)\nДодано: ІЧ-пристрої та ІЧ-коди, збережені на ІЧ-контролері Shelly Gen4, тепер відображаються як стани з кнопкою для їх оновлення",
-        "zh-cn": "添加了雪莉红外控制器 Gen4、Shelly Nolu（地板、Trigon、Hexo、Mosaic、Bars）Gen4 和 Inkbird IAM-T1 的设备图片\n新增：添加了雪莉红外控制器第 4 代 (shellyirg4)\n新增：存储在 Shelly IR Controller Gen4 上的红外设备和红外代码现在显示为状态，并带有刷新按钮"
+      "12.3.0-alpha.1": {
+        "en": "Fixed: Shelly IR Controller Gen4 uses the device id shellyirctrlg4",
+        "de": "Behoben: Shelly IR Controller Gen4 nutzt Geräte-ID shellyirctrlg4",
+        "ru": "Исправлено: ИК-контроллер Shelly Gen4 использует идентификатор устройства shellyirctrlg4",
+        "pt": "Corrigido: o Shelly IR Controller Gen4 usa o id shellyirctrlg4",
+        "nl": "Opgelost: Shelly IR Controller Gen4 gebruikt de apparaat-id shellyirctrlg4",
+        "fr": "Corrigé : la manette IR Shelly Gen4 utilise l'identifiant shellyirctrlg4",
+        "it": "Risolto: Shelly IR Controller Gen4 usa l'id shellyirctrlg4",
+        "es": "Corregido: el controlador IR Shelly Gen4 usa el ID shellyirctrlg4",
+        "pl": "Naprawiono: Shelly IR Controller Gen4 używa identyfikatora urządzenia shellyirctrlg4",
+        "uk": "Виправлено: ІЧ-контролер Shelly Gen4 використовує ідентифікатор пристрою shellyirctrlg4",
+        "zh-cn": "修复：雪莉红外控制器第 4 代使用设备 ID shellyirctrlg4"
       },
       "12.2.1": {
         "en": "Added: Added POWERSTRIP_UI LED control for Shelly Power Strip Gen 4\nAdded: missing components for POWERSTRIP_UI\nFixed: CPU load for Gen 2+ reduced, WiFi AP clients no longer read all objects of instance in every poll cycle [#1823]\nFixed: night mode enable no longer overwriting brightness for POWERSTRIP_UI, PLUGS_UI and PLUGPM_UI\nFixed: color state role for POWERSTRIP_UI and PLUGS_UI LED colors",
@@ -80,19 +80,6 @@
         "pl": "Shelly Dimmer/Dimmer 2: minimalna jasność nie jest już rozpoznawana jako oddzielne urządzenie w wizualizacjach i inteligentnych asystentach\nWykrywane są ponowne uruchomienie urządzeń Bluetooth (nowy stan „LastRestart” i ostrzeżenie w dzienniku). Częste ponowne uruchamianie zwykle wskazuje na słabą baterię\nNaciśnięcia przycisków urządzenia Bluetooth nie są już tracone po ponownym uruchomieniu urządzenia\nZaktualizowane pakiety\n(dokumenty) Dodano, że skanowanie BLE nie jest obsługiwane na urządzeniach Gen4 w trybie Zigbee (#1678)\nNaprawiono brakujące stany PLUGS_UI po ponownym połączeniu MQTT, gdy wersja oprogramowania układowego nie była jeszcze znana\nEmTemperature dodano do shellypro3em",
         "uk": "Shelly Dimmer/Dimmer 2: мінімальна яскравість більше не розпізнається як окремий пристрій у візуалізації та розумних помічниках\nВиявляються перезапуски пристроїв Bluetooth (новий стан «LastRestart» і попередження в журналі). Часті перезавантаження зазвичай свідчать про слабкий акумулятор\nНатискання кнопок пристрою Bluetooth більше не втрачаються після перезапуску пристрою\nОновлені пакети\n(Документи) Додано примітку, що сканування BLE не підтримується на пристроях Gen4 в режимі Zigbee (#1678)\nВиправлено відсутні стани PLUGS_UI після повторного підключення MQTT, коли версія прошивки ще не була відома\nЕмТемпература додана до shellypro3em",
         "zh-cn": "Shelly Dimmer/Dimmer 2：在可视化和智能助手中，最低亮度不再被视为单独的设备\n检测到蓝牙设备的重启（新状态为 “LastReStart”，日志中显示警告）。频繁重启通常表示电池电量不足\n设备重启后，蓝牙设备的按键不会再丢失\n更新的软件包\n（文档）添加了关于在 Zigbee 模式下在 Gen4 设备上不支持 BLE 扫描的注意事项 (#1678)\n修复了固件版本未知时 MQTT 重新连接后缺失 PLUGS_UI 状态的问题\nemTemperatore 已添加到 shellypro3em"
-      },
-      "12.1.0-alpha.1": {
-        "en": "Fixed digest authentication failing after ~7530 requests due to nonce counter never resetting and being formatted as decimal instead of hex (#1667). Thanks to @sadam6752-tech for detailled problemanalyses and solution.",
-        "de": "Digest-Authentifizierung scheiterte nach ~7530 Anfragen, weil der Nonce-Zähler nie zurückgesetzt und dezimal statt hex formatiert war (#1667). Danke an @sadam6752 -tech für genaue Problemanalysen und Lösungen.",
-        "ru": "Исправлен сбой дайджест-аутентификации после ~7530 запросов из-за того, что счетчик nonce никогда не переставлялся и форматировался в десятичном, а не шестнадцатеричном формате (#1667). Спасибо @sadam6752 -tech за подробный анализ проблем и их решение.",
-        "pt": "Falha na autenticação resumida após cerca de 7530 solicitações porque o contador nonce não era redefinido e era formatado como decimal em vez de hexadecimal (#1667). Obrigado à @sadam6752 -tech pela análise detalhada e solução.",
-        "nl": "Er is een probleem opgelost met de samenvattingsverificatie na ~7530 aanvragen omdat de nonce-teller nooit werd gereset en die werd geformatteerd als decimaal in plaats van hexadecimaal (#1667). Met dank aan @sadam6752 -tech voor gedetailleerde probleemanalyses en oplossingen.",
-        "fr": "Correction de l'échec de l'authentification Digest après environ 7530 requêtes car le compteur Nonce ne se réinitialisait jamais et était formaté en décimal au lieu d'hexadécimal (#1667). Merci à @sadam6752 -tech pour ses analyses détaillées et sa solution.",
-        "it": "Risolto il problema dell'autenticazione digest dopo ~7530 richieste perché il contatore nonce non si resettava mai e veniva formattato in decimale. #1667 Grazie a @sadam6752 -tech per analisi e soluzioni dettagliate.",
-        "es": "Se corrigió el error de autenticación resumida después de ~7530 solicitudes debido a que el contador nonce nunca se restablecía y se formateaba decimal en lugar de hexadecimal (#1667). Gracias a @sadam6752 -tech por el análisis detallado y la solución.",
-        "pl": "Naprawiono błąd uwierzytelniania skrótu po żądaniach ~7530 z powodu braku resetowania licznika nonce i sformatowania jako dziesiętnego zamiast heksadecymalnego (#1667). Dzięki @sadam6752 -tech za szczegółowe analizy problemów i rozwiązania.",
-        "uk": "Виправлена помилка аутентифікації дайджесту після ~ 7530 запитів через те, що лічильник nonce ніколи не скидається та відформатується як десятковий замість шістнадцяткового (#1667). Дякуємо @sadam6752 -tech за детальний аналіз проблем та рішення.",
-        "zh-cn": "修复了由于随机数计数器从未重置且格式为十进制而不是十六进制而导致的约 7530 次请求后摘要身份验证失败的问题 (#1667)。感谢 @sadam6752-tech 提供详细的问题分析和解决方案。"
       }
     },
     "titleLang": {
