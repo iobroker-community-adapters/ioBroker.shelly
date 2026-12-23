@@ -251,6 +251,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 
 - (mcm1957) Added: support for Shelly Nolu Bars, Floor, Hexo, Mosaic, Neonix, Ropix and Trigon Gen4 (refers to #1798)
 - (mcm1957) Added: support for virtual components Enum, Group and Text
+- (mcm1957) Added: virtual components of Gen2+ devices are detected automatically and created below `VIRTUAL`
 
 ### 12.3.0-alpha.1 (2026-12-23)
 

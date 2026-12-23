@@ -1,5 +1,6 @@
 import type { DeviceDefinition, DynamicComponentsDefinition } from './deviceTypes';
 // Defaults
+import * as shellyHelperDynamic from './devices/dynamic-helper';
 import { defaultsgen1, defaultsgen2, defaultsgen3, defaultsgen4 } from './devices/default';
 
 // Gen 1
@@ -269,8 +270,32 @@ const deviceDynamicComponents: Record<string, DynamicComponentsDefinition> = {
     shellyirctrlg4: shellyirctrlg4DynamicComponents,
 };
 
+const dynamicComponentsCache: Record<string, DynamicComponentsDefinition | undefined> = {};
+
+/**
+ * Dynamic components of a device: the device specific ones and the virtual components
+ * of all Gen 2+ devices (except for devices which define their virtual components explicitly).
+ *
+ * @param deviceClass
+ */
 function getDynamicComponents(deviceClass: string): DynamicComponentsDefinition | undefined {
-    return deviceDynamicComponents[deviceClass];
+    if (!Object.prototype.hasOwnProperty.call(dynamicComponentsCache, deviceClass)) {
+        const specific = deviceDynamicComponents[deviceClass];
+        const hasStaticVirtual =
+            !devices[deviceClass] ||
+            Object.keys(devices[deviceClass]).some(stateId =>
+                /^(Boolean|Button|Enum|Group|Number|Text)\d+\./.test(stateId),
+            );
+
+        dynamicComponentsCache[deviceClass] =
+            getDeviceGen(deviceClass) < 2 || hasStaticVirtual
+                ? specific
+                : {
+                      ...specific,
+                      components: [...(specific?.components ?? []), ...shellyHelperDynamic.virtualDynamicComponents],
+                  };
+    }
+    return dynamicComponentsCache[deviceClass];
 }
 
 /**

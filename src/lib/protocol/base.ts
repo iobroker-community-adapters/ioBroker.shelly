@@ -531,6 +531,19 @@ export class BaseClient implements ShellyClient {
         return false;
     }
 
+    /**
+     * Read one page of the dynamic components of the device. HTTP is used here,
+     * protocols which can reach the device otherwise override this method.
+     *
+     * @param offset index of the first component
+     */
+    protected async getDynamicComponentsPage(
+        offset: number,
+    ): Promise<{ components: { key: string }[]; total: number }> {
+        const body = await this.requestWithRetry(`/rpc/Shelly.GetComponents?dynamic_only=true&offset=${offset}`);
+        return JSON.parse(body);
+    }
+
     private async updateDynamicComponents(): Promise<void> {
         const types = datapoints.getDynamicComponents(this.getDeviceClass())?.components.map(c => c.type);
         if (!types || !this.getDeviceId() || !this.getHttpEndpoint()) {
@@ -543,10 +556,7 @@ export class BaseClient implements ShellyClient {
             let total = 0;
 
             do {
-                const body = await this.requestWithRetry(
-                    `/rpc/Shelly.GetComponents?dynamic_only=true&offset=${offset}`,
-                );
-                const result = JSON.parse(body) as { components: { key: string }[]; total: number };
+                const result = await this.getDynamicComponentsPage(offset);
 
                 keys.push(...result.components.map(component => component.key));
                 offset += result.components.length;
@@ -563,6 +573,12 @@ export class BaseClient implements ShellyClient {
             this.adapter.log.info(
                 `[updateDynamicComponents] Components of ${this.getLogInfo()} changed to "${components.join(', ')}" - recreating states`,
             );
+            for (const key of components.filter(c => !this.dynamicComponents.includes(c))) {
+                this.adapter.log.debug(`[updateDynamicComponents] ${this.getLogInfo()}: adding component "${key}"`);
+            }
+            for (const key of this.dynamicComponents.filter(c => !components.includes(c))) {
+                this.adapter.log.debug(`[updateDynamicComponents] ${this.getLogInfo()}: removing component "${key}"`);
+            }
 
             this.dynamicComponents = components;
             // States of a re-added component must be written again
@@ -576,7 +592,8 @@ export class BaseClient implements ShellyClient {
             });
         } catch (err) {
             // Keep the known components - a failed request must not delete any states
-            this.adapter.log.warn(
+            // Devices which do not support dynamic components are not an error
+            this.adapter.log.debug(
                 `[updateDynamicComponents] Unable to read components of ${this.getLogInfo()}: ${err}`,
             );
         }
@@ -1059,6 +1076,21 @@ export class BaseClient implements ShellyClient {
                                     type: 'channel',
                                     common: {
                                         name: `Channel ${channel}`,
+                                    },
+                                },
+                                ['name'],
+                            );
+                        }
+
+                        // Second level channel, e.g. VIRTUAL.boolean200
+                        const subChannel = stateId.split('.').slice(0, 2).join('.');
+                        if (stateId.split('.').length > 2) {
+                            this.objectHelper.setOrUpdateObject(
+                                `${deviceId}.${subChannel}`,
+                                {
+                                    type: 'channel',
+                                    common: {
+                                        name: `Channel ${subChannel.split('.')[1]}`,
                                     },
                                 },
                                 ['name'],

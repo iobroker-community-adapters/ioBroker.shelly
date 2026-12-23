@@ -9,6 +9,7 @@ import type { ShellyAdapter } from '../../main';
 import type ObjectHelper from '../objectHelper';
 
 const INIT_SRC = 'iobroker-init';
+const COMPONENTS_SRC = 'iobroker-components';
 
 /** A queued/awaited MQTT message kept for QoS>0 resends, keyed by message id. */
 interface CachedMessage {
@@ -57,6 +58,8 @@ class MQTTClient extends BaseClient {
     client!: Connection;
     /** Resolve callback for waiting until real IP is received via iobroker-init/rpc (range extender support). */
     private pendingIpFromRpcResolve: (() => void) | null;
+    /** Callbacks waiting for the response of an RPC request sent via MQTT, by request id. */
+    private pendingComponentsRpc = new Map<number, (response: any) => void>();
     /** Remote IP address of the TCP connection this MQTT client arrived on. */
     connectIp: string | undefined;
 
@@ -542,6 +545,50 @@ class MQTTClient extends BaseClient {
     /**
      * @inheritdoc
      */
+    /**
+     * Read the dynamic components via MQTT, HTTP is used if the device does not answer.
+     *
+     * @inheritdoc
+     */
+    protected async getDynamicComponentsPage(
+        offset: number,
+    ): Promise<{ components: { key: string }[]; total: number }> {
+        if (this.getMqttPrefix()) {
+            const id = this.getNextMsgId();
+            try {
+                const response = await new Promise<any>((resolve, reject) => {
+                    const timer = setTimeout(() => reject(new Error('no response via MQTT')), 5000);
+                    this.pendingComponentsRpc.set(id, res => {
+                        clearTimeout(timer);
+                        resolve(res);
+                    });
+                    this.publishStateValue(
+                        '<mqttprefix>/rpc',
+                        JSON.stringify({
+                            id,
+                            src: COMPONENTS_SRC,
+                            method: 'Shelly.GetComponents',
+                            params: { dynamic_only: true, offset },
+                        }),
+                    );
+                });
+
+                if (response.result) {
+                    return response.result;
+                }
+                throw new Error(JSON.stringify(response.error));
+            } catch (err) {
+                this.adapter.log.debug(
+                    `[MQTT] Unable to read components of ${this.getLogInfo()} via MQTT (${err}) - using HTTP`,
+                );
+            } finally {
+                this.pendingComponentsRpc.delete(id);
+            }
+        }
+
+        return super.getDynamicComponentsPage(offset);
+    }
+
     publishStateValue(topic: string, value: any): void {
         if (topic.includes('<mqttprefix>') && !this.getMqttPrefix()) {
             // The device is still initializing (prefix will be determined) - send the command afterwards
@@ -1200,6 +1247,19 @@ class MQTTClient extends BaseClient {
                 this.adapter.log.debug(
                     `[MQTT] Publish: ${this.getLogInfo()} - destruction in progress, ignoring packet`,
                 );
+                return;
+            }
+
+            // Responses to requests of this adapter are handled at once - they may be awaited during initialization
+            if (packet.topic === `${COMPONENTS_SRC}/rpc` && packet.payload) {
+                try {
+                    const response = JSON.parse(packet.payload.toString());
+                    this.pendingComponentsRpc.get(response?.id)?.(response);
+                } catch (err) {
+                    this.adapter.log.debug(
+                        `[MQTT] Error parsing components response: ${this.getLogInfo()} - error: ${err}`,
+                    );
+                }
                 return;
             }
 

@@ -37,7 +37,10 @@ describe('dynamic-helper', function () {
         expect(device['Enum200.Value'].common.states).to.deep.equal({ a: 'A' });
         expect(device['Enum200.Value'].mqtt.mqtt_publish_funct('{"value":"a"}')).to.equal('a');
         expect(device['Enum200.Options'].mqtt.http_publish_funct('{"options":["a","b"]}')).to.equal('["a","b"]');
-        expect(command(device, 'Enum200.Value', 'b')).to.deep.include({ method: 'Enum.Set', params: { id: 200, value: 'b' } });
+        expect(command(device, 'Enum200.Value', 'b')).to.deep.include({
+            method: 'Enum.Set',
+            params: { id: 200, value: 'b' },
+        });
     });
 
     it('Text: reads value and writes the value', function () {
@@ -73,5 +76,27 @@ describe('dynamic-helper', function () {
             expect(value.common.write).to.be.false;
             expect(value.mqtt.mqtt_cmd).to.be.undefined;
         }
+    });
+});
+
+describe('dynamic-helper virtual components', function () {
+    const datapoints = require('../build/lib/datapoints.js');
+
+    it('adds the states below VIRTUAL.<type><id>', function () {
+        const device = {};
+        for (const component of dynamicHelper.virtualDynamicComponents) {
+            component.add(device, 200);
+        }
+        expect(device).to.include.keys('VIRTUAL.boolean200.Value', 'VIRTUAL.number200.Name', 'VIRTUAL.button200.Value');
+        expect(Object.keys(device).every(id => id.startsWith('VIRTUAL.'))).to.equal(true);
+    });
+
+    it('virtual components are supported by Gen2+ devices only', function () {
+        expect(datapoints.getDynamicComponents('shellyplus1')?.components.map(c => c.type)).to.include('boolean');
+        expect(datapoints.getDynamicComponents('shelly1')).to.equal(undefined);
+    });
+
+    it('devices with explicitly defined virtual components keep them', function () {
+        expect(datapoints.getDynamicComponents('st1820')).to.equal(undefined);
     });
 });
