@@ -117,6 +117,8 @@ The device-id is the first part of the data transmitted by a device or specified
 - Header of <device-id.ts> must contain a comment specifying device description, id and product code. Add human readyble description if available. Links to device api and knowledgebase must be added. See src/lib/devices/gen3/sellybulbduog3 as an example. 
 - Device must be added into all tables at src/lib/datapoints.ts
 - If device provides a new component add the new component to gen2-helper.ts unless instructed otherwise
+- The second parameter of a component helper function is named like the component, e.g. `lightId`, `rgbId` or `ledStripId`.
+- Within a component, the deviceObject `ChannelName` must always be the first element if it exists. All other deviceObjects of the component are sorted alphabetically (case-insensitive) by their name.
 - Add new device to table of supported devices (https://github.com/iobroker-community-adapters/ioBroker.shelly#supported-devices)
 using next minor version. Use correct alphabetically sorting within table.
 
