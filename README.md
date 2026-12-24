@@ -179,13 +179,13 @@ Notes:
 | Shelly Flood S Gen4 (shellyfloodsg4)            | ❌   | >= v12.0.0 |
 | Shelly I4 Gen4 (shellyi4g4)                     | ❌   | >= v12.1.0 |
 | Shelly IR Controller Gen4 (shellyirctrlg4) (*)  | ❌   | >= v12.3.0 |
-| Shelly Nolu Bars Gen4 (shellynolubars)          | ❌   | >= v12.4.0 |
-| Shelly Nolu Floor Gen4 (shellynolufloor)        | ❌   | >= v12.4.0 |
-| Shelly Nolu Hexo Gen4 (shellynoluhexo)          | ❌   | >= v12.4.0 |
-| Shelly Nolu Mosaic Gen4 (shellynolumosaic)      | ❌   | >= v12.4.0 |
-| Shelly Nolu Neonix Gen4 (shellyneonixg4)        | ❌   | >= v12.4.0 |
-| Shelly Nolu Ropix Gen4 (shellyropixg4)          | ❌   | >= v12.4.0 |
-| Shelly Nolu Trigon Gen4 (shellynolutrigon)      | ❌   | >= v12.4.0 |
+| Shelly Nolu Bars Gen4 (shellynolubars)          | ❌   | >= v12.3.0 |
+| Shelly Nolu Floor Gen4 (shellynolufloor)        | ❌   | >= v12.3.0 |
+| Shelly Nolu Hexo Gen4 (shellynoluhexo)          | ❌   | >= v12.3.0 |
+| Shelly Nolu Mosaic Gen4 (shellynolumosaic)      | ❌   | >= v12.3.0 |
+| Shelly Nolu Neonix Gen4 (shellyneonixg4)        | ❌   | >= v12.3.0 |
+| Shelly Nolu Ropix Gen4 (shellyropixg4)          | ❌   | >= v12.3.0 |
+| Shelly Nolu Trigon Gen4 (shellynolutrigon)      | ❌   | >= v12.3.0 |
 | Shelly Power Strip Gen4 (shellypstripg4) (*)    | ❌   | >= v10.3.0 |
 | Shelly Presence Gen4 (shellypresenceg4)         | ❌   | >= v11.0.0 |
 
