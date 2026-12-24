@@ -7,6 +7,7 @@ import { Adapter, type AdapterOptions, I18n } from '@iobroker/adapter-core';
 import { name as packageName } from '../package.json';
 import { BleDecoder } from './lib/ble-decoder';
 import { bleGatewayScriptVersion } from './lib/ble-gateway-script';
+import * as datapoints from './lib/datapoints';
 import DeviceManagement from './lib/deviceManager';
 import ObjectHelper from './lib/objectHelper';
 import { CoAPServer } from './lib/protocol/coap';
@@ -45,6 +46,8 @@ export class ShellyAdapter extends Adapter {
     private mqttConnectedDevices: Record<string, boolean> = {};
     /** Consecutive TCP ping failure count per device id. */
     private pingFailureCount: Record<string, number> = {};
+    /** Per sleeping device while it is offline: sets unreachable when it did not report within its sleep time. */
+    private sleepTimeouts: Record<string, ioBroker.Timeout | undefined> = {};
     private onlineCheckIsStartup = true;
     private readonly eventEmitter: EventEmitter = new EventEmitter();
     private readonly bleDecoder: BleDecoder = new BleDecoder();
@@ -419,10 +422,20 @@ export class ShellyAdapter extends Adapter {
         const unreachableState = await this.getStateAsync(idUnreachable);
 
         if (unreachableState) {
-            const prevUnreachable = unreachableState.val === 'true' || unreachableState.val === true;
+            const sleepTime = this.getSleepTime(deviceId);
 
-            if (prevUnreachable !== !effectiveStatus) {
-                await this.setState(idUnreachable, { val: !effectiveStatus, ack: true });
+            if (!effectiveStatus && sleepTime) {
+                // A sleeping device closes the connection after every report: just now, or when it went offline before
+                const wasOnline = onlineState?.val === true || onlineState?.val === 'true';
+                const lastSeen = wasOnline ? Date.now() : (onlineState?.lc ?? Date.now());
+                await this.watchSleep(deviceId, lastSeen, sleepTime);
+            } else {
+                this.clearSleepTimeout(deviceId);
+                const prevUnreachable = unreachableState.val === 'true' || unreachableState.val === true;
+
+                if (prevUnreachable !== !effectiveStatus) {
+                    await this.setState(idUnreachable, { val: !effectiveStatus, ack: true });
+                }
             }
         }
 
@@ -452,6 +465,57 @@ export class ShellyAdapter extends Adapter {
         return Object.prototype.hasOwnProperty.call(this.onlineDevices, deviceId ?? '');
     }
 
+    /**
+     * The time (sec) after which a battery device which sleeps between its reports counts as unreachable
+     *
+     * @param deviceId - device id, e.g. shellyplussmoke#1#1 or SHWT-1#345F4553B42C#1
+     */
+    private getSleepTime(deviceId: string): number | undefined {
+        return datapoints.getSleepTime(datapoints.getDeviceClassByType(deviceId.split('#')[0]));
+    }
+
+    private clearSleepTimeout(deviceId: string): void {
+        const timeout = this.sleepTimeouts[deviceId];
+        if (timeout) {
+            this.clearTimeout(timeout);
+            delete this.sleepTimeouts[deviceId];
+        }
+    }
+
+    /**
+     * Unreachable of a sleeping device which is offline: false until it did not report for its sleep time
+     *
+     * @param deviceId - device id
+     * @param lastSeen - when it was last online (ms)
+     * @param sleepTime - sec
+     */
+    private async watchSleep(deviceId: string, lastSeen: number, sleepTime: number): Promise<void> {
+        const left = lastSeen + sleepTime * 1000 - Date.now();
+        const idUnreachable = `${deviceId}.unreachable`;
+        const state = await this.getStateAsync(idUnreachable);
+        const prevUnreachable = state?.val === 'true' || state?.val === true;
+
+        if (left <= 0) {
+            this.clearSleepTimeout(deviceId);
+            if (!prevUnreachable) {
+                await this.setState(idUnreachable, { val: true, ack: true });
+            }
+            return;
+        }
+        if (prevUnreachable) {
+            await this.setState(idUnreachable, { val: false, ack: true });
+        }
+        if (!this.sleepTimeouts[deviceId]) {
+            this.sleepTimeouts[deviceId] = this.setTimeout(() => {
+                delete this.sleepTimeouts[deviceId];
+                if (!this.isUnloaded && !this.isOnline(deviceId)) {
+                    this.log.debug(`[watchSleep] ${deviceId} did not report for ${sleepTime} sec`);
+                    void this.setState(idUnreachable, { val: true, ack: true });
+                }
+            }, left);
+        }
+    }
+
     private async getAllDeviceIds(): Promise<string[]> {
         const devices = await this.getDevicesAsync();
         return devices.map(device => this.removeNamespace(device._id));
@@ -469,7 +533,13 @@ export class ShellyAdapter extends Adapter {
 
             const idUnreachable = `${deviceId}.unreachable`;
             if (await this.getStateAsync(idUnreachable)) {
-                await this.setState(idUnreachable, { val: true, ack: true });
+                const sleepTime = this.getSleepTime(deviceId);
+                if (sleepTime) {
+                    // A sleeping device: unreachable only once it did not report for its sleep time
+                    await this.watchSleep(deviceId, onlineState?.lc ?? onlineState?.ts ?? Date.now(), sleepTime);
+                } else {
+                    await this.setState(idUnreachable, { val: true, ack: true });
+                }
             }
 
             await this.extendObject(deviceId, {

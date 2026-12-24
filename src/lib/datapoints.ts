@@ -1011,6 +1011,32 @@ const pollTime: Record<string, number> = {
 };
 
 /**
+ * Battery-powered devices which sleep between their reports and close the connection after each one (sec):
+ * offline is normal for them, so they count as unreachable only when they did not report for this long
+ */
+const sleepTime: Record<string, number> = {
+    // Gen 1
+    shellybutton1: 48 * 3600,
+    shellydw: 48 * 3600,
+    shellydw2: 48 * 3600,
+    shellyflood: 48 * 3600,
+    shellyht: 48 * 3600,
+    shellysmoke: 48 * 3600,
+
+    // Gen 2
+    shellyplusht: 48 * 3600,
+    shellyplussmoke: 48 * 3600,
+
+    // Gen 3
+    shellyazht: 48 * 3600,
+    shellyhtg3: 48 * 3600,
+
+    // Gen 4
+    shellyfloodg4: 48 * 3600,
+    shellyfloodsg4: 48 * 3600,
+};
+
+/**
  * Copy an object
  *
  * @param obj
@@ -1156,6 +1182,10 @@ function getPollTime(deviceClass: string): number | undefined {
     return pollTime?.[deviceClass];
 }
 
+function getSleepTime(deviceClass: string | undefined): number | undefined {
+    return deviceClass ? sleepTime[deviceClass] : undefined;
+}
+
 function getAllDeviceDefinitions(): Record<string, DeviceDefinition> {
     return Object.entries(devices).reduce((o: Record<string, DeviceDefinition>, [deviceClass, device]) => {
         switch (getDeviceGen(deviceClass)) {
@@ -1186,6 +1216,7 @@ export {
     getDeviceTypeByClass,
     getKnowledgeBaseUrlByClass,
     getPollTime,
+    getSleepTime,
 
     // Raw data structures (exposed for testing only, do NOT use elsewhere)
     devices,
@@ -1195,4 +1226,5 @@ export {
     deviceKnowledgeBase,
     deviceTypes,
     pollTime,
+    sleepTime,
 };
