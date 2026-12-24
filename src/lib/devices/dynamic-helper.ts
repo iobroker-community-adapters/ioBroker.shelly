@@ -1,4 +1,4 @@
-import type { DeviceDefinition } from '../deviceTypes';
+import type { DeviceDefinition, DynamicComponentDefinition } from '../deviceTypes';
 
 /**
  * This module contains helpers to add DYNAMIC COMPONENTS
@@ -555,6 +555,53 @@ function addVirtualText(
     }
 }
 
+/**
+ * Virtual component types which are added automatically for the instances found on a device.
+ * The states are created below VIRTUAL, e.g. VIRTUAL.boolean200.Value
+ */
+const virtualComponentTypes: Record<
+    string,
+    {
+        add: (deviceObj: DeviceDefinition, id: number, access: string) => void;
+        access: string;
+    }
+> = {
+    boolean: { add: addVirtualBoolean, access: 'crw' },
+    button: { add: addVirtualButton, access: 'cw' },
+    enum: { add: addVirtualEnum, access: 'crw' },
+    group: { add: addVirtualGroup, access: 'crw' },
+    number: { add: addVirtualNumber, access: 'crw' },
+    text: { add: addVirtualText, access: 'crw' },
+};
+
+/**
+ * Adds the states of one virtual component instance found on the device
+ *
+ * @param deviceObj
+ * @param type component type as used in the component key, e.g. boolean
+ * @param id
+ */
+function addVirtualComponent(deviceObj: DeviceDefinition, type: string, id: number): void {
+    const component = virtualComponentTypes[type];
+    if (!component) {
+        return;
+    }
+
+    const states: DeviceDefinition = {};
+    component.add(states, id, component.access);
+
+    // Boolean200.Value -> VIRTUAL.boolean200.Value
+    for (const [stateId, state] of Object.entries(states)) {
+        deviceObj[`VIRTUAL.${type}${id}.${stateId.split('.').slice(1).join('.')}`] = state;
+    }
+}
+
+/** Dynamic component definitions of all virtual component types */
+const virtualDynamicComponents: DynamicComponentDefinition[] = Object.keys(virtualComponentTypes).map(type => ({
+    type,
+    add: (deviceObj, id) => addVirtualComponent(deviceObj, type, id),
+}));
+
 function addIRDevice(deviceObj: DeviceDefinition, deviceId: number): void {
     deviceObj[`IRDevice${deviceId}.Name`] = {
         mqtt: {
@@ -877,8 +924,10 @@ export {
     addIRDevice,
     addVirtualBoolean,
     addVirtualButton,
+    addVirtualComponent,
     addVirtualEnum,
     addVirtualGroup,
     addVirtualNumber,
     addVirtualText,
+    virtualDynamicComponents,
 };
