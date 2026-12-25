@@ -516,6 +516,20 @@ export class ShellyAdapter extends Adapter {
         }
     }
 
+    /**
+     * The connection symbol of a sleeping device follows `unreachable`. Objects of previous versions still have
+     * `onlineId`, which has priority in admin. extendObject cannot remove it, and admin cannot handle null there.
+     *
+     * @param deviceId - device id
+     */
+    private async removeOnlineIdOfSleepingDevice(deviceId: string): Promise<void> {
+        const device = await this.getObjectAsync(deviceId);
+        if (device?.type === 'device' && device.common.statusStates?.onlineId) {
+            device.common.statusStates = { offlineId: `${this.namespace}.${deviceId}.unreachable` };
+            await this.setObject(deviceId, device);
+        }
+    }
+
     private async getAllDeviceIds(): Promise<string[]> {
         const devices = await this.getDevicesAsync();
         return devices.map(device => this.removeNamespace(device._id));
@@ -532,8 +546,8 @@ export class ShellyAdapter extends Adapter {
             }
 
             const idUnreachable = `${deviceId}.unreachable`;
+            const sleepTime = this.getSleepTime(deviceId);
             if (await this.getStateAsync(idUnreachable)) {
-                const sleepTime = this.getSleepTime(deviceId);
                 if (sleepTime) {
                     // A sleeping device: unreachable only once it did not report for its sleep time
                     await this.watchSleep(deviceId, onlineState?.lc ?? onlineState?.ts ?? Date.now(), sleepTime);
@@ -547,6 +561,10 @@ export class ShellyAdapter extends Adapter {
                     color: null as unknown as string, // Remove color from previous versions
                 },
             });
+
+            if (sleepTime) {
+                await this.removeOnlineIdOfSleepingDevice(deviceId);
+            }
         }
 
         this.onlineDevices = {};

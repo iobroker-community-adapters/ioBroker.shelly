@@ -252,6 +252,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 - (mcm1957) Added: support for Shelly Nolu Bars, Floor, Hexo, Mosaic, Neonix, Ropix and Trigon Gen4 (refers to #1798)
 - (mcm1957) Added: support for virtual components Enum, Group and Text
 - (@GermanBluefox) Fixed: battery devices which sleep between their reports (Smoke, Flood, H&T, Door/Window, Button) no longer become `unreachable` after every report, only when they did not report for 48 hours. `online` still shows the connection
+- (@GermanBluefox) Fixed: the object tree and the device manager show sleeping battery devices as disconnected only when they are `unreachable`
 
 ### 12.3.0-alpha.1 (2026-12-23)
 

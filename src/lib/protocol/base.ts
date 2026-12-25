@@ -1040,9 +1040,10 @@ export class BaseClient implements ShellyClient {
                                     name: `Device ${deviceId}`,
                                     desc: `Gen ${this.getDeviceGen()}`,
                                     icon: `icons/${iconName}.png`,
-                                    statusStates: {
-                                        onlineId: `${this.adapter.namespace}.${deviceId}.online`,
-                                    },
+                                    // Offline is normal for a device which sleeps between its reports
+                                    statusStates: datapoints.getSleepTime(this.getDeviceClass())
+                                        ? { offlineId: `${this.adapter.namespace}.${deviceId}.unreachable` }
+                                        : { onlineId: `${this.adapter.namespace}.${deviceId}.online` },
                                 },
                                 native: {},
                             },
