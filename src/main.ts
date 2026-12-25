@@ -590,6 +590,9 @@ export class ShellyAdapter extends Adapter {
     }
 
     private classifyBleDevice(dataKeys: string[]): { model: string; icon: string } {
+        if (dataKeys.includes('remote_event')) {
+            return { model: 'BLU Remote Control ZB', icon: 'ble-button1' };
+        }
         if (dataKeys.includes('precipitation') || dataKeys.includes('gust_speed') || dataKeys.includes('rain_status')) {
             return { model: 'BLU Outdoor Weather Station', icon: 'ble-ht' };
         }
@@ -814,6 +817,17 @@ export class ShellyAdapter extends Adapter {
                         string,
                         { type: ioBroker.CommonType; role?: string; unit?: string; states?: Record<string, string> }
                     > = {
+                        angle_1: { type: 'number', unit: '°' },
+                        angle_2: { type: 'number', unit: '°' },
+                        angle_3: { type: 'number', unit: '°' },
+                        channel: {
+                            type: 'number',
+                            states: { 0: 'Channel 1', 1: 'Channel 2', 2: 'Channel 3', 3: 'Channel 4' },
+                        },
+                        dimmer_direction: { type: 'number', states: { 0: 'None', 1: 'Up', 2: 'Down' } },
+                        dimmer_steps: { type: 'number' },
+                        rotate: { type: 'number' },
+                        remote_event: { type: 'number' },
                         battery: { type: 'number', role: 'value.battery', unit: '%' },
                         battery_low: { type: 'number' },
                         button: {
@@ -850,7 +864,7 @@ export class ShellyAdapter extends Adapter {
                     };
 
                     const pidState = await this.getStateAsync(`ble.${valTyped.srcBle.mac}.pid`);
-                    const pidOld = pidState?.val ? pidState.val : -1;
+                    const pidOld = pidState?.val ?? -1;
                     const pidNew = unpackedData.pid as ioBroker.StateValue;
 
                     // The gateway list is updated for every message - also for a message which has
