@@ -253,6 +253,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 -->
 ### **WORK IN PROGRESS**
 - (mcm1957) Added: support for Shelly Pro 1CB, 2CB, 3CB and 4CB circuit breakers (refers to #1229)
+- (mcm1957) Added: device pictures and icons for Shelly Pro 1CB, 2CB, 3CB and 4CB
 
 ### 12.3.0-alpha.2 (2026-12-27)
 - (copilot) Adapter requires js-controller >= 7.2.5 now
