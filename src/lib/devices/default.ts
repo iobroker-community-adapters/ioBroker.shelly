@@ -638,7 +638,8 @@ const defaultsgen2: DeviceDefinition = {
         },
     },
     // the inverse of online: the type-detector and the visualizations read the reachability as UNREACH
-    unreach: {
+    // same state name as for Gen 1, deviceStatusUpdate() and setOnlineFalse() only know this one
+    unreachable: {
         mqtt: {
             init_funct: self => !self.isOnline(),
         },

@@ -58,7 +58,7 @@ npm run build:admin
 
 ### Device Definitions (`src/lib/devices/`)
 
-Organized by generation: `gen1/`, `gen2/`, `gen3/`, `gen4/`, `poweredbyshelly/`. Each file defines one device model's capabilities, states, and mappings. Generation-specific shared logic lives in `gen1-helper.ts`, `gen2-helper.ts`, `virtual-helper.ts`. `default.ts` provides a fallback template. `datapoints.ts` imports every device module and is the registry that maps a model id to its definition. The shared types (`DeviceDefinition`, `DeviceState`, `ProtocolBlock`, `ShellyClient`) live in `src/lib/deviceTypes.ts`; device modules are typed with `: DeviceDefinition`/`satisfies DeviceDefinition` so the embedded callbacks get contextual typing (`value: any`, `self: ShellyClient`).
+Organized by generation: `gen1/`, `gen2/`, `gen3/`, `gen4/`, `poweredbyshelly/`. Each file defines one device model's capabilities, states, and mappings. Generation-specific shared logic lives in `gen1-helper.ts`, `gen2-helper.ts`, `dynamic-helper.ts` (virtual and IR dynamic components). `default.ts` provides a fallback template. `datapoints.ts` imports every device module and is the registry that maps a model id to its definition. The shared types (`DeviceDefinition`, `DeviceState`, `ProtocolBlock`, `ShellyClient`) live in `src/lib/deviceTypes.ts`; device modules are typed with `: DeviceDefinition`/`satisfies DeviceDefinition` so the embedded callbacks get contextual typing (`value: any`, `self: ShellyClient`).
 
 Each device is a plain object keyed by ioBroker state id (e.g. `'Relay0.Switch'`). Each state holds a `common` block (the ioBroker object definition) plus per-protocol blocks (`coap`, `mqtt`):
 
@@ -117,8 +117,47 @@ The device-id is the first part of the data transmitted by a device or specified
 - Header of <device-id.ts> must contain a comment specifying device description, id and product code. Add human readyble description if available. Links to device api and knowledgebase must be added. See src/lib/devices/gen3/sellybulbduog3 as an example. 
 - Device must be added into all tables at src/lib/datapoints.ts
 - If device provides a new component add the new component to gen2-helper.ts unless instructed otherwise
+- The second parameter of a component helper function is named like the component, e.g. `lightId`, `rgbId` or `ledStripId`.
+- Within a component, the deviceObject `ChannelName` must always be the first element if it exists. All other deviceObjects of the component are sorted alphabetically (case-insensitive) by their name.
 - Add new device to table of supported devices (https://github.com/iobroker-community-adapters/ioBroker.shelly#supported-devices)
 using next minor version. Use correct alphabetically sorting within table.
+
+## Updating device pictures
+
+Device pictures are stored in `external/device-pictures/<Generation>/` with an index at `external/device-pictures/pictures-index.json`.
+
+Steps to add a missing device picture:
+
+1. Identify devices in `src/lib/devices/gen*/` (or `poweredbyshelly/`) that have no entry in `pictures-index.json`. Also check the Shelly shop page (`https://www.shelly.com/de/collections/new`) for new devices that may not yet be implemented in the adapter.
+2. Find the device's KB page at `https://kb.shelly.cloud/knowledge-base/<device-name>` and locate the main product image URL.
+3. Download the image to `external/device-pictures/<Generation>/<device-id>.<ext>` (use the original file extension from the source URL).
+4. Add an entry to `pictures-index.json` under the correct generation key with: `file`, `dir`, `kbPage`, and `sourceUrl`.
+5. Create an 80×80 PNG icon with transparent background (see "Creating device icons" below).
+6. Commit and create a PR.
+
+### Creating device icons
+
+Icons are stored in `admin/icons/<device-id>.png`. All icons must be exactly **80×80 pixels** with a **transparent background**.
+
+**Process** (using Python with Pillow and NumPy):
+
+1. Open the source picture and scale it to max 800px on the longest side for processing.
+2. Remove the background using **flood-fill from all four image edges** — this ensures only pixels connected to the border are removed, preserving white parts of the device.
+   - Determine the reference background color as the **median color of all edge pixels**.
+   - Use a **color tolerance of 35** (Euclidean RGB distance) to decide which pixels are background.
+3. Clean up edges: apply a MinFilter(3) erosion to the alpha channel to remove fringe, then a GaussianBlur(0.5) for anti-aliasing.
+4. Crop to the non-transparent bounding box.
+5. Resize to fit within **76×76 pixels** (80 minus 2px padding on each side), maintaining aspect ratio (LANCZOS resampling).
+6. Center the result on an 80×80 transparent canvas.
+7. Save as PNG.
+
+**Key parameters:**
+- `BG_TOLERANCE = 35` — Euclidean RGB distance threshold for background detection
+- `PADDING = 2` — pixels of padding inside the 80×80 icon
+- `MinFilter(3)` — alpha erosion kernel size
+- `GaussianBlur(radius=0.5)` — alpha edge smoothing
+
+The script `create_icons.py` (not committed) automates this. Run: `python create_icons.py <project-root>`
 
 ## General instructions
 

@@ -467,9 +467,9 @@ export class ShellyAdapter extends Adapter {
                 await this.setState(idOnline, { val: false, ack: true });
             }
 
-            const idUnreach = `${deviceId}.unreach`;
-            if (await this.getStateAsync(idUnreach)) {
-                await this.setState(idUnreach, { val: true, ack: true });
+            const idUnreachable = `${deviceId}.unreachable`;
+            if (await this.getStateAsync(idUnreachable)) {
+                await this.setState(idUnreachable, { val: true, ack: true });
             }
 
             await this.extendObject(deviceId, {

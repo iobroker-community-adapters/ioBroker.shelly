@@ -88,6 +88,8 @@ export interface ShellyClient {
     isOnline: () => boolean;
     /** Performs an authenticated HTTP GET against the device and resolves the raw response body. */
     requestAsync: (url: string) => Promise<string>;
+    /** Reads the dynamic components and configuration values of the device again. */
+    refreshConfiguration: (readNow?: boolean) => Promise<void>;
     /** Publishes a value to the device (implemented by the MQTT/CoAP subclasses). */
     publishStateValue: (cmd: string, value: unknown) => void;
 }
@@ -145,10 +147,19 @@ export interface ProtocolBlock {
     http_publish?: string;
     /** Transforms the HTTP response body into the state value. */
     http_publish_funct?: PublishFunct;
+    /**
+     * Read `http_publish` only on connect, after a configuration change of the device and after the
+     * state has been written - instead of on every poll cycle. Use it for values which are part of
+     * the device configuration. A url shared by several states needs the flag on all of them.
+     */
+    http_publish_on_change?: boolean;
     /** HTTP endpoint called when this state is written (Gen1 only). */
     http_cmd?: string;
     /** Transforms the written state value into HTTP request parameters. */
     http_cmd_funct?: CmdFunct;
+
+    /** Action executed by the adapter itself when this state is written (MQTT clients only). */
+    local_cmd?: (self: ShellyClient) => Promise<void>;
 
     /** Static initial value applied on object creation. */
     init_value?: ioBroker.StateValue;
@@ -181,3 +192,27 @@ export interface DeviceState {
  * {@link DeviceState}. This is the shape each `devices/**` module exports.
  */
 export type DeviceDefinition = Record<string, DeviceState>;
+
+/**
+ * A component type whose instances are created/deleted on the device at runtime (ids 200-299).
+ * A device file lists the types it supports, the instances are read with `Shelly.GetComponents`.
+ *
+ * see https://shelly-api-docs.shelly.cloud/gen2/DynamicComponents/
+ */
+export interface DynamicComponentDefinition {
+    /** Component type as used in the component key `<type>:<id>`, e.g. `irdevice`. */
+    type: string;
+    /** Adds the states of one instance to the device definition. */
+    add: (deviceObj: DeviceDefinition, id: number) => void;
+}
+
+/** The dynamic components of a device. */
+export interface DynamicComponentsDefinition {
+    /** Supported component types. */
+    components: DynamicComponentDefinition[];
+    /**
+     * Device specific events after which the list of all dynamic components is read again,
+     * whichever component sends them.
+     */
+    refreshOnEvents?: string[];
+}
