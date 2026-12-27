@@ -392,6 +392,14 @@ class MQTTClient extends BaseClient {
                         if (payloadObj?.result?.fw_id) {
                             await this.setDeviceFirmwareVersion(String(payloadObj.result.fw_id));
                         }
+
+                        // Battery powered devices disconnect within seconds, before the same
+                        // information can be requested via HTTP - so use this answer for the states too
+                        if (payloadObj?.result?.fw_id) {
+                            await this.updateHttpStates('/rpc/Shelly.GetDeviceInfo', JSON.stringify(payloadObj.result));
+                        } else if (payloadObj?.result?.sys) {
+                            await this.updateHttpStates('/rpc/Shelly.GetStatus', JSON.stringify(payloadObj.result));
+                        }
                     } catch (err) {
                         this.adapter.log.debug(
                             `[MQTT] Error parsing init command response: ${this.getLogInfo()} - topic: ${packet.topic}, error: ${err}`,

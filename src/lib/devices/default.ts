@@ -306,6 +306,25 @@ const defaultsgen1: DeviceDefinition = {
             icon: shellyHelper.getIcon('question'),
         },
     },
+    mac: {
+        coap: {
+            http_publish: '/settings',
+            http_publish_funct: value => (value ? JSON.parse(value).device?.mac : undefined),
+        },
+        mqtt: {
+            mqtt_publish: 'shellies/announce',
+            mqtt_publish_funct: value => JSON.parse(value).mac,
+            http_publish: '/settings',
+            http_publish_funct: value => (value ? JSON.parse(value).device?.mac : undefined),
+        },
+        common: {
+            name: 'MAC address',
+            type: 'string',
+            role: 'text',
+            read: true,
+            write: false,
+        },
+    },
     authEnabled: {
         coap: {
             http_publish: '/settings',

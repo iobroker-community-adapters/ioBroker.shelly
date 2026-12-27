@@ -255,6 +255,8 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 - (mcm1957) Added: support for virtual components Enum, Group and Text
 - (Schimi1983) Fixed: passwords are masked in the debug log (refers to #1840)
 - (@GermanBluefox) Fixed: adapter crashed if a device disconnected while its values were being read
+- (GermanBluefox) Added: state `mac` for Gen 1 devices
+- (GermanBluefox) Fixed: MAC address, firmware version, uptime and signal strength of sleeping (battery powered) Gen 2+ devices are updated on every wake-up
 
 ### 12.3.0-alpha.1 (2026-12-23)
 
