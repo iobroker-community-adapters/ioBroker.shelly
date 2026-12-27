@@ -52,14 +52,18 @@ import { shellyplusuni } from './devices/gen2/shellyplusuni';
 import { shellypmmini } from './devices/gen2/shellypmmini';
 import { shellypro0110pm } from './devices/gen2/shellypro0110pm';
 import { shellypro1 } from './devices/gen2/shellypro1';
+import { shellypro1cb } from './devices/gen2/shellypro1cb';
 import { shellypro1pm } from './devices/gen2/shellypro1pm';
 import { shellypro2 } from './devices/gen2/shellypro2';
+import { shellypro2cb } from './devices/gen2/shellypro2cb';
 import { shellypro2cover } from './devices/gen2/shellypro2cover';
 import { shellypro2pm } from './devices/gen2/shellypro2pm';
 import { shellypro3 } from './devices/gen2/shellypro3';
+import { shellypro3cb } from './devices/gen2/shellypro3cb';
 import { shellypro3em } from './devices/gen2/shellypro3em';
 import { shellypro3em400 } from './devices/gen2/shellypro3em400';
 import { shellypro3em63 } from './devices/gen2/shellypro3em63';
+import { shellypro4cb } from './devices/gen2/shellypro4cb';
 import { shellypro4pm } from './devices/gen2/shellypro4pm';
 import { shellyprodm1pm } from './devices/gen2/shellyprodm1pm';
 import { shellyprodm2pm } from './devices/gen2/shellyprodm2pm';
@@ -183,14 +187,18 @@ const devices: Record<string, DeviceDefinition> = {
     shellypmmini,
     shellypro0110pm,
     shellypro1,
+    shellypro1cb,
     shellypro1pm,
     shellypro2,
+    shellypro2cb,
     shellypro2cover,
     shellypro2pm,
     shellypro3,
+    shellypro3cb,
     shellypro3em,
     shellypro3em400,
     shellypro3em63,
+    shellypro4cb,
     shellypro4pm,
     shellyprodm1pm,
     shellyprodm2pm,
@@ -368,14 +376,18 @@ const deviceGen: Record<string, number> = {
     shellypmmini: 2,
     shellypro0110pm: 2,
     shellypro1: 2,
+    shellypro1cb: 2,
     shellypro1pm: 2,
     shellypro2: 2,
+    shellypro2cb: 2,
     shellypro2cover: 2,
     shellypro2pm: 2,
     shellypro3: 2,
+    shellypro3cb: 2,
     shellypro3em: 2,
     shellypro3em400: 2,
     shellypro3em63: 2,
+    shellypro4cb: 2,
     shellypro4pm: 2,
     shellyprodm1pm: 2,
     shellyprodm2pm: 2,
@@ -501,14 +513,18 @@ const deviceGroupMap: Record<string, string> = {
     shellypmmini: 'meter',
     shellypro0110pm: 'dimmer',
     shellypro1: 'relay',
+    shellypro1cb: 'relay',
     shellypro1pm: 'relay',
     shellypro2: 'relay',
+    shellypro2cb: 'relay',
     shellypro2cover: 'cover',
     shellypro2pm: 'relay',
     shellypro3: 'relay',
+    shellypro3cb: 'relay',
     shellypro3em: 'meter',
     shellypro3em400: 'meter',
     shellypro3em63: 'meter',
+    shellypro4cb: 'relay',
     shellypro4pm: 'relay',
     shellyprodm1pm: 'dimmer',
     shellyprodm2pm: 'dimmer',
@@ -766,14 +782,18 @@ const deviceKnowledgeBase: Record<string, string | undefined> = {
     shellypmmini: 'https://shelly-api-docs.shelly.cloud/gen2/Devices/ShellyPlusPMMini',
     shellypro0110pm: 'https://kb.shelly.cloud/knowledge-base/shelly-pro-dimmer-0-1-10v-pm',
     shellypro1: 'https://kb.shelly.cloud/knowledge-base/shelly-pro-1',
+    shellypro1cb: 'https://kb.shelly.cloud/knowledge-base/shelly-pro-cbs',
     shellypro1pm: 'https://kb.shelly.cloud/knowledge-base/shelly-pro-1pm',
     shellypro2: 'https://kb.shelly.cloud/knowledge-base/shelly-pro-2',
+    shellypro2cb: 'https://kb.shelly.cloud/knowledge-base/shelly-pro-cbs',
     shellypro2cover: 'https://kb.shelly.cloud/knowledge-base/shelly-pro-dual-cover-pm',
     shellypro2pm: 'https://kb.shelly.cloud/knowledge-base/shelly-pro-2pm',
     shellypro3: 'https://kb.shelly.cloud/knowledge-base/shelly-pro-3-v1',
+    shellypro3cb: 'https://kb.shelly.cloud/knowledge-base/shelly-pro-cbs',
     shellypro3em: 'https://kb.shelly.cloud/knowledge-base/shelly-pro-3em',
     shellypro3em400: 'https://kb.shelly.cloud/knowledge-base/shelly-pro-3em-3ct400',
     shellypro3em63: 'https://kb.shelly.cloud/knowledge-base/shelly-pro-3em-3ct63',
+    shellypro4cb: 'https://kb.shelly.cloud/knowledge-base/shelly-pro-cbs',
     shellypro4pm: 'https://kb.shelly.cloud/knowledge-base/4shelly-pro-4pm',
     shellyprodm1pm: 'https://kb.shelly.cloud/knowledge-base/shelly-pro-dimmer-1pm',
     shellyprodm2pm: 'https://kb.shelly.cloud/knowledge-base/shelly-pro-dimmer-2pm',
@@ -900,14 +920,18 @@ const deviceTypes: Record<string, string[]> = {
     shellypmmini: ['shellypmmini'],
     shellypro0110pm: ['shellypro0110pm'],
     shellypro1: ['shellypro1'],
+    shellypro1cb: ['shellypro1cb'],
     shellypro1pm: ['shellypro1pm'],
     shellypro2: ['shellypro2'],
+    shellypro2cb: ['shellypro2cb'],
     shellypro2cover: ['shellypro2cover'],
     shellypro2pm: ['shellypro2pm'],
     shellypro3: ['shellypro3'],
+    shellypro3cb: ['shellypro3cb'],
     shellypro3em: ['shellypro3em'],
     shellypro3em400: ['shellypro3em400'],
     shellypro3em63: ['shellypro3em63'],
+    shellypro4cb: ['shellypro4cb'],
     shellypro4pm: ['shellypro4pm'],
     shellyprodm1pm: ['shellyprodm1pm'],
     shellyprodm2pm: ['shellyprodm2pm'],
