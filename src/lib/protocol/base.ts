@@ -40,6 +40,8 @@ export class BaseClient implements ShellyClient {
     objectHelper: ObjectHelper;
     eventEmitter: EventEmitter;
     httpIoBrokerStateTimeout: NodeJS.Timeout | null;
+    /** Set by stopPolling() - a closed connection must not poll anymore. */
+    private pollingStopped = false;
     msgId: number;
     /** Last value written per full state id, used to suppress duplicate updates. */
     stateValueCache: Record<string, ioBroker.StateValue | undefined>;
@@ -69,8 +71,6 @@ export class BaseClient implements ShellyClient {
     lastNonce: string | undefined;
     httpTimeout: number;
     timezoneChecked: boolean;
-    /** True once destroy() ran - stops a still running poll from scheduling itself again. */
-    destroyed: boolean;
     /** Handlers registered on the shared event emitter, removed again in destroy(). */
     private readonly onFirmwareUpdateHandler: () => Promise<void>;
     private readonly onScriptDownloadHandler: () => Promise<void>;
@@ -93,7 +93,6 @@ export class BaseClient implements ShellyClient {
         this.lastNonce = undefined;
         this.httpTimeout = 8 * 1000;
         this.timezoneChecked = false;
-        this.destroyed = false;
 
         // The emitter is shared by all clients and a new client is created for every
         // MQTT connection, so the handlers must be removed in destroy() - otherwise every
@@ -840,10 +839,9 @@ export class BaseClient implements ShellyClient {
                 this.httpPollRequested = false;
                 if (this.httpIoBrokerStateTimeout) {
                     clearTimeout(this.httpIoBrokerStateTimeout);
-                    this.httpIoBrokerStateTimeout = null;
                 }
                 await this.pollHttpStates();
-            } while (this.httpPollRequested && !this.destroyed);
+            } while (this.httpPollRequested && this.getDeviceId());
         } finally {
             this.httpPollRunning = false;
         }
@@ -871,7 +869,7 @@ export class BaseClient implements ShellyClient {
     }
 
     private async pollHttpStates(): Promise<void> {
-        if (this.destroyed || this.adapter.isUnloaded) {
+        if (this.pollingStopped) {
             return;
         }
 
@@ -880,11 +878,9 @@ export class BaseClient implements ShellyClient {
                 `[httpIoBrokerState] Device ${this.getLogInfo()} is offline (or HTTP endpoint is unknown) - waiting`,
             );
 
-            // An empty or invalid poll time would turn this into a busy loop. Not getPollTime(), it is
-            // one hour for battery devices - too long to wait until the device is online.
             this.httpIoBrokerStateTimeout = setTimeout(
                 async () => await this.httpIoBrokerState(),
-                (Number(this.adapter.config.polltime) || 60) * 1000,
+                (Number(this.adapter.config.polltime) || 60) * 1000, // 0 or empty would be a busy loop
             );
             return;
         }
@@ -892,16 +888,14 @@ export class BaseClient implements ShellyClient {
         this.adapter.log.silly(`[httpIoBrokerState] Running for ${this.getLogInfo()}: ${JSON.stringify(this.http)}`);
 
         let pollTime = this.getPollTime();
-        for (const httpUrl in this.http) {
-            // The connection was closed while the previous request was running
-            if (this.destroyed) {
-                break;
+        const http = this.http;
+        for (const httpUrl in http) {
+            // Replaced by destroy() or createObjects() during a request - the repeated cycle uses the new list
+            if (this.http !== http) {
+                this.httpPollRequested = true;
+                return;
             }
-            const dps = this.http[httpUrl];
-            // createObjects() has replaced the list while the previous request was running
-            if (!dps) {
-                continue;
-            }
+            const dps = http[httpUrl];
             const onChangeOnly = dps.every(id => this.device[id]?.[this.type]?.http_publish_on_change);
             if (onChangeOnly && this.httpReadUrls.has(httpUrl)) {
                 continue;
@@ -1001,7 +995,7 @@ export class BaseClient implements ShellyClient {
             }
         }
 
-        if (!this.destroyed && this.http && Object.keys(this.http).length > 0 && pollTime > 0) {
+        if (this.http && Object.keys(this.http).length > 0 && pollTime > 0) {
             this.httpIoBrokerStateTimeout = setTimeout(async () => await this.httpIoBrokerState(), pollTime * 1000);
         }
     }
@@ -1806,11 +1800,12 @@ export class BaseClient implements ShellyClient {
     }
 
     /**
-     * Stops HTTP polling for good: clears a scheduled run and prevents a running one from scheduling
-     * itself again. Called by destroy() and as early as possible by protocols whose teardown waits.
+     * Stops HTTP polling for good, a running poll cycle ends after the current request. Called by
+     * destroy() and as early as possible by protocols whose teardown waits.
      */
     stopPolling(): void {
-        this.destroyed = true;
+        this.pollingStopped = true;
+        this.http = {};
         if (this.httpIoBrokerStateTimeout) {
             clearTimeout(this.httpIoBrokerStateTimeout);
             this.httpIoBrokerStateTimeout = null;
@@ -1838,7 +1833,6 @@ export class BaseClient implements ShellyClient {
         this.msgId = 1;
         this.stateValueCache = {};
         this.device = {};
-        this.http = {};
 
         this.deviceId = undefined;
         this.ip = undefined;

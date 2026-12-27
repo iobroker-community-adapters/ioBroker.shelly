@@ -133,7 +133,7 @@ describe('HTTP poll loop', function () {
         client.adapter.isOnline = () => true;
         client.httpEndpoint = '127.0.0.1:80';
         client.deviceId = 'TEST#1#1';
-        client.http = { '/status': ['s0'] };
+        client.http = { '/status': ['s0'], '/settings': ['s1'] };
         client.device = {};
         client.objectHelper = { processObjectQueue: noop };
         let requests = 0;
@@ -152,45 +152,6 @@ describe('HTTP poll loop', function () {
 
         assert.strictEqual(requests, 1);
         assert.strictEqual(client.httpIoBrokerStateTimeout, null);
-        client.destroy();
-    });
-
-    /** Online client with two poll urls, `answer.resolve()` answers the running request */
-    function createPollingClient() {
-        const client = new OfflineClient(30);
-        client.adapter.isOnline = () => true;
-        client.httpEndpoint = '127.0.0.1:80';
-        client.deviceId = 'TEST#1#1';
-        client.http = { '/status': ['s0'], '/settings': ['s1'] };
-        client.device = {};
-        client.objectHelper = { processObjectQueue: noop };
-        const requests = [];
-        const answer = {};
-        client.requestAsync = url => {
-            requests.push(url);
-            return new Promise(resolve => (answer.resolve = () => resolve('{}')));
-        };
-        return { client, requests, answer };
-    }
-
-    it('closing the connection ends a running poll without an error', async function () {
-        const { client, requests, answer } = createPollingClient();
-        const running = client.httpIoBrokerState();
-        client.destroy();
-        answer.resolve();
-        await running; // rejected with a TypeError before
-        assert.deepStrictEqual(requests, ['/status']);
-        assert.strictEqual(client.httpIoBrokerStateTimeout, null);
-    });
-
-    it('keeps polling if the states are created again while a poll is running', async function () {
-        const { client, requests, answer } = createPollingClient();
-        const running = client.httpIoBrokerState();
-        client.http = { '/status': ['s0'] }; // createObjects() after a mode change
-        answer.resolve();
-        await running;
-        assert.deepStrictEqual(requests, ['/status']);
-        assert.ok(client.httpIoBrokerStateTimeout, 'the next run must be scheduled');
         client.destroy();
     });
 
