@@ -248,10 +248,14 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 
 -->
 ### **WORK IN PROGRESS**
+- (copilot) Adapter requires js-controller >= 7.2.5 now
+- (copilot) Adapter requires admin >= 8.3.5 now
 
 - (mcm1957) Added: support for Shelly Nolu Bars, Floor, Hexo, Mosaic, Neonix, Ropix and Trigon Gen4 (refers to #1798)
 - (mcm1957) Added: support for virtual components Enum, Group and Text
 - (Schimi1983) Fixed: invalid mDNS packets are ignored when searching for devices (refers to #1841)
+- (Schimi1983) Fixed: passwords are masked in the debug log (refers to #1840)
+- (@GermanBluefox) Fixed: adapter crashed if a device disconnected while its values were being read
 
 ### 12.3.0-alpha.1 (2026-12-23)
 

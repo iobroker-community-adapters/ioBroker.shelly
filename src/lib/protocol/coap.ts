@@ -370,7 +370,9 @@ export class CoAPServer extends BaseServer {
             options.multicastInterface = this.adapter.config.coapbind;
         }
 
-        this.adapter.log.debug(`[CoAP Server] Starting shelly listener with options: ${JSON.stringify(options)}`);
+        this.adapter.log.debug(
+            `[CoAP Server] Starting shelly listener with options: ${JSON.stringify(options, (key, value) => (key === 'password' ? '***' : value))}`,
+        );
         const shelly = new Shelly(options);
         this.shelly = shelly;
 
