@@ -222,7 +222,11 @@ export default class ShellyDeviceManagement extends DeviceManagement<ShellyAdapt
         // An open device manager does not poll, so a device which goes online/offline would keep
         // its previous tile state until the list is reloaded. Trigger a full refresh so the tile
         // background color, available actions and connection symbol are all updated.
-        if (id.endsWith('.online') && previous?.val !== state?.val) {
+        // The tile of a sleeping device shows `unreachable`, which changes independently of `online`.
+        if (
+            (id.endsWith('.online') || (id.endsWith('.unreachable') && this.isSleepingDevice(id.split('.')[2]))) &&
+            previous?.val !== state?.val
+        ) {
             this.sendCommandToGui({ command: 'all' }).catch((e: unknown) =>
                 this.adapter.log.debug(`[DeviceManager] Cannot update GUI: ${String(e)}`),
             );
@@ -235,6 +239,30 @@ export default class ShellyDeviceManagement extends DeviceManagement<ShellyAdapt
                 this.adapter.log.debug(`[DeviceManager] Cannot update GUI: ${String(e)}`),
             );
         }
+    }
+
+    /**
+     * Battery device which closes its connection after every report, so offline is normal for it
+     *
+     * @param shortDeviceId device id without the namespace, e.g. `shellyplussmoke#a1b2c3#1`
+     */
+    private isSleepingDevice(shortDeviceId: string): boolean {
+        const deviceClass = this.states[`${this.adapter.namespace}.${shortDeviceId}.class`]?.val as string | undefined;
+        return !!datapoints.getSleepTime(deviceClass);
+    }
+
+    /**
+     * Whether the device is shown as connected: a sleeping device until it did not report for its sleep time
+     *
+     * @param shortDeviceId device id without the namespace, e.g. `shellyplussmoke#a1b2c3#1`
+     */
+    private isReachable(shortDeviceId: string): boolean {
+        const prefix = `${this.adapter.namespace}.${shortDeviceId}`;
+        const unreachable = this.states[`${prefix}.unreachable`];
+        if (unreachable && this.isSleepingDevice(shortDeviceId)) {
+            return !unreachable.val;
+        }
+        return !!this.states[`${prefix}.online`]?.val;
     }
 
     /**
@@ -284,6 +312,7 @@ export default class ShellyDeviceManagement extends DeviceManagement<ShellyAdapt
             const ns = this.adapter.namespace;
             const isBle = shortDeviceId.startsWith('ble.');
             const isOnline = isBle || !!this.states[`${ns}.${shortDeviceId}.online`]?.val;
+            const isReachable = isBle || this.isReachable(shortDeviceId);
             const hostname = this.states[`${ns}.${shortDeviceId}.hostname`]?.val as string | undefined;
             const firmwareUpdate = this.states[`${ns}.${shortDeviceId}.firmware`]?.val as boolean | undefined;
             const firmwareVersion = this.states[`${ns}.${shortDeviceId}.version`]?.val as string | undefined;
@@ -309,8 +338,8 @@ export default class ShellyDeviceManagement extends DeviceManagement<ShellyAdapt
                 identifier: hostname || undefined,
                 name: device.common.name,
                 icon: isBle ? `adapter/shelly/icons/${bleInfo!.icon}.png` : this.getIcon(device._id),
-                color: !isBle && !isOnline ? '#fff' : undefined,
-                backgroundColor: !isBle && !isOnline ? '#f44336' : undefined,
+                color: !isReachable ? '#fff' : undefined,
+                backgroundColor: !isReachable ? '#f44336' : undefined,
                 group,
                 model: isBle
                     ? bleInfo!.model
@@ -318,7 +347,7 @@ export default class ShellyDeviceManagement extends DeviceManagement<ShellyAdapt
                       (this.states[`${ns}.${shortDeviceId}.type`]?.val as string) ||
                       I18n.getTranslatedObject('unknown'),
                 status: {
-                    connection: isBle ? undefined : isOnline ? 'connected' : 'disconnected',
+                    connection: isBle ? undefined : isReachable ? 'connected' : 'disconnected',
                     rssi,
                     battery,
                 },

@@ -5,7 +5,8 @@ const datapoints = require('../build/lib/datapoints');
 
 const allDevices = datapoints.getAllDeviceDefinitions();
 
-const { devices, deviceTypes, deviceGen, deviceKnowledgeBase, deviceIcons, deviceGroupMap, pollTime } = datapoints;
+const { devices, deviceTypes, deviceGen, deviceKnowledgeBase, deviceIcons, deviceGroupMap, pollTime, sleepTime } =
+    datapoints;
 
 function runTestOnEachDevice(cb) {
     for (const [deviceClass, device] of Object.entries(allDevices)) {
@@ -725,6 +726,18 @@ describe('Test Device Registry Completeness', function () {
         for (const deviceClass of Object.keys(pollTime)) {
             expect(devices, `"${deviceClass}" in pollTime is missing from devices`).to.have.own.property(deviceClass);
         }
+    });
+
+    it('Every device in "sleepTime" is battery-powered ("pollTime") and has an entry in "devices"', function () {
+        for (const deviceClass of Object.keys(sleepTime)) {
+            expect(devices, `"${deviceClass}" in sleepTime is missing from devices`).to.have.own.property(deviceClass);
+            expect(pollTime, `"${deviceClass}" in sleepTime is missing from pollTime`).to.have.own.property(deviceClass);
+        }
+        // found by the device type in the device id (Gen 1: SHWT-1#345F4553B42C#1)
+        expect(datapoints.getSleepTime(datapoints.getDeviceClassByType('SHWT-1'))).to.equal(48 * 3600);
+        expect(datapoints.getSleepTime(datapoints.getDeviceClassByType('shellyplussmoke'))).to.equal(48 * 3600);
+        expect(datapoints.getSleepTime('shellyplus1pm')).to.be.undefined;
+        expect(datapoints.getSleepTime(undefined)).to.be.undefined;
     });
 
     it('Non-gen1 devices in "deviceTypes": array content must equal the deviceId key', function () {
