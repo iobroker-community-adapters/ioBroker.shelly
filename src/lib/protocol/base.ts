@@ -890,6 +890,7 @@ export class BaseClient implements ShellyClient {
         this.adapter.log.silly(`[httpIoBrokerState] Running for ${this.getLogInfo()}: ${JSON.stringify(this.http)}`);
 
         let pollTime = this.getPollTime();
+        const http = this.http;
 
         // Responses of this poll cycle - a combined request (e.g. Shelly.GetConfig) is sent only once
         const cycle = new Map<string, Promise<string>>();
@@ -901,7 +902,7 @@ export class BaseClient implements ShellyClient {
         // Shelly.GetDeviceInfo requests are skipped - they made up most of the HTTP requests.
         let cfgRev: number | undefined;
         let skipConfig = false;
-        if (this.getDeviceGen() >= 2 && Object.prototype.hasOwnProperty.call(this.http, '/rpc/Shelly.GetStatus')) {
+        if (this.getDeviceGen() >= 2 && Object.prototype.hasOwnProperty.call(http, '/rpc/Shelly.GetStatus')) {
             try {
                 const status = JSON.parse(await this.cachedRequest('/rpc/Shelly.GetStatus', cycle));
                 cfgRev = typeof status?.sys?.cfg_rev === 'number' ? status.sys.cfg_rev : undefined;
@@ -915,10 +916,15 @@ export class BaseClient implements ShellyClient {
         // Status first: a value which the device also pushes (e.g. a relay) may change while the other
         // requests are running - the combined response from the start of the cycle would set it back
         const isStatusUrl = (url: string): boolean => /\.GetStatus(\?|$)/.test(url);
-        const httpUrls = Object.keys(this.http).sort((a, b) => Number(isStatusUrl(b)) - Number(isStatusUrl(a)));
+        const httpUrls = Object.keys(http).sort((a, b) => Number(isStatusUrl(b)) - Number(isStatusUrl(a)));
 
         for (const httpUrl of httpUrls) {
-            const dps = this.http[httpUrl];
+            // Replaced by destroy() or createObjects() during a request - the repeated cycle uses the new list
+            if (this.http !== http) {
+                this.httpPollRequested = true;
+                return;
+            }
+            const dps = http[httpUrl];
             const isConfigUrl = BaseClient.isConfigUrl(httpUrl);
             const onChangeOnly = dps.every(id => this.device[id]?.[this.type]?.http_publish_on_change);
             // `http_publish_on_change` states have their own bookkeeping, cfg_rev is for all other configurations
