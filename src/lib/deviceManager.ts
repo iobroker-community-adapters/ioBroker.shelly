@@ -2039,6 +2039,7 @@ export default class ShellyDeviceManagement extends DeviceManagement<ShellyAdapt
         let pos = offset;
         let jumped = false;
         let savedPos = 0;
+        let partStart = offset;
 
         while (pos < buf.length) {
             const len = buf[pos];
@@ -2052,6 +2053,10 @@ export default class ShellyDeviceManagement extends DeviceManagement<ShellyAdapt
                 }
                 pos = ((len & 0x3f) << 8) | buf[pos + 1];
                 jumped = true;
+                if (pos >= partStart) {
+                    break; // a pointer must refer to a prior name (RFC 1035)
+                }
+                partStart = pos;
                 continue;
             }
             pos++;
