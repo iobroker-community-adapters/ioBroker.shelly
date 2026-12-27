@@ -43,6 +43,28 @@ describe('HTTP polling of states which are read on change only', function () {
         expect(requests).to.deep.equal(['/config', '/status', '/status']);
     });
 
+    it('stops the running cycle if the client is destroyed meanwhile', async function () {
+        client.requestAsync = async url => {
+            requests.push(url);
+            client.destroy(false);
+            return '{}';
+        };
+        await client.httpIoBrokerState();
+        expect(requests).to.deep.equal(['/config']);
+    });
+
+    it('restarts the running cycle if the objects are created again meanwhile', async function () {
+        client.requestAsync = async url => {
+            requests.push(url);
+            if (url === '/config') {
+                client.http = { '/other': ['status'] };
+            }
+            return '{}';
+        };
+        await client.httpIoBrokerState();
+        expect(requests).to.deep.equal(['/config', '/other']);
+    });
+
     it('reads components and configuration again on refresh', async function () {
         await client.httpIoBrokerState();
         client.refreshDynamicComponents = async () => requests.push('components');
