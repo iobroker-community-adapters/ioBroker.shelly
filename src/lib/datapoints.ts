@@ -776,7 +776,7 @@ const deviceKnowledgeBase: Record<string, string | undefined> = {
     shellypro2cover: 'https://kb.shelly.cloud/knowledge-base/shelly-pro-dual-cover-pm',
     shellypro2pm: 'https://kb.shelly.cloud/knowledge-base/shelly-pro-2pm',
     shellypro3: 'https://kb.shelly.cloud/knowledge-base/shelly-pro-3-v1',
-    shellypro3cb: 'https://kb.shelly.cloud/knowledge-base/shelly-pro-3cb',
+    shellypro3cb: 'https://www.shelly.com/blogs/documentation/shelly-pro-cbs',
     shellypro3em: 'https://kb.shelly.cloud/knowledge-base/shelly-pro-3em',
     shellypro3em400: 'https://kb.shelly.cloud/knowledge-base/shelly-pro-3em-3ct400',
     shellypro3em63: 'https://kb.shelly.cloud/knowledge-base/shelly-pro-3em-3ct63',

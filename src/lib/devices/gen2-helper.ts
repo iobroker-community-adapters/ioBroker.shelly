@@ -251,25 +251,97 @@ function addAnalogInput(deviceObj: DeviceDefinition, inputId: number): void {
  * see
  * https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/CB
  *
- * TODO: CB.Set and CB.SetConfig are not yet confirmed by the Shelly API docs,
- * so all states are read-only for now.
+ * All states are read-only for now: CB.Set and CB.SetConfig are documented, but not yet tested with a real device.
  *
  * @param deviceObj
  * @param cbId
  */
 function addCB(deviceObj: DeviceDefinition, cbId: number): void {
-    deviceObj[`CB${cbId}.Switch`] = {
+    deviceObj[`CB${cbId}.ChannelName`] = {
         mqtt: {
-            mqtt_publish: `<mqttprefix>/status/cb:${cbId}`,
-            mqtt_publish_funct: value => JSON.parse(value).output,
+            http_publish: `/rpc/CB.GetConfig?id=${cbId}`,
+            http_publish_funct: async (value, self) => {
+                return value ? await shellyHelper.setChannelName(self, `CB${cbId}`, JSON.parse(value).name) : undefined;
+            },
         },
         common: {
-            name: 'Switch',
-            type: 'boolean',
-            role: 'sensor.switch',
+            name: 'Channel name',
+            type: 'string',
+            role: 'text',
             read: true,
             write: false,
-            def: false,
+        },
+    };
+
+    deviceObj[`CB${cbId}.AutoRecoveryDelay`] = {
+        mqtt: {
+            http_publish: `/rpc/CB.GetConfig?id=${cbId}`,
+            http_publish_funct: value => (value ? JSON.parse(value).autorecovery_delay : undefined),
+        },
+        common: {
+            name: 'Auto recovery delay',
+            type: 'number',
+            role: 'value.interval',
+            read: true,
+            write: false,
+            unit: 's',
+        },
+    };
+
+    deviceObj[`CB${cbId}.AutoRecoveryEnable`] = {
+        mqtt: {
+            http_publish: `/rpc/CB.GetConfig?id=${cbId}`,
+            http_publish_funct: value => (value ? JSON.parse(value).autorecovery_enable : undefined),
+        },
+        common: {
+            name: 'Auto recovery enabled',
+            type: 'boolean',
+            role: 'indicator',
+            read: true,
+            write: false,
+        },
+    };
+
+    deviceObj[`CB${cbId}.Errors`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/cb:${cbId}`,
+            mqtt_publish_funct: value => JSON.stringify(JSON.parse(value).errors || []),
+        },
+        common: {
+            name: 'Device errors',
+            type: 'array',
+            role: 'list',
+            read: true,
+            write: false,
+        },
+    };
+
+    deviceObj[`CB${cbId}.ReactionDelay`] = {
+        mqtt: {
+            http_publish: `/rpc/CB.GetConfig?id=${cbId}`,
+            http_publish_funct: value => (value ? JSON.parse(value).reaction_delay : undefined),
+        },
+        common: {
+            name: 'Reaction delay',
+            type: 'number',
+            role: 'value.interval',
+            read: true,
+            write: false,
+            unit: 's',
+        },
+    };
+
+    deviceObj[`CB${cbId}.Safety`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/cb:${cbId}`,
+            mqtt_publish_funct: value => JSON.parse(value).safety,
+        },
+        common: {
+            name: 'Safety lock',
+            type: 'boolean',
+            role: 'indicator',
+            read: true,
+            write: false,
         },
     };
 
@@ -287,31 +359,18 @@ function addCB(deviceObj: DeviceDefinition, cbId: number): void {
         },
     };
 
-    deviceObj[`CB${cbId}.TotalCycles`] = {
+    deviceObj[`CB${cbId}.Switch`] = {
         mqtt: {
             mqtt_publish: `<mqttprefix>/status/cb:${cbId}`,
-            mqtt_publish_funct: value => JSON.parse(value).total_cycles,
+            mqtt_publish_funct: value => JSON.parse(value).output,
         },
         common: {
-            name: 'Total cycles',
-            type: 'number',
-            role: 'value',
-            read: true,
-            write: false,
-        },
-    };
-
-    deviceObj[`CB${cbId}.Safety`] = {
-        mqtt: {
-            mqtt_publish: `<mqttprefix>/status/cb:${cbId}`,
-            mqtt_publish_funct: value => JSON.parse(value).safety,
-        },
-        common: {
-            name: 'Safety',
+            name: 'Switch',
             type: 'boolean',
-            role: 'indicator',
+            role: 'sensor.switch',
             read: true,
             write: false,
+            def: false,
         },
     };
 
@@ -327,6 +386,20 @@ function addCB(deviceObj: DeviceDefinition, cbId: number): void {
             read: true,
             write: false,
             unit: '°C',
+        },
+    };
+
+    deviceObj[`CB${cbId}.TotalCycles`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/cb:${cbId}`,
+            mqtt_publish_funct: value => JSON.parse(value).total_cycles,
+        },
+        common: {
+            name: 'Total cycles',
+            type: 'number',
+            role: 'value',
+            read: true,
+            write: false,
         },
     };
 
@@ -360,20 +433,6 @@ function addCB(deviceObj: DeviceDefinition, cbId: number): void {
         },
     };
 
-    deviceObj[`CB${cbId}.ReactionDelay`] = {
-        mqtt: {
-            http_publish: `/rpc/CB.GetConfig?id=${cbId}`,
-            http_publish_funct: value => (value ? JSON.parse(value).reaction_delay : undefined),
-        },
-        common: {
-            name: 'Reaction delay',
-            type: 'number',
-            role: 'value',
-            read: true,
-            write: false,
-        },
-    };
-
     deviceObj[`CB${cbId}.VoltageThreshold`] = {
         mqtt: {
             http_publish: `/rpc/CB.GetConfig?id=${cbId}`,
@@ -386,35 +445,6 @@ function addCB(deviceObj: DeviceDefinition, cbId: number): void {
             read: true,
             write: false,
             unit: 'V',
-        },
-    };
-
-    deviceObj[`CB${cbId}.AutoRecoveryEnable`] = {
-        mqtt: {
-            http_publish: `/rpc/CB.GetConfig?id=${cbId}`,
-            http_publish_funct: value => (value ? JSON.parse(value).autorecovery_enable : undefined),
-        },
-        common: {
-            name: 'Auto recovery enabled',
-            type: 'boolean',
-            role: 'indicator',
-            read: true,
-            write: false,
-        },
-    };
-
-    deviceObj[`CB${cbId}.AutoRecoveryDelay`] = {
-        mqtt: {
-            http_publish: `/rpc/CB.GetConfig?id=${cbId}`,
-            http_publish_funct: value => (value ? JSON.parse(value).autorecovery_delay : undefined),
-        },
-        common: {
-            name: 'Auto recovery delay',
-            type: 'number',
-            role: 'value.interval',
-            read: true,
-            write: false,
-            unit: 's',
         },
     };
 }

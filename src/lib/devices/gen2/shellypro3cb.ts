@@ -6,8 +6,8 @@ import * as shellyHelperGen2 from '../gen2-helper';
  *
  * Circuit breaker with voltage monitoring
  *
- * https://shelly-api-docs.shelly.cloud/gen2/Devices/Gen2/ShellyPro3CB
- * https://kb.shelly.cloud/knowledge-base/shelly-pro-3cb
+ * https://shelly-api-docs.shelly.cloud/gen2/Devices/Gen2/ShellyProCB
+ * https://www.shelly.com/blogs/documentation/shelly-pro-cbs
  */
 const shellypro3cb: DeviceDefinition = {};
 

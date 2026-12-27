@@ -327,6 +327,12 @@
       "kbPage": "https://kb.shelly.cloud/knowledge-base/shelly-pro-3-v1",
       "sourceUrl": "https://kb.shelly.cloud/__attachments/a_0c62d10f9b6a2d955a7d5945b39348f4c8dc294dceadde709c739c6aa3e6ac88/Shelly%204Pro%20PM.jpg"
     },
+    "shellypro3cb": {
+      "file": "shellypro3cb.png",
+      "dir": "Gen2",
+      "kbPage": "https://www.shelly.com/blogs/documentation/shelly-pro-cbs",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0871/9967/8813/files/shelly-PRO_3_CB_C40_main_image.png?v=1781263860"
+    },
     "shellypro3em": {
       "file": "shellypro3em.jpg",
       "dir": "Gen2",
