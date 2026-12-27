@@ -250,24 +250,14 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 ### **WORK IN PROGRESS**
 - (copilot) Adapter requires js-controller >= 7.2.5 now
 - (copilot) Adapter requires admin >= 8.3.5 now
-
 - (mcm1957) Added: support for Shelly Nolu Bars, Floor, Hexo, Mosaic, Neonix, Ropix and Trigon Gen4 (refers to #1798)
-- (mcm1957) Added: support for virtual components Enum, Group and Text
 - (Schimi1983) Fixed: invalid mDNS packets are ignored when searching for devices (refers to #1841)
 - (Schimi1983) Fixed: passwords are masked in the debug log (refers to #1840)
 - (Schimi1983) Fixed: MQTT devices are no longer disconnected by the online check right after they reconnected (refers to #1837)
 - (Schimi1983) Changed: the log names the state if a command could not be sent because the device is offline (refers to #1837)
 - (@GermanBluefox) Fixed: adapter crashed if a device disconnected while its values were being read
-
-### 12.3.0-alpha.1 (2026-12-23)
-
-- (mcm1957) Fixed: Shelly IR Controller Gen4 uses the device id shellyirctrlg4
-
-### 12.3.0-alpha.0 (2026-12-21)
-
 - (mcm1957) Added device pictures for Shelly IR Controller Gen4, Shelly Nolu (Floor, Trigon, Hexo, Mosaic, Bars) Gen4, and Inkbird IAM-T1
-- (mcm1957) Added: Shelly IR Controller Gen4 (shellyirg4) has been added
-- (mcm1957) Added: IR devices and IR codes stored on a Shelly IR Controller Gen4 are now shown as states, with a button to refresh them
+- (mcm1957) Added: Shelly IR Controller Gen4 (shellyirctrlg4) has been added
 
 ### 12.2.1 (2026-12-19)
 
