@@ -882,8 +882,14 @@ export class BaseClient implements ShellyClient {
         this.adapter.log.silly(`[httpIoBrokerState] Running for ${this.getLogInfo()}: ${JSON.stringify(this.http)}`);
 
         let pollTime = this.getPollTime();
-        for (const httpUrl in this.http) {
-            const dps = this.http[httpUrl];
+        const http = this.http;
+        for (const httpUrl in http) {
+            // Replaced by destroy() or createObjects() during a request - the repeated cycle uses the new list
+            if (this.http !== http) {
+                this.httpPollRequested = true;
+                return;
+            }
+            const dps = http[httpUrl];
             const onChangeOnly = dps.every(id => this.device[id]?.[this.type]?.http_publish_on_change);
             if (onChangeOnly && this.httpReadUrls.has(httpUrl)) {
                 continue;

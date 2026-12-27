@@ -881,7 +881,9 @@ class MQTTClient extends BaseClient {
         this.client.on('connect', async packet => {
             this.id = packet.clientId;
 
-            this.adapter.log.debug(`[MQTT] Client connected: ${JSON.stringify(packet)}`);
+            this.adapter.log.debug(
+                `[MQTT] Client connected: ${JSON.stringify(packet, (key, value) => (key === 'password' ? '***' : value))}`,
+            );
             if (this.deviceExists()) {
                 this.adapter.log.silly(`[MQTT] Client id "${packet.clientId}" processing existing device`);
                 if (
