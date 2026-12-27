@@ -247,7 +247,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
   ### **WORK IN PROGRESS**
 
 -->
-### **WORK IN PROGRESS**
+### 12.3.0-alpha.2 (2026-12-27)
 - (copilot) Adapter requires js-controller >= 7.2.5 now
 - (copilot) Adapter requires admin >= 8.3.5 now
 - (mcm1957) Added: support for Shelly Nolu Bars, Floor, Hexo, Mosaic, Neonix, Ropix and Trigon Gen4 (refers to #1798)
@@ -296,6 +296,10 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 ### 12.1.2 (2026-11-13)
 
 - (mcm1957) Power units corrected for Top AC Portable EV Charger (topacportableevcharger) (#1702)
+
+### 12.1.1 (2026-11-08)
+
+- (mcm1957) Shelly Pro 1PM: fixed outdated switch status after Switch.Set via MQTT (refers to #1694)
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
