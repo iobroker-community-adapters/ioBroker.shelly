@@ -1166,7 +1166,7 @@ export class BaseClient implements ShellyClient {
                                     }
                                 } else {
                                     this.adapter.log.warn(
-                                        `[http controlFunction] Unable to perform request - device ${this.getLogInfo()} is offline`,
+                                        `[http controlFunction] Unable to perform request for state ${fullStateId} - device ${this.getLogInfo()} is offline`,
                                     );
                                 }
                             };
@@ -1225,7 +1225,7 @@ export class BaseClient implements ShellyClient {
                                     }
                                 } else {
                                     this.adapter.log.warn(
-                                        `[mqtt controlFunction] Unable to perform request - device ${this.getLogInfo()} is offline`,
+                                        `[mqtt controlFunction] Unable to perform request for state ${fullStateId} - device ${this.getLogInfo()} is offline`,
                                     );
                                 }
                             };
