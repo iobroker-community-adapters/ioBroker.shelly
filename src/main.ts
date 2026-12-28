@@ -314,20 +314,19 @@ export class ShellyAdapter extends Adapter {
                             return;
                         }
 
-                        if (isAlive) {
+                        const mqttClient = this.serverMqtt?.getClientByDeviceId(deviceId);
+                        if (isAlive || !mqttClient) {
+                            // Failures are only counted while the device is connected
                             this.pingFailureCount[deviceId] = 0;
                         } else {
                             this.pingFailureCount[deviceId] = (this.pingFailureCount[deviceId] ?? 0) + 1;
                             const threshold = this.config.pingFailureThreshold ?? 3;
                             if (threshold > 0 && this.pingFailureCount[deviceId] >= threshold) {
-                                const mqttClient = this.serverMqtt?.getClientByDeviceId(deviceId);
-                                if (mqttClient) {
-                                    this.log.info(
-                                        `[onlineCheck] Disconnecting MQTT for ${deviceId} after ${this.pingFailureCount[deviceId]} consecutive ping failures`,
-                                    );
-                                    void mqttClient.destroy();
-                                    this.pingFailureCount[deviceId] = 0;
-                                }
+                                this.log.info(
+                                    `[onlineCheck] Disconnecting MQTT for ${deviceId} after ${this.pingFailureCount[deviceId]} consecutive ping failures`,
+                                );
+                                void mqttClient.destroy();
+                                this.pingFailureCount[deviceId] = 0;
                             }
                         }
 
@@ -360,6 +359,10 @@ export class ShellyAdapter extends Adapter {
 
         this.log.debug(`[mqttConnectionUpdate] ${deviceId}: ${connected}`);
         this.mqttConnectedDevices[deviceId] = connected;
+        if (connected) {
+            // A new connection starts without the failures of the previous one
+            this.pingFailureCount[deviceId] = 0;
+        }
 
         const mqttConnectedObj = await this.getObjectAsync(`${deviceId}.Mqtt.connected`);
         if (mqttConnectedObj) {
