@@ -1055,12 +1055,13 @@ export class BaseClient implements ShellyClient {
                             ['name'],
                         );
 
-                        const channel = stateId.split('.').slice(0, 1).join();
-                        if (channel !== stateId) {
-                            const channelId = `${deviceId}.${channel}`;
+                        // Every level above the state needs an object, e.g. Cover0 and Cover0.FavoritePos1
+                        const path = stateId.split('.');
+                        for (let level = 1; level < path.length; level++) {
+                            const channel = path.slice(0, level).join('.');
 
                             this.objectHelper.setOrUpdateObject(
-                                channelId,
+                                `${deviceId}.${channel}`,
                                 {
                                     type: 'channel',
                                     common: {

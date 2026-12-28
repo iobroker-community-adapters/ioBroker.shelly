@@ -247,6 +247,9 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
   ### **WORK IN PROGRESS**
 
 -->
+### **WORK IN PROGRESS**
+- (musatoktas) Fixed: channel objects of nested states, e.g. the favorite positions of covers, were missing (refers to #1849)
+
 ### 12.3.0-alpha.2 (2026-12-27)
 - (copilot) Adapter requires js-controller >= 7.2.5 now
 - (copilot) Adapter requires admin >= 8.3.5 now
