@@ -157,6 +157,13 @@
       "MQTT"
     ],
     "tier": 2,
+    "redundancy": {
+      "supportedModes": [
+        "cold",
+        "warm"
+      ],
+      "mode": "warm"
+    },
     "nogit": true,
     "licenseInformation": {
       "license": "MIT",
