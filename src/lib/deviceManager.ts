@@ -25,7 +25,7 @@ import * as datapoints from './datapoints';
 import type { ShellyAdapter } from '../main';
 import { bleGatewayScriptVersion } from './ble-gateway-script';
 import { getBrokerUrl } from './protocol/mqtt-topics';
-import { parseHostnameWithPort } from './shelly-helper';
+import { forgetApClients, parseHostnameWithPort } from './shelly-helper';
 import type { ShellyAdapterConfig } from './types';
 
 /**
@@ -1628,6 +1628,7 @@ export default class ShellyDeviceManagement extends DeviceManagement<ShellyAdapt
         try {
             // Recursively removes the device object together with all channels and states below it
             await this.adapter.delObjectAsync(shortDeviceId, { recursive: true });
+            forgetApClients(shortDeviceId);
         } catch (err) {
             this.adapter.log.error(`[DeviceManager] Could not delete device ${shortDeviceId}: ${err}`);
             await context.showMessage(I18n.getTranslatedObject('Could not delete device: %s', String(err)));
@@ -2039,6 +2040,7 @@ export default class ShellyDeviceManagement extends DeviceManagement<ShellyAdapt
         let pos = offset;
         let jumped = false;
         let savedPos = 0;
+        let partStart = offset;
 
         while (pos < buf.length) {
             const len = buf[pos];
@@ -2052,6 +2054,10 @@ export default class ShellyDeviceManagement extends DeviceManagement<ShellyAdapt
                 }
                 pos = ((len & 0x3f) << 8) | buf[pos + 1];
                 jumped = true;
+                if (pos >= partStart) {
+                    break; // a pointer must refer to a prior name (RFC 1035)
+                }
+                partStart = pos;
                 continue;
             }
             pos++;

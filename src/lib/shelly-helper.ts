@@ -445,6 +445,13 @@ interface WifiApClient {
 }
 
 /**
+ * AP clients per device which are known from the objects, and which of them were connected at the last poll.
+ * Kept in memory so that a poll only reads and writes objects when the list of clients changed - the
+ * response is polled for every Gen 2+ device in every poll cycle and is usually empty.
+ */
+const knownApClients = new Map<string, { macs: Set<string>; connected: Set<string> }>();
+
+/**
  * Creates/updates dynamic apClients.{mac}.* states from a WiFi.ListAPClients response.
  * Returns the number of currently connected clients (used as the WiFi.apClientCount state value).
  *
@@ -467,23 +474,39 @@ async function updateWifiApClients(self: ShellyClient, value: string): Promise<n
     const clients = parsed?.ap_clients ?? [];
     const currentMacs = new Set<string>();
 
-    // Ensure apClients channel exists
-    await self.adapter.setObjectNotExistsAsync(`${deviceId}.apClients`, {
-        type: 'channel',
-        common: { name: 'AP clients' },
-        native: {},
-    });
+    let known = knownApClients.get(deviceId);
+    if (!known) {
+        // First poll of this device since the adapter start: read the existing clients once,
+        // only the channels below apClients of this device
+        const prefix = `${self.adapter.namespace}.${deviceId}.apClients.`;
+        const view = await self.adapter.getObjectViewAsync('system', 'channel', {
+            startkey: prefix,
+            endkey: `${prefix}\u9999`,
+        });
+
+        const macs = new Set<string>();
+        for (const row of view?.rows ?? []) {
+            const mac = row.id.slice(prefix.length);
+            if (mac && !mac.includes('.')) {
+                macs.add(mac);
+            }
+        }
+
+        // Unknown after a restart - every client which is not in the response is set to disconnected once
+        known = { macs, connected: new Set(macs) };
+        knownApClients.set(deviceId, known);
+
+        // ensure that channel exists
+        await self.adapter.setObjectNotExistsAsync(`${deviceId}.apClients`, {
+            type: 'channel',
+            common: { name: 'AP clients' },
+            native: {},
+        });
+    }
 
     for (const client of clients) {
         const mac = client.mac.replace(/[^a-f0-9]/gi, '').toLowerCase();
         currentMacs.add(mac);
-
-        const channelId = `${deviceId}.apClients.${mac}`;
-        await self.adapter.setObjectNotExistsAsync(channelId, {
-            type: 'channel',
-            common: { name: `AP client ${mac}` },
-            native: {},
-        });
 
         const stateDefs: Array<[string, ioBroker.StateCommon, ioBroker.StateValue]> = [
             ['ip', { name: 'IP address', type: 'string', role: 'info.ip', read: true, write: false }, client.ip ?? ''],
@@ -505,31 +528,48 @@ async function updateWifiApClients(self: ShellyClient, value: string): Promise<n
             ],
         ];
 
-        for (const [key, common, val] of stateDefs) {
-            const stateId = `${channelId}.${key}`;
-            await self.adapter.setObjectNotExistsAsync(stateId, {
-                type: 'state',
-                common,
+        const channelId = `${deviceId}.apClients.${mac}`;
+
+        // optimization: do not try to create channel and states multiple times
+        if (!known.macs.has(mac)) {
+            await self.adapter.setObjectNotExistsAsync(channelId, {
+                type: 'channel',
+                common: { name: `AP client ${mac}` },
                 native: {},
             });
-            await self.adapter.setState(stateId, { val, ack: true });
+            for (const [key, common] of stateDefs) {
+                await self.adapter.setObjectNotExistsAsync(`${channelId}.${key}`, {
+                    type: 'state',
+                    common,
+                    native: {},
+                });
+            }
+            known.macs.add(mac);
+        }
+
+        for (const [key, , val] of stateDefs) {
+            await self.adapter.setStateChangedAsync(`${channelId}.${key}`, { val, ack: true });
         }
     }
 
-    // Mark clients no longer present as disconnected
-    const allObjs = await self.adapter.getAdapterObjectsAsync();
-    const prefix = `${self.adapter.namespace}.${deviceId}.apClients.`;
-    for (const fullId in allObjs) {
-        const obj = allObjs[fullId];
-        if (obj?.type === 'channel' && fullId.startsWith(prefix)) {
-            const mac = fullId.slice(prefix.length);
-            if (!mac.includes('.') && !currentMacs.has(mac)) {
-                await self.adapter.setState(`${deviceId}.apClients.${mac}.connected`, { val: false, ack: true });
-            }
+    // Mark clients no longer present as disconnected (only once, when they disappear)
+    for (const mac of known.connected) {
+        if (!currentMacs.has(mac)) {
+            await self.adapter.setState(`${deviceId}.apClients.${mac}.connected`, { val: false, ack: true });
         }
     }
+    known.connected = currentMacs;
 
     return clients.length;
+}
+
+/**
+ * Forgets the AP clients of a device whose objects were deleted, so they are read again from the objects.
+ *
+ * @param deviceId device id without namespace
+ */
+function forgetApClients(deviceId: string): void {
+    knownApClients.delete(deviceId);
 }
 
 /**
@@ -580,4 +620,5 @@ export {
     getRGBW,
     getState,
     updateWifiApClients,
+    forgetApClients,
 };

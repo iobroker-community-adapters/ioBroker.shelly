@@ -1,0 +1,884 @@
+import type { DeviceDefinition } from '../deviceTypes';
+
+/**
+ * This module contains helpers to add DYNAMIC COMPONENTS
+ *
+ * see https://shelly-api-docs.shelly.cloud/gen2/DynamicComponents/
+ *
+ * VIRTUAL COMPONENTS (addVirtual*) can be added automatically by code or explicitly configured for devices.
+ * The IR components (addIRDevice, addIRCode) are added for the instances which exist on the device.
+ */
+
+/**
+ * Component Boolean
+ * https://shelly-api-docs.shelly.cloud/gen2/DynamicComponents/Virtual/Boolean
+ *
+ * Adds a virtual boolean component definition to Gen 2+ devices
+ *
+ * @param deviceObj
+ * @param id
+ * @param access ('crw', 'cr', ...)
+ * @param addCommon (optional) - Object with additional properties to add to the .Value common object
+ */
+function addVirtualBoolean(
+    deviceObj: DeviceDefinition,
+    id: number,
+    access: string,
+    addCommon?: Partial<ioBroker.StateCommon>,
+): void {
+    const isReadable = access.includes('r');
+    const isWriteable = access.includes('w');
+
+    deviceObj[`Boolean${id}.Name`] = {
+        mqtt: {
+            http_publish: `/rpc/Boolean.GetConfig?id=${id}`,
+            http_publish_funct: (value, _self) => {
+                return JSON.parse(value).name;
+            },
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'Boolean.SetConfig',
+                    params: { id: id, config: { name: value } },
+                });
+            },
+        },
+        common: {
+            name: 'Name',
+            type: 'string',
+            role: 'text',
+            read: true,
+            write: true,
+        },
+    };
+
+    deviceObj[`Boolean${id}.Persisted`] = {
+        mqtt: {
+            http_publish: `/rpc/Boolean.GetConfig?id=${id}`,
+            http_publish_funct: (value, _self) => {
+                return JSON.parse(value).persisted;
+            },
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'Boolean.SetConfig',
+                    params: { id: id, config: { persisted: value } },
+                });
+            },
+        },
+        common: {
+            name: 'persistent',
+            type: 'boolean',
+            role: 'switch',
+            read: true,
+            write: true,
+        },
+    };
+
+    deviceObj[`Boolean${id}.Value`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/boolean:${id}`,
+            mqtt_publish_funct: value => JSON.parse(value).value,
+        },
+        common: {
+            name: 'Value',
+            type: 'boolean',
+            role: isWriteable ? (isReadable ? 'switch' : 'button') : 'indicator',
+            read: isReadable,
+            write: isWriteable,
+            ...(addCommon || {}),
+        },
+    };
+
+    if (isWriteable) {
+        deviceObj[`Boolean${id}.Value`].mqtt!.mqtt_cmd = '<mqttprefix>/rpc';
+        deviceObj[`Boolean${id}.Value`].mqtt!.mqtt_cmd_funct = (value, self) => {
+            return JSON.stringify({
+                id: self.getNextMsgId(),
+                src: 'iobroker',
+                method: 'Boolean.Set',
+                params: { id: id, value: value },
+            });
+        };
+    }
+}
+
+/**
+ * Component Button
+ * https://shelly-api-docs.shelly.cloud/gen2/DynamicComponents/Virtual/Button
+ *
+ * Adds a virtual button component definition to Gen 2+ devices
+ *
+ * @param deviceObj
+ * @param id
+ * @param _access (unused)
+ * @param addCommon (optional) - Object with additional properties to add to the .Value common object
+ */
+function addVirtualButton(
+    deviceObj: DeviceDefinition,
+    id: number,
+    _access: string,
+    addCommon?: Partial<ioBroker.StateCommon>,
+): void {
+    deviceObj[`Button${id}.Name`] = {
+        mqtt: {
+            http_publish: `/rpc/Button.GetConfig?id=${id}`,
+            http_publish_funct: (value, _self) => {
+                return JSON.parse(value).name;
+            },
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'Button.SetConfig',
+                    params: { id: id, config: { name: value } },
+                });
+            },
+        },
+        common: {
+            name: 'Name',
+            type: 'string',
+            role: 'text',
+            read: true,
+            write: true,
+        },
+    };
+
+    deviceObj[`Button${id}.Value`] = {
+        mqtt: {
+            // mqtt_publish: `<mqttprefix>/status/button:${id}`,
+            // mqtt_publish_funct: value => JSON.parse(value).value,
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (_value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'Button.Trigger',
+                    params: { id: id, event: 'single_push' },
+                });
+            },
+        },
+        common: {
+            name: 'Value',
+            type: 'boolean',
+            role: 'button',
+            read: false,
+            write: true,
+            ...(addCommon || {}),
+        },
+    };
+}
+
+/**
+ * Component Number
+ * https://shelly-api-docs.shelly.cloud/gen2/DynamicComponents/Virtual/Number
+ *
+ * Adds a virtual Number component definition to Gen 2+ devices
+ *
+ * @param deviceObj
+ * @param id
+ * @param access ('crw', 'cr', ...)
+ * @param addCommon (optional) - Object with additional properties to add to the .Value common object
+ */
+function addVirtualNumber(
+    deviceObj: DeviceDefinition,
+    id: number,
+    access: string,
+    addCommon?: Partial<ioBroker.StateCommon>,
+): void {
+    // const isReadable = access.includes('r');
+    const isWriteable = access.includes('w');
+
+    deviceObj[`Number${id}.Name`] = {
+        mqtt: {
+            http_publish: `/rpc/Number.GetConfig?id=${id}`,
+            http_publish_funct: (value, _self) => {
+                return JSON.parse(value).name;
+            },
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'Number.SetConfig',
+                    params: { id: id, config: { name: value } },
+                });
+            },
+        },
+        common: {
+            name: 'Name',
+            type: 'string',
+            role: 'text',
+            read: true,
+            write: true,
+        },
+    };
+    deviceObj[`Number${id}.Persisted`] = {
+        mqtt: {
+            http_publish: `/rpc/Number.GetConfig?id=${id}`,
+            http_publish_funct: (value, _self) => {
+                return JSON.parse(value).persisted;
+            },
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'Number.SetConfig',
+                    params: { id: id, config: { persisted: value } },
+                });
+            },
+        },
+        common: {
+            name: 'persistent',
+            type: 'boolean',
+            role: 'switch',
+            read: true,
+            write: true,
+        },
+    };
+
+    deviceObj[`Number${id}.Value`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/number:${id}`,
+            mqtt_publish_funct: value => JSON.parse(value).value,
+        },
+        common: {
+            name: 'Value',
+            type: 'number',
+            role: isWriteable ? 'level' : 'value',
+            read: true,
+            write: isWriteable,
+            ...(addCommon || {}),
+        },
+    };
+
+    if (isWriteable) {
+        deviceObj[`Number${id}.Value`].mqtt!.mqtt_cmd = '<mqttprefix>/rpc';
+        deviceObj[`Number${id}.Value`].mqtt!.mqtt_cmd_funct = (value, self) => {
+            return JSON.stringify({
+                id: self.getNextMsgId(),
+                src: 'iobroker',
+                method: 'Number.Set',
+                params: { id: id, value: value },
+            });
+        };
+    }
+}
+
+/**
+ * Component Enum
+ * https://shelly-api-docs.shelly.cloud/gen2/DynamicComponents/Virtual/Enum
+ *
+ * Adds a virtual Enum component definition to Gen 2+ devices.
+ * The values which can be selected are listed in the .Options state. Use `states` of addCommon to name them.
+ *
+ * @param deviceObj
+ * @param id
+ * @param access ('crw', 'cr', ...)
+ * @param addCommon (optional) - Object with additional properties to add to the .Value common object
+ */
+function addVirtualEnum(
+    deviceObj: DeviceDefinition,
+    id: number,
+    access: string,
+    addCommon?: Partial<ioBroker.StateCommon>,
+): void {
+    const isWriteable = access.includes('w');
+
+    deviceObj[`Enum${id}.Name`] = {
+        mqtt: {
+            http_publish: `/rpc/Enum.GetConfig?id=${id}`,
+            http_publish_funct: (value, _self) => {
+                return JSON.parse(value).name;
+            },
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'Enum.SetConfig',
+                    params: { id: id, config: { name: value } },
+                });
+            },
+        },
+        common: {
+            name: 'Name',
+            type: 'string',
+            role: 'text',
+            read: true,
+            write: true,
+        },
+    };
+
+    deviceObj[`Enum${id}.Persisted`] = {
+        mqtt: {
+            http_publish: `/rpc/Enum.GetConfig?id=${id}`,
+            http_publish_funct: (value, _self) => {
+                return JSON.parse(value).persisted;
+            },
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'Enum.SetConfig',
+                    params: { id: id, config: { persisted: value } },
+                });
+            },
+        },
+        common: {
+            name: 'persistent',
+            type: 'boolean',
+            role: 'switch',
+            read: true,
+            write: true,
+        },
+    };
+
+    deviceObj[`Enum${id}.Options`] = {
+        mqtt: {
+            http_publish: `/rpc/Enum.GetConfig?id=${id}`,
+            http_publish_funct: (value, _self) => {
+                return JSON.stringify(JSON.parse(value).options);
+            },
+        },
+        common: {
+            name: 'Options',
+            type: 'string',
+            role: 'json',
+            read: true,
+            write: false,
+        },
+    };
+
+    deviceObj[`Enum${id}.Value`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/enum:${id}`,
+            mqtt_publish_funct: value => JSON.parse(value).value,
+        },
+        common: {
+            name: 'Value',
+            type: 'string',
+            role: isWriteable ? 'state' : 'text',
+            read: true,
+            write: isWriteable,
+            ...(addCommon || {}),
+        },
+    };
+
+    if (isWriteable) {
+        deviceObj[`Enum${id}.Value`].mqtt!.mqtt_cmd = '<mqttprefix>/rpc';
+        deviceObj[`Enum${id}.Value`].mqtt!.mqtt_cmd_funct = (value, self) => {
+            return JSON.stringify({
+                id: self.getNextMsgId(),
+                src: 'iobroker',
+                method: 'Enum.Set',
+                params: { id: id, value: value },
+            });
+        };
+    }
+}
+
+/**
+ * Component Group
+ * https://shelly-api-docs.shelly.cloud/gen2/DynamicComponents/Virtual/Group
+ *
+ * Adds a virtual Group component definition to Gen 2+ devices.
+ * The value is a JSON array with the keys of the member components, e.g. ["boolean:200","enum:200"].
+ *
+ * @param deviceObj
+ * @param id
+ * @param access ('crw', 'cr', ...)
+ * @param addCommon (optional) - Object with additional properties to add to the .Value common object
+ */
+function addVirtualGroup(
+    deviceObj: DeviceDefinition,
+    id: number,
+    access: string,
+    addCommon?: Partial<ioBroker.StateCommon>,
+): void {
+    const isWriteable = access.includes('w');
+
+    deviceObj[`Group${id}.Name`] = {
+        mqtt: {
+            http_publish: `/rpc/Group.GetConfig?id=${id}`,
+            http_publish_funct: (value, _self) => {
+                return JSON.parse(value).name;
+            },
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'Group.SetConfig',
+                    params: { id: id, config: { name: value } },
+                });
+            },
+        },
+        common: {
+            name: 'Name',
+            type: 'string',
+            role: 'text',
+            read: true,
+            write: true,
+        },
+    };
+
+    deviceObj[`Group${id}.Value`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/group:${id}`,
+            mqtt_publish_funct: value => JSON.stringify(JSON.parse(value).value),
+        },
+        common: {
+            name: 'Value',
+            type: 'string',
+            role: 'json',
+            read: true,
+            write: isWriteable,
+            ...(addCommon || {}),
+        },
+    };
+
+    if (isWriteable) {
+        deviceObj[`Group${id}.Value`].mqtt!.mqtt_cmd = '<mqttprefix>/rpc';
+        deviceObj[`Group${id}.Value`].mqtt!.mqtt_cmd_funct = (value, self) => {
+            return JSON.stringify({
+                id: self.getNextMsgId(),
+                src: 'iobroker',
+                method: 'Group.Set',
+                params: { id: id, value: Array.isArray(value) ? value : JSON.parse(value) },
+            });
+        };
+    }
+}
+
+/**
+ * Component Text
+ * https://shelly-api-docs.shelly.cloud/gen2/DynamicComponents/Virtual/Text
+ *
+ * Adds a virtual Text component definition to Gen 2+ devices
+ *
+ * @param deviceObj
+ * @param id
+ * @param access ('crw', 'cr', ...)
+ * @param addCommon (optional) - Object with additional properties to add to the .Value common object
+ */
+function addVirtualText(
+    deviceObj: DeviceDefinition,
+    id: number,
+    access: string,
+    addCommon?: Partial<ioBroker.StateCommon>,
+): void {
+    const isWriteable = access.includes('w');
+
+    deviceObj[`Text${id}.Name`] = {
+        mqtt: {
+            http_publish: `/rpc/Text.GetConfig?id=${id}`,
+            http_publish_funct: (value, _self) => {
+                return JSON.parse(value).name;
+            },
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'Text.SetConfig',
+                    params: { id: id, config: { name: value } },
+                });
+            },
+        },
+        common: {
+            name: 'Name',
+            type: 'string',
+            role: 'text',
+            read: true,
+            write: true,
+        },
+    };
+
+    deviceObj[`Text${id}.Persisted`] = {
+        mqtt: {
+            http_publish: `/rpc/Text.GetConfig?id=${id}`,
+            http_publish_funct: (value, _self) => {
+                return JSON.parse(value).persisted;
+            },
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'Text.SetConfig',
+                    params: { id: id, config: { persisted: value } },
+                });
+            },
+        },
+        common: {
+            name: 'persistent',
+            type: 'boolean',
+            role: 'switch',
+            read: true,
+            write: true,
+        },
+    };
+
+    deviceObj[`Text${id}.Value`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/text:${id}`,
+            mqtt_publish_funct: value => JSON.parse(value).value,
+        },
+        common: {
+            name: 'Value',
+            type: 'string',
+            role: 'text',
+            read: true,
+            write: isWriteable,
+            ...(addCommon || {}),
+        },
+    };
+
+    if (isWriteable) {
+        deviceObj[`Text${id}.Value`].mqtt!.mqtt_cmd = '<mqttprefix>/rpc';
+        deviceObj[`Text${id}.Value`].mqtt!.mqtt_cmd_funct = (value, self) => {
+            return JSON.stringify({
+                id: self.getNextMsgId(),
+                src: 'iobroker',
+                method: 'Text.Set',
+                params: { id: id, value: value },
+            });
+        };
+    }
+}
+
+function addIRDevice(deviceObj: DeviceDefinition, deviceId: number): void {
+    deviceObj[`IRDevice${deviceId}.Name`] = {
+        mqtt: {
+            http_publish: `/rpc/IRDevice.GetConfig?id=${deviceId}`,
+            http_publish_on_change: true,
+            http_publish_funct: value => (value ? JSON.parse(value).name : undefined),
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'IRDevice.SetConfig',
+                    params: { id: deviceId, config: { name: value } },
+                });
+            },
+        },
+        common: {
+            name: 'Device name',
+            type: 'string',
+            role: 'text',
+            read: true,
+            write: true,
+        },
+    };
+
+    deviceObj[`IRDevice${deviceId}.Type`] = {
+        mqtt: {
+            http_publish: `/rpc/IRDevice.GetConfig?id=${deviceId}`,
+            http_publish_on_change: true,
+            http_publish_funct: value => (value ? JSON.parse(value).type : undefined),
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'IRDevice.SetConfig',
+                    params: { id: deviceId, config: { type: value } },
+                });
+            },
+        },
+        common: {
+            name: 'Device type',
+            type: 'string',
+            role: 'text',
+            read: true,
+            write: true,
+        },
+    };
+
+    deviceObj[`IRDevice${deviceId}.Model`] = {
+        mqtt: {
+            http_publish: `/rpc/IRDevice.GetConfig?id=${deviceId}`,
+            http_publish_on_change: true,
+            http_publish_funct: value => (value ? JSON.parse(value).model : undefined),
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'IRDevice.SetConfig',
+                    params: { id: deviceId, config: { model: value } },
+                });
+            },
+        },
+        common: {
+            name: 'Device model',
+            type: 'string',
+            role: 'text',
+            read: true,
+            write: true,
+        },
+    };
+
+    deviceObj[`IRDevice${deviceId}.Learning`] = {
+        mqtt: {
+            mqtt_publish: '<mqttprefix>/events/rpc',
+            mqtt_publish_funct: value => {
+                const valueObj = JSON.parse(value);
+                if (valueObj?.method === 'NotifyStatus') {
+                    const status = valueObj?.params?.[`irdevice:${deviceId}`];
+                    if (status && 'learning' in status) {
+                        return status.learning !== null;
+                    }
+                }
+                return undefined;
+            },
+            http_publish: `/rpc/IRDevice.GetStatus?id=${deviceId}`,
+            http_publish_funct: value =>
+                value ? JSON.parse(value).learning !== null && JSON.parse(value).learning !== undefined : undefined,
+        },
+        common: {
+            name: 'Learning active',
+            type: 'boolean',
+            role: 'indicator',
+            read: true,
+            write: false,
+        },
+    };
+
+    deviceObj[`IRDevice${deviceId}.LearnCode`] = {
+        mqtt: {
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                const params = typeof value === 'string' ? JSON.parse(value) : { name: String(value) };
+                params.id = deviceId;
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'IRDevice.LearnCode',
+                    params,
+                });
+            },
+        },
+        common: {
+            name: {
+                en: 'Learn IR code',
+                de: 'IR-Code lernen',
+                ru: 'Изучить ИК-код',
+                pt: 'Aprender código IR',
+                nl: 'IR-code leren',
+                fr: 'Apprendre le code IR',
+                it: 'Impara codice IR',
+                es: 'Aprender código IR',
+                pl: 'Naucz się kodu IR',
+                uk: 'Вивчити ІЧ-код',
+                'zh-cn': '学习红外代码',
+            },
+            type: 'string',
+            role: 'text',
+            read: false,
+            write: true,
+        },
+    };
+
+    deviceObj[`IRDevice${deviceId}.StopLearnCode`] = {
+        mqtt: {
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (_value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'IRDevice.StopLearnCode',
+                    params: { id: deviceId },
+                });
+            },
+        },
+        common: {
+            name: {
+                en: 'Stop learning IR code',
+                de: 'IR-Code-Lernen stoppen',
+                ru: 'Остановить изучение ИК-кода',
+                pt: 'Parar de aprender código IR',
+                nl: 'Stoppen met IR-code leren',
+                fr: "Arrêter l'apprentissage du code IR",
+                it: "Interrompi l'apprendimento del codice IR",
+                es: 'Detener el aprendizaje del código IR',
+                pl: 'Zatrzymaj uczenie się kodu IR',
+                uk: 'Зупинити вивчення ІЧ-коду',
+                'zh-cn': '停止学习红外代码',
+            },
+            type: 'boolean',
+            role: 'button',
+            read: false,
+            write: true,
+        },
+    };
+
+    deviceObj[`IRDevice${deviceId}.CodeLearned`] = {
+        mqtt: {
+            mqtt_publish: '<mqttprefix>/events/rpc',
+            mqtt_publish_funct: value => {
+                const valueObj = JSON.parse(value);
+                if (valueObj?.method === 'NotifyEvent' && valueObj?.params?.events) {
+                    for (const e in valueObj.params.events) {
+                        const event = valueObj.params.events[e];
+                        if (
+                            typeof event === 'object' &&
+                            event.component === `irdevice:${deviceId}` &&
+                            event.event === 'code_learned'
+                        ) {
+                            return JSON.stringify(event.data);
+                        }
+                    }
+                }
+                return undefined;
+            },
+        },
+        common: {
+            name: 'Code learned event',
+            type: 'string',
+            role: 'json',
+            read: true,
+            write: false,
+        },
+    };
+}
+
+function addIRCode(deviceObj: DeviceDefinition, codeId: number): void {
+    deviceObj[`IRCode${codeId}.Name`] = {
+        mqtt: {
+            http_publish: `/rpc/IRCode.GetConfig?id=${codeId}`,
+            http_publish_on_change: true,
+            http_publish_funct: value => (value ? JSON.parse(value).name : undefined),
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'IRCode.SetConfig',
+                    params: { id: codeId, config: { name: value } },
+                });
+            },
+        },
+        common: {
+            name: 'Code name',
+            type: 'string',
+            role: 'text',
+            read: true,
+            write: true,
+        },
+    };
+
+    deviceObj[`IRCode${codeId}.Function`] = {
+        mqtt: {
+            http_publish: `/rpc/IRCode.GetConfig?id=${codeId}`,
+            http_publish_on_change: true,
+            http_publish_funct: value => (value ? JSON.parse(value).function : undefined),
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'IRCode.SetConfig',
+                    params: { id: codeId, config: { function: value } },
+                });
+            },
+        },
+        common: {
+            name: 'Code function',
+            type: 'string',
+            role: 'text',
+            read: true,
+            write: true,
+        },
+    };
+
+    deviceObj[`IRCode${codeId}.DeviceId`] = {
+        mqtt: {
+            http_publish: `/rpc/IRCode.GetConfig?id=${codeId}`,
+            http_publish_on_change: true,
+            http_publish_funct: value => (value ? JSON.parse(value).device_id : undefined),
+        },
+        common: {
+            name: 'Parent device ID',
+            type: 'number',
+            role: 'value',
+            read: true,
+            write: false,
+        },
+    };
+
+    deviceObj[`IRCode${codeId}.Symbols`] = {
+        mqtt: {
+            http_publish: `/rpc/IRCode.GetStatus?id=${codeId}`,
+            http_publish_on_change: true,
+            http_publish_funct: value => (value ? JSON.parse(value).symbols : undefined),
+        },
+        common: {
+            name: 'Symbol count',
+            type: 'number',
+            role: 'value',
+            read: true,
+            write: false,
+        },
+    };
+
+    deviceObj[`IRCode${codeId}.Emit`] = {
+        mqtt: {
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                const params: Record<string, unknown> = { id: codeId };
+                if (typeof value === 'number' && value > 1) {
+                    params.sends = value;
+                }
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'IRCode.Emit',
+                    params,
+                });
+            },
+        },
+        common: {
+            name: {
+                en: 'Emit IR code',
+                de: 'IR-Code senden',
+                ru: 'Отправить ИК-код',
+                pt: 'Emitir código IR',
+                nl: 'IR-code verzenden',
+                fr: 'Émettre le code IR',
+                it: 'Emetti codice IR',
+                es: 'Emitir código IR',
+                pl: 'Wyślij kod IR',
+                uk: 'Надіслати ІЧ-код',
+                'zh-cn': '发送红外代码',
+            },
+            type: 'number',
+            role: 'value',
+            read: false,
+            write: true,
+            def: 1,
+            min: 1,
+            max: 10,
+        },
+    };
+}
+
+export {
+    addIRCode,
+    addIRDevice,
+    addVirtualBoolean,
+    addVirtualButton,
+    addVirtualEnum,
+    addVirtualGroup,
+    addVirtualNumber,
+    addVirtualText,
+};

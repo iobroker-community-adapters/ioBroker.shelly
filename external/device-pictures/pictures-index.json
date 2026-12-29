@@ -685,6 +685,54 @@
       "dir": "Gen4",
       "kbPage": "https://kb.shelly.cloud/knowledge-base/shelly-power-strip-gen4",
       "sourceUrl": "https://kb.shelly.cloud/__attachments/a_4b4803fef25c2ec9d4f50618793f6a0bdbfde5809a241b6fa85e5f238b92cb52/Power%20Strip%204%20Gen4.jpg"
+    },
+    "shellyirctrlg4": {
+      "file": "shellyirctrlg4.jpg",
+      "dir": "Gen4",
+      "kbPage": "https://kb.shelly.cloud/knowledge-base/shelly-ir-controller-gen4",
+      "sourceUrl": "https://kb.shelly.cloud/__attachments/a_eb670816be950fae2a506de7a430508f22e922d2d12fa6cdaa2f0ba9760ccf9c/Shelly%20IR%20Controller.jpg"
+    },
+    "shellynolufloor": {
+      "file": "shellynolufloor.jpg",
+      "dir": "Gen4",
+      "kbPage": "https://kb.shelly.cloud/knowledge-base/shelly-nolu-floor-gen4",
+      "sourceUrl": "https://kb.shelly.cloud/__attachments/a_6dc8291021c97ec031f5b052a50f370933cb353d102e57b7af7b0be4d19749e4/Shelly%20Nolu%20Floor%20Gen4.jpg"
+    },
+    "shellynolutrigon": {
+      "file": "shellynolutrigon.jpg",
+      "dir": "Gen4",
+      "kbPage": "https://kb.shelly.cloud/knowledge-base/shelly-nolu-trigon-gen4",
+      "sourceUrl": "https://kb.shelly.cloud/__attachments/a_0b2a488fb4d7783614234444f34cc5ab87b49d7631133c01ecafeef3455d284c/Shelly%20Nolu%20Trigon%20Gen4.jpg"
+    },
+    "shellynoluhexo": {
+      "file": "shellynoluhexo.jpg",
+      "dir": "Gen4",
+      "kbPage": "https://kb.shelly.cloud/knowledge-base/shelly-nolu-hexo-gen4",
+      "sourceUrl": "https://kb.shelly.cloud/__attachments/a_bb335776f7809b21d6a211aad059b73b303a3768e05a17183bbf8244a477cf69/Shelly%20Nolu%20Hexo%20Gen4.jpg"
+    },
+    "shellynolumosaic": {
+      "file": "shellynolumosaic.jpg",
+      "dir": "Gen4",
+      "kbPage": "https://kb.shelly.cloud/knowledge-base/shelly-nolu-mosaic-gen4",
+      "sourceUrl": "https://kb.shelly.cloud/__attachments/a_55a36c99e21ce5971850672a6195ba7cdadb6b64d6ca9afb2728c66aac2c2fad/Shelly%20Nolu%20Mosaic%20Gen4.jpg"
+    },
+    "shellynolubars": {
+      "file": "shellynolubars.jpg",
+      "dir": "Gen4",
+      "kbPage": "https://kb.shelly.cloud/knowledge-base/shelly-nolu-bars-gen4",
+      "sourceUrl": "https://kb.shelly.cloud/__attachments/a_2725e9d29bd2ae66ee489e883ecab918cdf3832258805a5f848331bbe97e6d58/Shelly%20Nolu%20Bars%20Gen4.jpg"
+    },
+    "shellyneonixg4": {
+      "file": "shellyneonixg4.png",
+      "dir": "Gen4",
+      "kbPage": "https://kb.shelly.cloud/knowledge-base/shelly-nolu-neonix-gen4",
+      "sourceUrl": "https://kb.shelly.cloud/__attachments/a_2e991c6ae71f9049e61d5460853a6176c4d6521d19e3266270885a444f76ac2e/productdb-2462f3bc-fe22-41e9-b269-c1d54c3e2894.png"
+    },
+    "shellyropixg4": {
+      "file": "shellyropixg4.png",
+      "dir": "Gen4",
+      "kbPage": "https://kb.shelly.cloud/knowledge-base/shelly-nolu-ropix-gen4",
+      "sourceUrl": "https://kb.shelly.cloud/__attachments/a_3a4673244f3b04eba5fa9a64a9adea7a352831f6cb0331c6a1ace33209029816/productdb-8a5a1ba1-5f8a-4775-9582-72bc3974c57a.png"
     }
   },
   "poweredbyshelly": {
@@ -792,6 +840,13 @@
       "kbPage": "https://kb.shelly.cloud/knowledge-base/frankever-smart-water-valve",
       "kbSection": "https://kb.shelly.cloud/knowledge-base/powered-by-shelly",
       "sourceUrl": "https://kb.shelly.cloud/__attachments/a_2c51a97f37a8d7f02fe14be7880a6bf48cb036147ae079d6c9eed43651ffe89a/FrankEver-SmartWaterValve-FK-V02.png"
+    },
+    "inkbirdiamt1": {
+      "file": "inkbirdiamt1.png",
+      "dir": "poweredbyshelly",
+      "kbPage": "https://kb.shelly.cloud/knowledge-base/inkbird-iam-t1-4-in-1-indoor-air-quality-monitor",
+      "kbSection": "https://kb.shelly.cloud/knowledge-base/powered-by-shelly",
+      "sourceUrl": "https://kb.shelly.cloud/__attachments/a_30d5c8402a312e53b79c7002d2ca1df4738b419482eb4d38e9d88d2dce17213f/Inkbird-Air-Quality-Monitor-main-image%202.png"
     }
   },
   "ble": {

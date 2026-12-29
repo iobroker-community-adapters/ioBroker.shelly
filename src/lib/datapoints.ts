@@ -1,4 +1,4 @@
-import type { DeviceDefinition } from './deviceTypes';
+import type { DeviceDefinition, DynamicComponentsDefinition } from './deviceTypes';
 // Defaults
 import { defaultsgen1, defaultsgen2, defaultsgen3, defaultsgen4 } from './devices/default';
 
@@ -111,8 +111,16 @@ import { shellyemminig4 } from './devices/gen4/shellyemminig4';
 import { shellyfloodg4 } from './devices/gen4/shellyfloodg4';
 import { shellyfloodsg4 } from './devices/gen4/shellyfloodsg4';
 import { shellyi4g4 } from './devices/gen4/shellyi4g4';
+import { shellyirctrlg4, shellyirctrlg4DynamicComponents } from './devices/gen4/shellyirctrlg4';
 import { shellypresence } from './devices/gen4/shellypresence';
 import { shellypstripg4 } from './devices/gen4/shellypstripg4';
+import { shellynolubars } from './devices/gen4/shellynolubars';
+import { shellynolufloor } from './devices/gen4/shellynolufloor';
+import { shellynoluhexo } from './devices/gen4/shellynoluhexo';
+import { shellynolumosaic } from './devices/gen4/shellynolumosaic';
+import { shellyneonixg4 } from './devices/gen4/shellyneonixg4';
+import { shellyropixg4 } from './devices/gen4/shellyropixg4';
+import { shellynolutrigon } from './devices/gen4/shellynolutrigon';
 
 // Pwowered by Shelly
 import { cury } from './devices/poweredbyshelly/cury';
@@ -234,8 +242,16 @@ const devices: Record<string, DeviceDefinition> = {
     shellyfloodg4,
     shellyfloodsg4,
     shellyi4g4,
+    shellyirctrlg4,
     shellypresence,
     shellypstripg4,
+    shellynolubars,
+    shellynolufloor,
+    shellynoluhexo,
+    shellynolumosaic,
+    shellyneonixg4,
+    shellyropixg4,
+    shellynolutrigon,
 
     // poweredbyshelly
     cury,
@@ -247,6 +263,59 @@ const devices: Record<string, DeviceDefinition> = {
     topacportableevcharger,
     watervalve,
 };
+
+/** Devices which support components that are created/deleted at runtime */
+const deviceDynamicComponents: Record<string, DynamicComponentsDefinition> = {
+    shellyirctrlg4: shellyirctrlg4DynamicComponents,
+};
+
+function getDynamicComponents(deviceClass: string): DynamicComponentsDefinition | undefined {
+    return deviceDynamicComponents[deviceClass];
+}
+
+/**
+ * Adds the states of the dynamic components which exist on a device
+ *
+ * @param device definition to be extended
+ * @param deviceClass device class like shellyirctrlg4
+ * @param componentKeys keys as reported by the device, e.g. irdevice:200
+ */
+function addDynamicComponents(device: DeviceDefinition, deviceClass: string, componentKeys: string[]): void {
+    const definition = getDynamicComponents(deviceClass);
+    if (!definition) {
+        return;
+    }
+
+    // Persisted list, so the states survive a reconnect until the device has been asked again
+    device['Sys.dynamicComponents'] = {
+        mqtt: {},
+        common: {
+            name: 'Dynamic components',
+            type: 'string',
+            role: 'json',
+            read: true,
+            write: false,
+        },
+    };
+
+    device['Sys.refreshComponents'] = {
+        mqtt: {
+            local_cmd: self => self.refreshConfiguration(),
+        },
+        common: {
+            name: 'Refresh components',
+            type: 'boolean',
+            role: 'button',
+            read: false,
+            write: true,
+        },
+    };
+
+    for (const key of componentKeys) {
+        const [type, id] = key.split(':');
+        definition.components.find(component => component.type === type)?.add(device, Number(id));
+    }
+}
 
 const deviceGen: Record<string, number> = {
     // Gen 1
@@ -358,8 +427,16 @@ const deviceGen: Record<string, number> = {
     shellyfloodg4: 4,
     shellyfloodsg4: 4,
     shellyi4g4: 4,
+    shellyirctrlg4: 4,
     shellypresence: 4,
     shellypstripg4: 4,
+    shellynolubars: 4,
+    shellynolufloor: 4,
+    shellynoluhexo: 4,
+    shellynolumosaic: 4,
+    shellyneonixg4: 4,
+    shellyropixg4: 4,
+    shellynolutrigon: 4,
 
     // Powered by Shelly
     cury: 3,
@@ -483,8 +560,16 @@ const deviceGroupMap: Record<string, string> = {
     shellyfloodg4: 'sensor',
     shellyfloodsg4: 'sensor',
     shellyi4g4: 'input',
+    shellyirctrlg4: 'other',
     shellypresence: 'sensor',
     shellypstripg4: 'light',
+    shellynolubars: 'light',
+    shellynolufloor: 'light',
+    shellynoluhexo: 'light',
+    shellynolumosaic: 'light',
+    shellyneonixg4: 'light',
+    shellyropixg4: 'light',
+    shellynolutrigon: 'light',
 
     // Powered by Shelly
     cury: 'other',
@@ -607,8 +692,16 @@ const deviceIcons: Record<string, string> = {
     shellyfloodg4: 'shellyfloodg4',
     shellyfloodsg4: 'shellyfloodsg4',
     shellyi4g4: 'shellyi4g4',
+    shellyirctrlg4: 'shellyirctrlg4',
     shellypresence: 'shellypresence',
     shellypstripg4: 'shellypstripg4',
+    shellynolubars: 'shellynolubars',
+    shellynolufloor: 'shellynolufloor',
+    shellynoluhexo: 'shellynoluhexo',
+    shellynolumosaic: 'shellynolumosaic',
+    shellyneonixg4: 'shellyneonixg4',
+    shellyropixg4: 'shellyropixg4',
+    shellynolutrigon: 'shellynolutrigon',
 
     // Powered by Shelly
     cury: 'cury',
@@ -732,8 +825,16 @@ const deviceKnowledgeBase: Record<string, string | undefined> = {
     shellyfloodg4: 'https://kb.shelly.cloud/knowledge-base/shelly-flood-gen4',
     shellyfloodsg4: 'https://kb.shelly.cloud/knowledge-base/shelly-flood-s-gen4',
     shellyi4g4: 'https://kb.shelly.cloud/knowledge-base/shelly-i4-gen4',
+    shellyirctrlg4: 'https://kb.shelly.cloud/knowledge-base/shelly-ir-controller-gen4',
     shellypresence: 'https://kb.shelly.cloud/knowledge-base/shelly-presence-gen4',
     shellypstripg4: 'https://kb.shelly.cloud/knowledge-base/shelly-power-strip-gen4',
+    shellynolubars: 'https://kb.shelly.cloud/knowledge-base/shelly-nolu-bars-gen4',
+    shellynolufloor: 'https://kb.shelly.cloud/knowledge-base/shelly-nolu-floor-gen4',
+    shellynoluhexo: 'https://kb.shelly.cloud/knowledge-base/shelly-nolu-hexo-gen4',
+    shellynolumosaic: 'https://kb.shelly.cloud/knowledge-base/shelly-nolu-mosaic-gen4',
+    shellyneonixg4: 'https://kb.shelly.cloud/knowledge-base/shelly-nolu-neonix-gen4',
+    shellyropixg4: 'https://kb.shelly.cloud/knowledge-base/shelly-nolu-ropix-gen4',
+    shellynolutrigon: 'https://kb.shelly.cloud/knowledge-base/shelly-nolu-trigon-gen4',
 
     // Powered by Shelly
     cury: 'https://kb.shelly.cloud/knowledge-base/cury',
@@ -858,8 +959,16 @@ const deviceTypes: Record<string, string[]> = {
     shellyfloodg4: ['shellyfloodg4'],
     shellyfloodsg4: ['shellyfloodsg4'],
     shellyi4g4: ['shellyi4g4'],
+    shellyirctrlg4: ['shellyirctrlg4'],
     shellypresence: ['shellypresence'],
     shellypstripg4: ['shellypstripg4'],
+    shellynolubars: ['shellynolubars'],
+    shellynolufloor: ['shellynolufloor'],
+    shellynoluhexo: ['shellynoluhexo'],
+    shellynolumosaic: ['shellynolumosaic'],
+    shellyneonixg4: ['shellyneonixg4'],
+    shellyropixg4: ['shellyropixg4'],
+    shellynolutrigon: ['shellynolutrigon'],
 
     // Powered by Shelly
     cury: ['cury'],
@@ -992,6 +1101,7 @@ function getDeviceByClass(
     protocol: 'coap' | 'mqtt',
     mode?: string,
     firmwareVersion?: string,
+    componentKeys: string[] = [],
 ): DeviceDefinition | undefined {
     if (!devices[deviceClass]) {
         return;
@@ -1013,6 +1123,7 @@ function getDeviceByClass(
             device = clone(Object.assign(Object.assign({}, defaultsgen1), devices[deviceClass]));
     }
 
+    addDynamicComponents(device, deviceClass, componentKeys);
     device = deleteNoDisplay(device, protocol, mode, firmwareVersion);
     return device;
 }
@@ -1067,6 +1178,7 @@ function getAllDeviceDefinitions(): Record<string, DeviceDefinition> {
 export {
     getAllDeviceDefinitions,
     getDeviceByClass,
+    getDynamicComponents,
     getDeviceClassByType,
     getDeviceGroupByClass,
     getDeviceGen,

@@ -4941,7 +4941,7 @@ function addPlugsUI(deviceObj: DeviceDefinition): void {
         common: {
             name: 'Color',
             type: 'string',
-            role: 'state',
+            role: 'level.color.rgb',
             read: true,
             write: true,
         },
@@ -5020,7 +5020,7 @@ function addPlugsUI(deviceObj: DeviceDefinition): void {
         common: {
             name: 'Color',
             type: 'string',
-            role: 'state',
+            role: 'level.color.rgb',
             read: true,
             write: true,
         },
@@ -5042,7 +5042,6 @@ function addPlugsUI(deviceObj: DeviceDefinition): void {
                             leds: {
                                 night_mode: {
                                     enable: value,
-                                    brightness: 100,
                                 },
                             },
                         },
@@ -5093,6 +5092,388 @@ function addPlugsUI(deviceObj: DeviceDefinition): void {
             max: 100,
         },
     };
+}
+
+/**
+ * Adds states for the POWERSTRIP_UI component used by Shelly Powerstrip* (gen 4)
+ * see
+ * https://shelly-api-docs.shelly.cloud/gen2/Devices/Gen4/ShellyPowerStripG4/#powerstrip_ui
+ *
+ * @param deviceObj
+ */
+function addPowerStripUI(deviceObj: DeviceDefinition): void {
+    deviceObj['POWERSTRIP_UI.Mode'] = {
+        firmware_version_min: '2.0.0',
+        mqtt: {
+            http_publish: '/rpc/POWERSTRIP_UI.GetConfig',
+            http_publish_funct: value => (value ? JSON.parse(value).leds.mode : undefined),
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'POWERSTRIP_UI.SetConfig',
+                    params: {
+                        config: {
+                            leds: {
+                                mode: value,
+                            },
+                        },
+                    },
+                });
+            },
+        },
+        common: {
+            name: 'Mode',
+            type: 'string',
+            role: 'state',
+            read: true,
+            write: true,
+            def: 'off',
+            states: {
+                power: 'power',
+                switch: 'switch',
+                off: 'off',
+            },
+        },
+    };
+
+    deviceObj['POWERSTRIP_UI.PowerBrightness'] = {
+        firmware_version_min: '2.0.0',
+        mqtt: {
+            http_publish: '/rpc/POWERSTRIP_UI.GetConfig',
+            http_publish_funct: value => (value ? JSON.parse(value)?.leds?.colors?.power?.brightness : undefined),
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'POWERSTRIP_UI.SetConfig',
+                    params: {
+                        config: {
+                            leds: {
+                                mode: 'power',
+                                colors: {
+                                    power: {
+                                        brightness: value,
+                                    },
+                                },
+                            },
+                        },
+                    },
+                });
+            },
+        },
+        common: {
+            name: 'Brightness (Mode: power)',
+            type: 'number',
+            role: 'level.brightness',
+            read: true,
+            write: true,
+            unit: '%',
+            min: 0,
+            max: 100,
+        },
+    };
+
+    deviceObj['POWERSTRIP_UI.SwitchOnBrightness'] = {
+        firmware_version_min: '2.0.0',
+        mqtt: {
+            http_publish: '/rpc/POWERSTRIP_UI.GetConfig',
+            http_publish_funct: value =>
+                value ? JSON.parse(value)?.leds?.colors?.['switch:0']?.on?.brightness : undefined,
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'POWERSTRIP_UI.SetConfig',
+                    params: {
+                        config: {
+                            leds: {
+                                mode: 'switch',
+                                colors: {
+                                    'switch:0': {
+                                        on: {
+                                            brightness: value,
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                });
+            },
+        },
+        common: {
+            name: 'Brightness On (Mode: switch)',
+            type: 'number',
+            role: 'level.brightness',
+            read: true,
+            write: true,
+            unit: '%',
+            min: 0,
+            max: 100,
+        },
+    };
+
+    deviceObj['POWERSTRIP_UI.SwitchOnColor'] = {
+        firmware_version_min: '2.0.0',
+        mqtt: {
+            http_publish: '/rpc/POWERSTRIP_UI.GetConfig',
+            http_publish_funct: value =>
+                value ? JSON.parse(value)?.leds?.colors?.['switch:0']?.on?.rgb.join(',') : undefined,
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'POWERSTRIP_UI.SetConfig',
+                    params: {
+                        config: {
+                            leds: {
+                                mode: 'switch',
+                                colors: {
+                                    'switch:0': {
+                                        on: {
+                                            rgb: value.split(',').map(Number),
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                });
+            },
+        },
+        common: {
+            name: 'Color',
+            type: 'string',
+            role: 'level.color.rgb',
+            read: true,
+            write: true,
+        },
+    };
+
+    deviceObj['POWERSTRIP_UI.SwitchOffBrightness'] = {
+        firmware_version_min: '2.0.0',
+        mqtt: {
+            http_publish: '/rpc/POWERSTRIP_UI.GetConfig',
+            http_publish_funct: value =>
+                value ? JSON.parse(value)?.leds?.colors?.['switch:0']?.off?.brightness : undefined,
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'POWERSTRIP_UI.SetConfig',
+                    params: {
+                        config: {
+                            leds: {
+                                mode: 'switch',
+                                colors: {
+                                    'switch:0': {
+                                        off: {
+                                            brightness: value,
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                });
+            },
+        },
+        common: {
+            name: 'Brightness Off (Mode: switch)',
+            type: 'number',
+            role: 'level.brightness',
+            read: true,
+            write: true,
+            unit: '%',
+            min: 0,
+            max: 100,
+        },
+    };
+
+    deviceObj['POWERSTRIP_UI.SwitchOffColor'] = {
+        firmware_version_min: '2.0.0',
+        mqtt: {
+            http_publish: '/rpc/POWERSTRIP_UI.GetConfig',
+            http_publish_funct: value =>
+                value ? JSON.parse(value)?.leds?.colors?.['switch:0']?.off?.rgb.join(',') : undefined,
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'POWERSTRIP_UI.SetConfig',
+                    params: {
+                        config: {
+                            leds: {
+                                mode: 'switch',
+                                colors: {
+                                    'switch:0': {
+                                        off: {
+                                            rgb: value.split(',').map(Number),
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                });
+            },
+        },
+        common: {
+            name: 'Color',
+            type: 'string',
+            role: 'level.color.rgb',
+            read: true,
+            write: true,
+        },
+    };
+
+    deviceObj['POWERSTRIP_UI.NightModeEnabled'] = {
+        firmware_version_min: '2.0.0',
+        mqtt: {
+            http_publish: '/rpc/POWERSTRIP_UI.GetConfig',
+            http_publish_funct: value => (value ? JSON.parse(value)?.leds?.night_mode?.enable : undefined),
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'POWERSTRIP_UI.SetConfig',
+                    params: {
+                        config: {
+                            leds: {
+                                night_mode: {
+                                    enable: value,
+                                },
+                            },
+                        },
+                    },
+                });
+            },
+        },
+        common: {
+            name: 'Night Mode Enabled',
+            type: 'boolean',
+            role: 'switch',
+            read: true,
+            write: true,
+        },
+    };
+
+    deviceObj['POWERSTRIP_UI.NightModeBrightness'] = {
+        firmware_version_min: '2.0.0',
+        mqtt: {
+            http_publish: '/rpc/POWERSTRIP_UI.GetConfig',
+            http_publish_funct: value => (value ? JSON.parse(value)?.leds?.night_mode?.brightness : undefined),
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'POWERSTRIP_UI.SetConfig',
+                    params: {
+                        config: {
+                            leds: {
+                                night_mode: {
+                                    brightness: value,
+                                },
+                            },
+                        },
+                    },
+                });
+            },
+        },
+        common: {
+            name: 'Brightness (Mode: night)',
+            type: 'number',
+            role: 'level.brightness',
+            read: true,
+            write: true,
+            unit: '%',
+            min: 0,
+            max: 100,
+        },
+    };
+
+    deviceObj['POWERSTRIP_UI.NightModeActiveBetween'] = {
+        firmware_version_min: '2.0.0',
+        mqtt: {
+            http_publish: '/rpc/POWERSTRIP_UI.GetConfig',
+            http_publish_funct: value => {
+                const activeBetween = value ? JSON.parse(value)?.leds?.night_mode?.active_between : undefined;
+                return Array.isArray(activeBetween) ? activeBetween.join(',') : undefined;
+            },
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'POWERSTRIP_UI.SetConfig',
+                    params: {
+                        config: {
+                            leds: {
+                                night_mode: {
+                                    active_between: String(value).split(','),
+                                },
+                            },
+                        },
+                    },
+                });
+            },
+        },
+        common: {
+            name: 'Night Mode Active Between',
+            type: 'string',
+            role: 'state',
+            read: true,
+            write: true,
+        },
+    };
+
+    for (let i = 0; i <= 3; i++) {
+        deviceObj[`POWERSTRIP_UI.Controls${i}.InputMode`] = {
+            firmware_version_min: '2.0.0',
+            mqtt: {
+                http_publish: '/rpc/POWERSTRIP_UI.GetConfig',
+                http_publish_funct: value =>
+                    value ? JSON.parse(value)?.controls?.[`switch:${i}`]?.in_mode : undefined,
+                mqtt_cmd: '<mqttprefix>/rpc',
+                mqtt_cmd_funct: (value, self) => {
+                    return JSON.stringify({
+                        id: self.getNextMsgId(),
+                        src: 'iobroker',
+                        method: 'POWERSTRIP_UI.SetConfig',
+                        params: {
+                            config: {
+                                controls: {
+                                    [`switch:${i}`]: {
+                                        in_mode: value,
+                                    },
+                                },
+                            },
+                        },
+                    });
+                },
+            },
+            common: {
+                name: `Input Mode`,
+                type: 'string',
+                role: 'state',
+                read: true,
+                write: true,
+                states: {
+                    momentary: 'momentary',
+                    detached: 'detached',
+                },
+            },
+        };
+    }
 }
 
 /**
@@ -5192,7 +5573,6 @@ function addPlugpmUI(deviceObj: DeviceDefinition): void {
                             leds: {
                                 night_mode: {
                                     enable: value,
-                                    brightness: 100,
                                 },
                             },
                         },
@@ -8701,6 +9081,617 @@ function addVoltmeterSensor(deviceObj: DeviceDefinition, sensorId: number): void
     };
 }
 
+function addIR(deviceObj: DeviceDefinition, irId: number): void {
+    deviceObj[`IR${irId}.RawReceiveEnabled`] = {
+        mqtt: {
+            http_publish: `/rpc/IR.GetConfig?id=${irId}`,
+            http_publish_on_change: true,
+            http_publish_funct: value => (value ? JSON.parse(value).raw_receive : undefined),
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'IR.SetConfig',
+                    params: { id: irId, config: { raw_receive: value } },
+                });
+            },
+        },
+        common: {
+            name: 'Raw Receive Enabled',
+            type: 'boolean',
+            role: 'switch',
+            read: true,
+            write: true,
+        },
+    };
+
+    deviceObj[`IR${irId}.EmitRaw`] = {
+        mqtt: {
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'IR.EmitRaw',
+                    params: typeof value === 'string' ? JSON.parse(value) : { timings: value },
+                });
+            },
+        },
+        common: {
+            name: {
+                en: 'Emit Raw IR Signal',
+                de: 'Rohes IR-Signal senden',
+                ru: 'Отправить необработанный ИК-сигнал',
+                pt: 'Emitir sinal IR bruto',
+                nl: 'Ruw IR-signaal verzenden',
+                fr: 'Émettre un signal IR brut',
+                it: 'Emetti segnale IR grezzo',
+                es: 'Emitir señal IR sin procesar',
+                pl: 'Wyślij surowy sygnał IR',
+                uk: 'Надіслати необроблений ІЧ-сигнал',
+                'zh-cn': '发送原始红外信号',
+            },
+            type: 'string',
+            role: 'json',
+            read: false,
+            write: true,
+        },
+    };
+
+    deviceObj[`IR${irId}.RawReceived`] = {
+        mqtt: {
+            mqtt_publish: '<mqttprefix>/events/rpc',
+            mqtt_publish_funct: value => {
+                const valueObj = JSON.parse(value);
+                if (valueObj?.method === 'NotifyEvent' && valueObj?.params?.events) {
+                    for (const e in valueObj.params.events) {
+                        const event = valueObj.params.events[e];
+                        if (
+                            typeof event === 'object' &&
+                            event.component === `ir:${irId}` &&
+                            event.event === 'raw_receive'
+                        ) {
+                            return JSON.stringify(event.data);
+                        }
+                    }
+                }
+                return undefined;
+            },
+        },
+        common: {
+            name: 'Raw Received IR Signal',
+            type: 'string',
+            role: 'json',
+            read: true,
+            write: false,
+        },
+    };
+}
+
+function addIRUI(deviceObj: DeviceDefinition): void {
+    const indications = [
+        'learning_started',
+        'code_saved',
+        'learning_timeout',
+        'learning_stopped',
+        'code_emitted',
+    ] as const;
+
+    for (const indication of indications) {
+        const prefix = `IR_UI.${indication}`;
+
+        deviceObj[`${prefix}.Enable`] = {
+            mqtt: {
+                http_publish: '/rpc/IR_UI.GetConfig',
+                http_publish_on_change: true,
+                http_publish_funct: value => (value ? JSON.parse(value)?.indications?.[indication]?.enable : undefined),
+                mqtt_cmd: '<mqttprefix>/rpc',
+                mqtt_cmd_funct: (value, self) => {
+                    return JSON.stringify({
+                        id: self.getNextMsgId(),
+                        src: 'iobroker',
+                        method: 'IR_UI.SetConfig',
+                        params: { config: { indications: { [indication]: { enable: value } } } },
+                    });
+                },
+            },
+            common: {
+                name: 'Enable',
+                type: 'boolean',
+                role: 'switch',
+                read: true,
+                write: true,
+            },
+        };
+
+        deviceObj[`${prefix}.Brightness`] = {
+            mqtt: {
+                http_publish: '/rpc/IR_UI.GetConfig',
+                http_publish_on_change: true,
+                http_publish_funct: value =>
+                    value ? JSON.parse(value)?.indications?.[indication]?.brightness : undefined,
+                mqtt_cmd: '<mqttprefix>/rpc',
+                mqtt_cmd_funct: (value, self) => {
+                    return JSON.stringify({
+                        id: self.getNextMsgId(),
+                        src: 'iobroker',
+                        method: 'IR_UI.SetConfig',
+                        params: { config: { indications: { [indication]: { brightness: value } } } },
+                    });
+                },
+            },
+            common: {
+                name: 'Brightness',
+                type: 'number',
+                role: 'level.brightness',
+                read: true,
+                write: true,
+                unit: '%',
+                min: 1,
+                max: 100,
+            },
+        };
+
+        deviceObj[`${prefix}.Red`] = {
+            mqtt: {
+                http_publish: '/rpc/IR_UI.GetConfig',
+                http_publish_on_change: true,
+                http_publish_funct: value =>
+                    value ? JSON.parse(value)?.indications?.[indication]?.rgb?.[0] : undefined,
+                mqtt_cmd: '<mqttprefix>/rpc',
+                mqtt_cmd_funct: (value, self) => {
+                    return JSON.stringify({
+                        id: self.getNextMsgId(),
+                        src: 'iobroker',
+                        method: 'IR_UI.SetConfig',
+                        params: { config: { indications: { [indication]: { rgb: [value, null, null] } } } },
+                    });
+                },
+            },
+            common: {
+                name: 'Red',
+                type: 'number',
+                role: 'level.color.red',
+                read: true,
+                write: true,
+                min: 0,
+                max: 255,
+            },
+        };
+
+        deviceObj[`${prefix}.Green`] = {
+            mqtt: {
+                http_publish: '/rpc/IR_UI.GetConfig',
+                http_publish_on_change: true,
+                http_publish_funct: value =>
+                    value ? JSON.parse(value)?.indications?.[indication]?.rgb?.[1] : undefined,
+                mqtt_cmd: '<mqttprefix>/rpc',
+                mqtt_cmd_funct: (value, self) => {
+                    return JSON.stringify({
+                        id: self.getNextMsgId(),
+                        src: 'iobroker',
+                        method: 'IR_UI.SetConfig',
+                        params: { config: { indications: { [indication]: { rgb: [null, value, null] } } } },
+                    });
+                },
+            },
+            common: {
+                name: 'Green',
+                type: 'number',
+                role: 'level.color.green',
+                read: true,
+                write: true,
+                min: 0,
+                max: 255,
+            },
+        };
+
+        deviceObj[`${prefix}.Blue`] = {
+            mqtt: {
+                http_publish: '/rpc/IR_UI.GetConfig',
+                http_publish_on_change: true,
+                http_publish_funct: value =>
+                    value ? JSON.parse(value)?.indications?.[indication]?.rgb?.[2] : undefined,
+                mqtt_cmd: '<mqttprefix>/rpc',
+                mqtt_cmd_funct: (value, self) => {
+                    return JSON.stringify({
+                        id: self.getNextMsgId(),
+                        src: 'iobroker',
+                        method: 'IR_UI.SetConfig',
+                        params: { config: { indications: { [indication]: { rgb: [null, null, value] } } } },
+                    });
+                },
+            },
+            common: {
+                name: 'Blue',
+                type: 'number',
+                role: 'level.color.blue',
+                read: true,
+                write: true,
+                min: 0,
+                max: 255,
+            },
+        };
+    }
+}
+
+function addLedStrip(deviceObj: DeviceDefinition, ledStripId: number): void {
+    deviceObj[`LedStrip${ledStripId}.ChannelName`] = {
+        mqtt: {
+            http_publish: `/rpc/LedStrip.GetConfig?id=${ledStripId}`,
+            http_publish_funct: async (value, self) => {
+                return value
+                    ? await shellyHelper.setChannelName(self, `LedStrip${ledStripId}`, JSON.parse(value).name)
+                    : undefined;
+            },
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'LedStrip.SetConfig',
+                    params: { id: ledStripId, config: { name: value } },
+                });
+            },
+        },
+        common: {
+            name: 'Channel name',
+            type: 'string',
+            role: 'text',
+            read: true,
+            write: true,
+            def: `ledstrip_${ledStripId}`,
+        },
+    };
+
+    deviceObj[`LedStrip${ledStripId}.BackgroundColor`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/ledstrip:${ledStripId}`,
+            mqtt_publish_funct: value =>
+                Array.isArray(JSON.parse(value).bg_rgb)
+                    ? `#${JSON.parse(value)
+                          .bg_rgb.map((x: number) => x.toString(16).padStart(2, '0'))
+                          .join('')}`
+                    : null,
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'LedStrip.Set',
+                    params: {
+                        id: ledStripId,
+                        bg_rgb: value.match(/[a-f0-9]{2}/gi).map((x: string) => parseInt(x, 16)),
+                    },
+                });
+            },
+        },
+        common: {
+            name: 'Background color HEX',
+            type: 'string',
+            role: 'state',
+            read: true,
+            write: true,
+        },
+    };
+
+    deviceObj[`LedStrip${ledStripId}.Brightness`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/ledstrip:${ledStripId}`,
+            mqtt_publish_funct: value => JSON.parse(value).brightness,
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'LedStrip.Set',
+                    params: { id: ledStripId, brightness: value },
+                });
+            },
+        },
+        common: {
+            name: 'Brightness',
+            type: 'number',
+            role: 'level.brightness',
+            read: true,
+            write: true,
+            min: 0,
+            max: 100,
+            unit: '%',
+        },
+    };
+
+    deviceObj[`LedStrip${ledStripId}.Color`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/ledstrip:${ledStripId}`,
+            mqtt_publish_funct: value =>
+                `#${JSON.parse(value)
+                    .rgb.map((x: number) => x.toString(16).padStart(2, '0'))
+                    .join('')}`,
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'LedStrip.Set',
+                    params: { id: ledStripId, rgb: value.match(/[a-f0-9]{2}/gi).map((x: string) => parseInt(x, 16)) },
+                });
+            },
+        },
+        common: {
+            name: 'Color HEX',
+            type: 'string',
+            role: 'state',
+            read: true,
+            write: true,
+        },
+    };
+
+    deviceObj[`LedStrip${ledStripId}.ColorRGB`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/ledstrip:${ledStripId}`,
+            mqtt_publish_funct: value =>
+                Array.isArray(JSON.parse(value).rgb) ? JSON.parse(value).rgb.join(',') : null,
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'LedStrip.Set',
+                    params: { id: ledStripId, rgb: value.split(',').map(Number) },
+                });
+            },
+        },
+        common: {
+            name: 'Color',
+            type: 'string',
+            role: 'state',
+            read: true,
+            write: true,
+        },
+    };
+
+    deviceObj[`LedStrip${ledStripId}.Effect`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/ledstrip:${ledStripId}`,
+            mqtt_publish_funct: value => JSON.parse(value).effect,
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'LedStrip.Set',
+                    params: { id: ledStripId, effect: value },
+                });
+            },
+        },
+        common: {
+            name: 'Effect',
+            type: 'string',
+            role: 'state',
+            read: true,
+            write: true,
+        },
+    };
+
+    deviceObj[`LedStrip${ledStripId}.InitialState`] = {
+        mqtt: {
+            http_publish: `/rpc/LedStrip.GetConfig?id=${ledStripId}`,
+            http_publish_funct: value => (value ? JSON.parse(value).initial_state : undefined),
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'LedStrip.SetConfig',
+                    params: { id: ledStripId, config: { initial_state: value } },
+                });
+            },
+        },
+        common: {
+            name: 'Initial State',
+            type: 'number',
+            role: 'state',
+            read: true,
+            write: true,
+            states: {
+                0: 'off',
+                1: 'on',
+                2: 'restore_last',
+                3: 'toggle',
+            },
+        },
+    };
+
+    deviceObj[`LedStrip${ledStripId}.Intensity`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/ledstrip:${ledStripId}`,
+            mqtt_publish_funct: value => JSON.parse(value).intensity,
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'LedStrip.Set',
+                    params: { id: ledStripId, intensity: value },
+                });
+            },
+        },
+        common: {
+            name: 'Effect intensity',
+            type: 'number',
+            role: 'level',
+            read: true,
+            write: true,
+            min: 0,
+            max: 100,
+        },
+    };
+
+    deviceObj[`LedStrip${ledStripId}.NextEffect`] = {
+        mqtt: {
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'LedStrip.NextEffect',
+                    params: { id: ledStripId },
+                });
+            },
+        },
+        common: {
+            name: 'Next effect',
+            type: 'boolean',
+            role: 'button',
+            read: false,
+            write: true,
+        },
+    };
+
+    deviceObj[`LedStrip${ledStripId}.Palette`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/ledstrip:${ledStripId}`,
+            mqtt_publish_funct: value => JSON.parse(value).palette,
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'LedStrip.Set',
+                    params: { id: ledStripId, palette: value },
+                });
+            },
+        },
+        common: {
+            name: 'Palette',
+            type: 'string',
+            role: 'state',
+            read: true,
+            write: true,
+        },
+    };
+
+    deviceObj[`LedStrip${ledStripId}.ResetEffect`] = {
+        mqtt: {
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'LedStrip.ResetEffect',
+                    params: { id: ledStripId },
+                });
+            },
+        },
+        common: {
+            name: 'Reset effect',
+            type: 'boolean',
+            role: 'button',
+            read: false,
+            write: true,
+        },
+    };
+
+    deviceObj[`LedStrip${ledStripId}.Reverse`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/ledstrip:${ledStripId}`,
+            mqtt_publish_funct: value => JSON.parse(value).reverse,
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'LedStrip.Set',
+                    params: { id: ledStripId, reverse: value },
+                });
+            },
+        },
+        common: {
+            name: 'Reverse effect direction',
+            type: 'boolean',
+            role: 'switch',
+            read: true,
+            write: true,
+        },
+    };
+
+    deviceObj[`LedStrip${ledStripId}.Speed`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/ledstrip:${ledStripId}`,
+            mqtt_publish_funct: value => JSON.parse(value).speed,
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'LedStrip.Set',
+                    params: { id: ledStripId, speed: value },
+                });
+            },
+        },
+        common: {
+            name: 'Effect speed',
+            type: 'number',
+            role: 'level',
+            read: true,
+            write: true,
+            min: 0,
+            max: 100,
+        },
+    };
+
+    deviceObj[`LedStrip${ledStripId}.Switch`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/ledstrip:${ledStripId}`,
+            mqtt_publish_funct: value => JSON.parse(value).on,
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'LedStrip.Set',
+                    params: { id: ledStripId, on: value },
+                });
+            },
+        },
+        common: {
+            name: 'Switch',
+            type: 'boolean',
+            role: 'switch',
+            read: true,
+            write: true,
+            def: false,
+        },
+    };
+
+    deviceObj[`LedStrip${ledStripId}.transition`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/ledstrip:${ledStripId}`,
+            mqtt_publish_funct: value => JSON.parse(value)?.transition?.duration,
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'LedStrip.Set',
+                    params: { id: ledStripId, transition_duration: value },
+                });
+            },
+        },
+        common: {
+            name: 'Transition Time',
+            type: 'number',
+            role: 'value',
+            read: true,
+            write: true,
+            def: 0,
+            unit: 's',
+        },
+    };
+}
+
 export {
     addAnalogInput,
     addCCT,
@@ -8717,10 +9708,14 @@ export {
     addHumiditySensor,
     addIlluminanceSensor,
     addInput,
+    addIR,
+    addIRUI,
+    addLedStrip,
     addLight,
     addPlugpmUI,
     addPlugsUI,
     addPlusAddon,
+    addPowerStripUI,
     addPM1,
     addPresence,
     addPresenceZone,

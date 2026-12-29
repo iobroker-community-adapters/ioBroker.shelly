@@ -452,6 +452,14 @@ class MQTTClient extends BaseClient {
 
         if (packet.topic !== undefined && packet.payload !== undefined) {
             await this.createIoBrokerState(packet.topic, packet.payload);
+
+            if (
+                packet.topic === `${this.getMqttPrefix()}/events/rpc` &&
+                this.isConfigChange(packet.payload.toString())
+            ) {
+                // During initialization the values are read anyway
+                await this.refreshConfiguration(!this.initializing);
+            }
         }
     }
 
@@ -913,7 +921,9 @@ class MQTTClient extends BaseClient {
         this.client.on('connect', async packet => {
             this.id = packet.clientId;
 
-            this.adapter.log.debug(`[MQTT] Client connected: ${JSON.stringify(packet)}`);
+            this.adapter.log.debug(
+                `[MQTT] Client connected: ${JSON.stringify(packet, (key, value) => (key === 'password' ? '***' : value))}`,
+            );
             if (this.deviceExists()) {
                 this.adapter.log.silly(`[MQTT] Client id "${packet.clientId}" processing existing device`);
                 if (
@@ -938,6 +948,9 @@ class MQTTClient extends BaseClient {
                     // Firmware version information (init)
                     this.adapter.log.silly(`[MQTT] Client id "${packet.clientId}" init firmware version`);
                     await this.initDeviceFirmwareVersionFromState();
+
+                    // Dynamic components (init) - required to keep their states on reconnect
+                    await this.initDynamicComponentsFromState();
 
                     // accept connection
                     this.adapter.log.silly(`[MQTT] Client id "${packet.clientId}" accepting connection`);
@@ -1036,6 +1049,13 @@ class MQTTClient extends BaseClient {
                                 `[MQTT] Client communication error (publish): "${packet.clientId}" - error: ${err}`,
                             );
                         }
+                    }
+
+                    // Has to be done before the http states are requested the first time
+                    await this.refreshDynamicComponents();
+
+                    if (this.isInitAborted('refreshDynamicComponents')) {
+                        return;
                     }
 
                     this.adapter.log.silly(`[MQTT] Client id "${packet.clientId}" setting http states`);
