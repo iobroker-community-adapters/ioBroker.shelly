@@ -6,7 +6,7 @@ import type { DeviceDefinition } from '../deviceTypes';
  * see https://shelly-api-docs.shelly.cloud/gen2/DynamicComponents/
  *
  * VIRTUAL COMPONENTS (addVirtual*) can be added automatically by code or explicitly configured for devices.
- * The IR components (addIRDevice, addIRCode) are added for the instances which exist on the device.
+ * The IR components (addIRDevice, addIRCode) and the BluTrv component (addBluTrvCall) are added for the instances which exist on the device.
  */
 
 /**
@@ -872,7 +872,58 @@ function addIRCode(deviceObj: DeviceDefinition, codeId: number): void {
     };
 }
 
+/**
+ * Component BluTrv, method Call
+ * https://shelly-api-docs.shelly.cloud/gen2/Devices/Gen3/ShellyBluGwG3/#blutrvcall
+ *
+ * Adds a state to call an RPC method of a Shelly BLU TRV connected to the BLU Gateway Gen3.
+ * Write a JSON string like {"method":"TRV.SetTarget","params":{"id":0,"target_C":22}} to the state.
+ *
+ * @param deviceObj
+ * @param blutrvId
+ */
+function addBluTrvCall(deviceObj: DeviceDefinition, blutrvId: number): void {
+    deviceObj[`BluTrv${blutrvId}.Call`] = {
+        mqtt: {
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                const call = typeof value === 'string' ? JSON.parse(value) : value;
+                const params: Record<string, unknown> = { id: blutrvId, method: call.method };
+                if (call.params !== undefined) {
+                    params.params = call.params;
+                }
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'BluTrv.Call',
+                    params,
+                });
+            },
+        },
+        common: {
+            name: {
+                en: 'Call RPC method of BLU TRV',
+                de: 'RPC-Methode des BLU TRV aufrufen',
+                ru: 'Вызвать RPC-метод BLU TRV',
+                pt: 'Chamar método RPC do BLU TRV',
+                nl: 'RPC-methode van BLU TRV aanroepen',
+                fr: 'Appeler la méthode RPC du BLU TRV',
+                it: 'Chiama metodo RPC del BLU TRV',
+                es: 'Llamar al método RPC del BLU TRV',
+                pl: 'Wywołaj metodę RPC BLU TRV',
+                uk: 'Викликати RPC-метод BLU TRV',
+                'zh-cn': '调用 BLU TRV 的 RPC 方法',
+            },
+            type: 'string',
+            role: 'json',
+            read: false,
+            write: true,
+        },
+    };
+}
+
 export {
+    addBluTrvCall,
     addIRCode,
     addIRDevice,
     addVirtualBoolean,
