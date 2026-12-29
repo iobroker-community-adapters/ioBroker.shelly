@@ -248,7 +248,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 
 -->
 ### **WORK IN PROGRESS**
-- (mcm1957) Added: BLU Gateway Gen3 can call methods of connected BLU TRV devices (BluTrv.Call)
+- (mcm1957) Added: BLU Gateway Gen3 supports connected BLU TRV devices (states for config, status, remote data, firmware update and calling TRV methods)
 
 ### 12.3.0-alpha.2 (2026-12-27)
 - (copilot) Adapter requires js-controller >= 7.2.5 now
