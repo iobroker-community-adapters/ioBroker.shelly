@@ -122,7 +122,7 @@ const BTH: Record<number, BthEntry> = {
 
     // Events
     0x3a: { n: 'button', t: uint8, b: 1 },
-    0x3c: { n: 'dimmer', t: uint8 },
+    0x3c: { n: 'dimmer', t: uint16 },
 
     // Text / Raw
     0x54: { n: 'raw', t: rawtext },
@@ -234,6 +234,7 @@ class BleDecoder {
         let _value: number | string | null = null;
         let _name = '';
         let _btnNum = 1;
+        const rotations: number[] = [];
 
         while (buffer.length > 0) {
             const _byteId = buffer.at(0)!; // save ID
@@ -244,6 +245,17 @@ class BleDecoder {
 
             buffer = buffer.slice(1);
             _name = _bth.n;
+
+            // BTHome dimmer events carry a direction byte followed by a step count.
+            if (_byteId === 0x3c) {
+                if (buffer.length < 2) {
+                    return null;
+                }
+                result.dimmer_direction = buffer.readUInt8(0);
+                result.dimmer_steps = buffer.readUInt8(1);
+                buffer = buffer.slice(2);
+                continue;
+            }
 
             // FIX: Ecowitt WS90 sends 0x44 twice.
             // First time is 'speed' (Wind Speed), second time is 'gust_speed' (Gust Speed).
@@ -272,8 +284,30 @@ class BleDecoder {
                 }
             }
 
+            if (_byteId === 0x3f && typeof _value === 'number') {
+                rotations.push(_value);
+            }
             result[_name] = _value;
             buffer = buffer.slice(this.getByteSize(_bth.t));
+        }
+
+        // SBRC-005B sends either two buttons, a wheel event or three gesture angles.
+        // Keep the existing single rotation field for door/window sensors.
+        const hasChannel = typeof result.channel === 'number' && result.channel >= 0 && result.channel <= 3;
+        const hasButtons = _btnNum === 3;
+        const hasWheel = typeof result.dimmer_steps === 'number';
+        if (hasChannel && typeof result.pid === 'number' && (hasButtons || hasWheel || rotations.length === 3)) {
+            if (rotations.length === 3) {
+                delete result.rotation;
+                rotations.forEach((angle, index) => {
+                    result[`angle_${index + 1}`] = angle;
+                });
+            }
+            // Positive steps for left/up and negative steps for right/down.
+            const steps = typeof result.dimmer_steps === 'number' ? result.dimmer_steps : 0;
+            result.rotate = result.dimmer_direction === 1 ? steps : result.dimmer_direction === 2 && steps ? -steps : 0;
+            // Publish the event ID last so equal consecutive step counts can trigger actions.
+            result.remote_event = result.pid;
         }
 
         return result;
