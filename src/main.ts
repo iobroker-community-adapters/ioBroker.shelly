@@ -73,8 +73,11 @@ export class ShellyAdapter extends Adapter {
         await I18n.init(__dirname, this).catch(error => this.log.error(`Cannot initialize i18n: ${error}`));
 
         // On the slave of a redundant pair everything is loaded, but the servers start when its host is the master
-        await (this as { redundancy?: { whenActive?: () => Promise<void> } }).redundancy?.whenActive?.();
-
+        // await (this as { redundancy?: { whenActive?: () => Promise<void> } }).redundancy?.whenActive?.();
+        // make this construct readable ...
+        // @ts-expect-error redundancy not yet defined, remove after js-controller updates types
+        await this.redundancy?.whenActive?.();
+        
         try {
             this.deviceManagement = new DeviceManagement(this);
 
