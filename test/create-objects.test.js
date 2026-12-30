@@ -37,15 +37,15 @@ async function createObjects(deviceClass, mode) {
 }
 
 describe('createObjects', function () {
-    it('creates a channel for each favorite position of a cover', async function () {
+    it('creates a folder for each favorite position of a cover', async function () {
         const objects = await createObjects('shellyplus2pm', 'cover');
 
         for (const position of [1, 2, 3]) {
             const id = `Cover0.FavoritePos${position}`;
             expect(objects.get(`${DEVICE_ID}.${id}.GoTo`)?.type).to.equal('state');
             expect(objects.get(`${DEVICE_ID}.${id}`)).to.deep.equal({
-                type: 'channel',
-                common: { name: `Channel ${id}` },
+                type: 'folder',
+                common: { name: `Folder ${id}` },
             });
         }
         expect(objects.get(`${DEVICE_ID}.Cover0`)?.type).to.equal('channel');
