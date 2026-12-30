@@ -250,6 +250,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 ### **WORK IN PROGRESS**
 - (@GermanBluefox) Added: Redundancy (using future js-controller only): Adapter supports the mode `warm`. The instance already runs on the second host and takes over within a few seconds, without a port or a connection before that
 - (mcm1957) Added: BLU Gateway Gen3 supports connected BLU TRV devices (states for config, status, remote data, firmware update and calling TRV methods)
+- (musatoktas) Fixed: objects above nested states, e.g. the favorite positions of covers, were missing (refers to #1849)
 
 ### 12.3.0-alpha.2 (2026-12-27)
 - (copilot) Adapter requires js-controller >= 7.2.5 now
