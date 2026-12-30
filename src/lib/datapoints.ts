@@ -83,7 +83,7 @@ import { shelly2pmg3 } from './devices/gen3/shelly2pmg3';
 import { shelly3em63g3 } from './devices/gen3/shelly3em63g3';
 import { shellyazht } from './devices/gen3/shellyazht';
 import { shellyazplug } from './devices/gen3/shellyazplug';
-import { shellyblugwg3 } from './devices/gen3/shellyblugwg3';
+import { shellyblugwg3, shellyblugwg3DynamicComponents } from './devices/gen3/shellyblugwg3';
 import { shellycamera } from './devices/gen3/shellycamera';
 import { shellyddimmerg3 } from './devices/gen3/shellyddimmerg3';
 import { shellydimmerg3 } from './devices/gen3/shellydimmerg3';
@@ -274,6 +274,7 @@ const devices: Record<string, DeviceDefinition> = {
 
 /** Devices which support components that are created/deleted at runtime */
 const deviceDynamicComponents: Record<string, DynamicComponentsDefinition> = {
+    shellyblugwg3: shellyblugwg3DynamicComponents,
     shellyirctrlg4: shellyirctrlg4DynamicComponents,
 };
 

@@ -27,12 +27,14 @@ jobs:
           PR_COUNT: ${{ toJson(github.event.workflow_run.pull_requests) }}
           HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
           WORKFLOW_NAME: ${{ github.event.workflow_run.name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           echo "=== workflow_run trigger parameters ==="
           echo "actor.login   : $ACTOR"
           echo "conclusion    : $CONCLUSION"
           echo "event         : $EVENT"
           echo "head_branch   : $HEAD_BRANCH"
+          echo "default_branch: $DEFAULT_BRANCH"
           echo "workflow name : $WORKFLOW_NAME"
           echo "pull_requests : $PR_COUNT"
           echo "pr[0].number  : ${PR_NUMBER:-<empty>}"
@@ -51,10 +53,11 @@ jobs:
           HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
           HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           number=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" \
             -f state=open -f head="$HEAD_OWNER:$HEAD_BRANCH" \
-            --jq ".[] | select(.head.sha == \"$HEAD_SHA\" and .base.ref == \"master\") | .number")
+            --jq '.[] | select(.head.sha == $ENV.HEAD_SHA and .base.ref == $ENV.DEFAULT_BRANCH) | .number')
           echo "number=$number" >> "$GITHUB_OUTPUT"
 
       - name: Auto-merge ioBroker-Bot PRs
