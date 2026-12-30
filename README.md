@@ -101,13 +101,17 @@ Please connect your devices directly to your (W)LAN and use a classic WLAN Repea
 | Shelly Plus Smoke (shellyplussmoke)            | ❌   | >= v6.5.0  |
 | Shelly Plus Uni (shellyplusuni)                | ❌   | >= v9.5.1  |
 | Shelly Pro 1 (shellypro1)                      | ❌   | >= v5.2.0  |
+| Shelly Pro 1 CB (shellypro1cb)                 | ❌   | >= v12.3.0 |
 | Shelly Pro 1 PM (shellypro1pm)                 | ❌   | >= v5.2.0  |
 | Shelly Pro 2 (shellypro2)                      | ❌   | >= v5.2.0  |
+| Shelly Pro 2 CB (shellypro2cb)                 | ❌   | >= v12.3.0 |
 | Shelly Pro 2 PM (shellypro2pm) (2)             | ❌   | >= v5.2.0  |
 | Shelly Pro 3 (shellypro3)                      | ❌   | >= v6.2.0  |
+| Shelly Pro 3 CB (shellypro3cb)                 | ❌   | >= v12.3.0 |
 | Shelly Pro 3 EM (shellypro3em) (3)             | ❌   | >= v6.4.0  |
 | Shelly Pro 3 EM (400A) (shellypro3em400) (3)   | ❌   | >= v10.4.1 |
 | Shelly Pro 3 EM 63 (shellypro3em63) (3)        | ❌   | >= v9.1.0  |
+| Shelly Pro 4 CB (shellypro4cb)                 | ❌   | >= v12.3.0 |
 | Shelly Pro 4 PM (shellypro4pm)                 | ❌   | >= v5.0.0  |
 | Shelly Pro Dimmer 0/1-10V PM (shellypro0110pm) | ❌   | >= v9.5.0  |
 | Shelly Pro Dimmer 1 PM (shellyprodm1pm)        | ❌   | >= v8.0.0  |
@@ -248,6 +252,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 
 -->
 ### **WORK IN PROGRESS**
+- (mcm1957) Added: support for Shelly Pro 1CB, 2CB, 3CB and 4CB circuit breakers (refers to #1229)
 - (@GermanBluefox) Added: Redundancy (using future js-controller only): Adapter supports the mode `warm`. The instance already runs on the second host and takes over within a few seconds, without a port or a connection before that
 - (mcm1957) Added: BLU Gateway Gen3 supports connected BLU TRV devices (states for config, status, remote data, firmware update and calling TRV methods)
 - (musatoktas) Fixed: objects above nested states, e.g. the favorite positions of covers, were missing (refers to #1849)
