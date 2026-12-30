@@ -74,10 +74,30 @@ export class ShellyAdapter extends Adapter {
 
         // On the slave of a redundant pair everything is loaded, but the servers start when its host is the master
         // await (this as { redundancy?: { whenActive?: () => Promise<void> } }).redundancy?.whenActive?.();
-        // make this construct readable ...
-        // @ts-expect-error redundancy not yet defined, remove after js-controller updates types
-        await this.redundancy?.whenActive?.();
-        
+        // original input - but lets make this construct readable and add a log if processing is stalled ...
+
+        // On the slave of a redundant pair everything is loaded, but the servers start when its host is the master
+        // if adapter class does not know reduncancy yet the call returns undefined. In this case setTimeout is skipped at all.
+        // If reduncacy is defined and returns a promise code execution could be paused at 'wait' In this case a log entry is
+        // output. If the promise is fulfilled immidiatly the timer will be canccelled befor the log is output.
+
+        // @ts-expect-error redundancy not yet defined, remove this line after adapter class is updated
+        const pending = this.redundancy?.whenActive?.();
+
+        if (pending) {
+            const timer = this.setTimeout(
+                () => this.log.info('[redundancy] waiting for host to become active...'),
+                500,
+            );
+            try {
+                await pending;
+            } finally {
+                this.clearTimeout(timer);
+            }
+        }
+
+        // go on with initialization
+
         try {
             this.deviceManagement = new DeviceManagement(this);
 
