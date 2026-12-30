@@ -39,6 +39,7 @@ jobs:
 
     runs-on: ${{ matrix.os }}
     strategy:
+      max-parallel: 3
       matrix:
         node-version: [22.x, 24.x, 26.x]
         # os: [ubuntu-latest, windows-latest, macos-latest]
