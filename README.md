@@ -251,7 +251,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
   ### **WORK IN PROGRESS**
 
 -->
-### **WORK IN PROGRESS**
+### 12.3.0-alpha.3 (2026-12-30)
 - (copilot) Adapter requires js-controller >= 7.2.5 now
 - (copilot) Adapter requires admin >= 8.3.5 now
 - (mcm1957) Added: support for Shelly Pro 1CB, 2CB, 3CB and 4CB circuit breakers (refers to #1229)
