@@ -248,6 +248,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 
 -->
 ### **WORK IN PROGRESS**
+- (@GermanBluefox) Added: Redundancy (using future js-controller only): Adapter supports the mode `warm`. The instance already runs on the second host and takes over within a few seconds, without a port or a connection before that
 - (mcm1957) Added: BLU Gateway Gen3 supports connected BLU TRV devices (states for config, status, remote data, firmware update and calling TRV methods)
 
 ### 12.3.0-alpha.2 (2026-12-27)
@@ -259,7 +260,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 - (Schimi1983) Fixed: MQTT devices are no longer disconnected by the online check right after they reconnected (refers to #1837)
 - (Schimi1983) Changed: the log names the state if a command could not be sent because the device is offline (refers to #1837)
 - (@GermanBluefox) Fixed: adapter crashed if a device disconnected while its values were being read
-- (mcm1957) Added device pictures for Shelly IR Controller Gen4, Shelly Nolu (Floor, Trigon, Hexo, Mosaic, Bars) Gen4, and Inkbird IAM-T1
+- (mcm1957) Added: device pictures for Shelly IR Controller Gen4, Shelly Nolu (Floor, Trigon, Hexo, Mosaic, Bars) Gen4, and Inkbird IAM-T1
 - (mcm1957) Added: Shelly IR Controller Gen4 (shellyirctrlg4) has been added
 
 ### 12.2.1 (2026-12-19)
