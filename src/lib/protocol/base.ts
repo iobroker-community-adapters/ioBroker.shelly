@@ -532,7 +532,8 @@ export class BaseClient implements ShellyClient {
     }
 
     private async updateDynamicComponents(): Promise<void> {
-        const types = datapoints.getDynamicComponents(this.getDeviceClass())?.components.map(c => c.type);
+        const definition = datapoints.getDynamicComponents(this.getDeviceClass());
+        const types = definition?.components.map(c => c.type);
         if (!types || !this.getDeviceId() || !this.getHttpEndpoint()) {
             return;
         }
@@ -543,8 +544,8 @@ export class BaseClient implements ShellyClient {
             let total = 0;
 
             do {
-                const body = await this.requestWithRetry(
-                    `/rpc/Shelly.GetComponents?dynamic_only=true&offset=${offset}`,
+                const body = await this.requestComponents(
+                    `/rpc/Shelly.GetComponents?${definition?.includeStatic ? '' : 'dynamic_only=true&'}offset=${offset}`,
                 );
                 const result = JSON.parse(body) as { components: { key: string }[]; total: number };
 
@@ -576,9 +577,54 @@ export class BaseClient implements ShellyClient {
             });
         } catch (err) {
             // Keep the known components - a failed request must not delete any states
-            this.adapter.log.warn(
-                `[updateDynamicComponents] Unable to read components of ${this.getLogInfo()}: ${err}`,
-            );
+            const answer = (err as { response?: { data?: unknown } })?.response?.data;
+            const message = `[updateDynamicComponents] Unable to read components of ${this.getLogInfo()}: ${err}${
+                typeof answer === 'string' && answer ? ` - ${answer.slice(0, 200)}` : ''
+            }`;
+
+            if (this.isClosing()) {
+                // e.g. the device restarts - the components are read again as soon as it is connected
+                this.adapter.log.debug(message);
+            } else {
+                this.adapter.log.warn(message);
+            }
+        }
+    }
+
+    /**
+     * Whether the connection to the device has been closed (or is just being closed)
+     */
+    protected isClosing(): boolean {
+        return !this.getDeviceId();
+    }
+
+    /**
+     * Read a list of components. A device which is about to restart (e.g. after a configuration change)
+     * answers with a server error or not at all, so the request is repeated until the connection is closed.
+     *
+     * @param url path of the request
+     */
+    private async requestComponents(url: string): Promise<string> {
+        for (let attempt = 0; ; attempt++) {
+            try {
+                return await this.requestWithRetry(url);
+            } catch (err) {
+                const status = (err as { response?: { status?: number } })?.response?.status;
+                if (attempt >= 3 || this.isClosing() || (status !== undefined && status < 500)) {
+                    throw err;
+                }
+
+                // 500 ms, 1000 ms, 2000 ms
+                const delay = 500 * 2 ** attempt;
+                this.adapter.log.debug(
+                    `[requestComponents] ${this.getLogInfo()}: ${err} - repeating "${url}" in ${delay} ms`,
+                );
+                await new Promise(resolve => setTimeout(resolve, delay));
+
+                if (this.isClosing()) {
+                    throw err;
+                }
+            }
         }
     }
 

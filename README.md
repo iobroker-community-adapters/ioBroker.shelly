@@ -159,9 +159,11 @@ Notes:
 | Shelly PM Mini Gen3 (shellypmminig3)               | ❌   | >= v7.0.0  |
 | Shelly Outdoor Plug S Gen3 (shellyoutdoorsg3)      | ❌   | >= v9.3.0  |
 | Shelly Shutter (shellyshutter) (1)                 | ❌   | >= v10.2.0 |
+| Shelly X Mod1 (xmod1) (2)                          | ❌   | >= v12.3.0 |
 
 Notes:
 (1) slat control requires >= v10.4.0
+(2) the MQTT client-id has to start with 'xmod1-' or 'shellyxmod1-', set it at the device if the module uses another product prefix
 (*) only partial support, full implementation work in progress
 
 ### Generation 4 (Gen 4)
@@ -248,6 +250,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 
 ### **WORK IN PROGRESS**
 - (copilot) Adapter requires node.js >= 22.22.2 now
+- (Schreckus) Added: support for Shelly X Mod1 (xmod1) (refers to #1085)
 
 <!--
   Placeholder for the next version (at the beginning of the line):

@@ -99,6 +99,7 @@ import { shellyplugpmg3 } from './devices/gen3/shellyplugpmg3';
 import { shellyplugsg3 } from './devices/gen3/shellyplugsg3';
 import { shellypmminig3 } from './devices/gen3/shellypmminig3';
 import { shellyshutter } from './devices/gen3/shellyshutter';
+import { xmod1, xmod1DynamicComponents } from './devices/gen3/xmod1';
 
 // Gen 4
 import { shelly0110dimg4 } from './devices/gen4/shelly0110dimg4';
@@ -234,6 +235,7 @@ const devices: Record<string, DeviceDefinition> = {
     shellyplugsg3,
     shellypmminig3,
     shellyshutter,
+    xmod1,
 
     // Gen 4
     shelly0110dimg4,
@@ -272,10 +274,11 @@ const devices: Record<string, DeviceDefinition> = {
     watervalve,
 };
 
-/** Devices which support components that are created/deleted at runtime */
+/** Devices whose components are read from the device */
 const deviceDynamicComponents: Record<string, DynamicComponentsDefinition> = {
     shellyblugwg3: shellyblugwg3DynamicComponents,
     shellyirctrlg4: shellyirctrlg4DynamicComponents,
+    xmod1: xmod1DynamicComponents,
 };
 
 function getDynamicComponents(deviceClass: string): DynamicComponentsDefinition | undefined {
@@ -424,6 +427,7 @@ const deviceGen: Record<string, number> = {
     shellyplugsg3: 3,
     shellypmminig3: 3,
     shellyshutter: 3,
+    xmod1: 3,
 
     // Gen 4
     shelly0110dimg4: 4,
@@ -561,6 +565,7 @@ const deviceGroupMap: Record<string, string> = {
     shellyplugsg3: 'plug',
     shellypmminig3: 'meter',
     shellyshutter: 'cover',
+    xmod1: 'relay',
 
     // Gen 4
     shelly0110dimg4: 'dimmer',
@@ -697,6 +702,7 @@ const deviceIcons: Record<string, string> = {
     shellyplugsg3: 'shellyplugsg3',
     shellypmminig3: 'shellypmminig3',
     shellyshutter: 'shellyshutter',
+    xmod1: 'xmod1',
 
     // Gen 4
     shelly0110dimg4: 'shelly0110dimg4',
@@ -834,6 +840,7 @@ const deviceKnowledgeBase: Record<string, string | undefined> = {
     shellyplugsg3: 'https://kb.shelly.cloud/knowledge-base/shelly-plug-s-mtr-gen3',
     shellypmminig3: 'https://kb.shelly.cloud/knowledge-base/shelly-pm-mini-gen3',
     shellyshutter: 'https://kb.shelly.cloud/knowledge-base/shelly-shutter',
+    xmod1: undefined, // no knowledgebase link verified yet
 
     // Gen 4
     shelly0110dimg4: 'https://kb.shelly.cloud/knowledge-base/shelly-dimmer-0-1-10v-pm-gen4',
@@ -972,6 +979,7 @@ const deviceTypes: Record<string, string[]> = {
     shellyplugsg3: ['shellyplugsg3'],
     shellypmminig3: ['shellypmminig3'],
     shellyshutter: ['shellyshutter'],
+    xmod1: ['xmod1'],
 
     // Gen 4
     shelly0110dimg4: ['shelly0110dimg4'],
@@ -1157,6 +1165,15 @@ function getDeviceByClass(
     return device;
 }
 
+/** Device classes some devices report instead of the usual one */
+const deviceClassAliases: Record<string, string> = {
+    shellyxmod1: 'xmod1',
+};
+
+function resolveDeviceClass(deviceClass: string): string {
+    return deviceClassAliases[deviceClass] ?? deviceClass;
+}
+
 function getDeviceClassByType(deviceType: string | undefined): string | undefined {
     return Object.keys(deviceTypes).find(key => deviceType !== undefined && deviceTypes[key].includes(deviceType));
 }
@@ -1209,6 +1226,7 @@ export {
     getDeviceByClass,
     getDynamicComponents,
     getDeviceClassByType,
+    resolveDeviceClass,
     getDeviceGroupByClass,
     getDeviceGen,
     getDeviceIcon,
