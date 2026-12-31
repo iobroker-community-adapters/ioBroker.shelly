@@ -139,7 +139,7 @@ class MQTTClient extends BaseClient {
             let id = this.getId();
             if (id) {
                 id = id.replace(/(.+?)\/(.+?)\/(.*)/, '$2');
-                this.deviceClass = id.replace(/(.+)-(.+)/, '$1');
+                this.deviceClass = datapoints.resolveDeviceClass(id.replace(/(.+)-(.+)/, '$1'));
             }
         }
         return this.deviceClass ?? '';
@@ -237,6 +237,28 @@ class MQTTClient extends BaseClient {
 
     replacePrefixIn(topic: string): string {
         return new String(topic).replace(new RegExp('<mqttprefix>', 'g'), this.getMqttPrefix());
+    }
+
+    /**
+     * Whether the packet contains the IP address the initialization of a device with dynamic components is waiting for
+     *
+     * @param packet - MQTT publish packet
+     */
+    private isAwaitedIpResponse(packet: MqttPacket): boolean {
+        if (
+            !this.pendingIpFromRpcResolve ||
+            packet.topic !== `${INIT_SRC}/rpc` ||
+            !datapoints.getDynamicComponents(this.getDeviceClass())
+        ) {
+            return false;
+        }
+
+        try {
+            const result = JSON.parse(String(packet.payload))?.result;
+            return !!(result?.eth?.ip || result?.wifi?.sta_ip);
+        } catch {
+            return false;
+        }
     }
 
     /**
@@ -461,6 +483,10 @@ class MQTTClient extends BaseClient {
         }
         // end() sends the CONNACK first; destroy() afterwards also closes a half-open socket
         this.stream?.end(() => this.stream?.destroy());
+    }
+
+    protected isClosing(): boolean {
+        return this.destroying || super.isClosing();
     }
 
     async destroy(): Promise<void> {
@@ -1202,6 +1228,12 @@ class MQTTClient extends BaseClient {
                 this.adapter.log.debug(
                     `[MQTT] Publish: ${this.getLogInfo()} - destruction in progress, ignoring packet`,
                 );
+                return;
+            }
+
+            // The initialization waits for the IP address, the components can't be read without it
+            if (this.initializing && this.isAwaitedIpResponse(packet)) {
+                await this.processPublishPacket(packet);
                 return;
             }
 

@@ -211,6 +211,11 @@ export interface DynamicComponentsDefinition {
     /** Supported component types. */
     components: DynamicComponentDefinition[];
     /**
+     * Read all components of the device instead of the dynamic ones (ids 200-299) only. Required for devices
+     * whose number of static components (e.g. `switch:0`) depends on the configuration of the device.
+     */
+    includeStatic?: boolean;
+    /**
      * Device specific events after which the list of all dynamic components is read again,
      * whichever component sends them.
      */

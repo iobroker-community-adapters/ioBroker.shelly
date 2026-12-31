@@ -774,6 +774,32 @@ describe('Test Device Registry Completeness', function () {
         }
     });
 
+    it('Adds inputs and outputs of Shelly X Mod1 as configured at the device', function () {
+        const ids = keys => Object.keys(datapoints.getDeviceByClass('xmod1', 'mqtt', undefined, undefined, keys));
+        const channels = keys => [
+            ...new Set(
+                ids(keys)
+                    .map(id => id.split('.')[0])
+                    .filter(id => /^(Relay|Input)/.test(id)),
+            ),
+        ];
+
+        expect(channels([])).to.be.empty;
+        expect(channels(['input:0', 'input:1', 'switch:0', 'temperature:100'])).to.deep.equal([
+            'Input0',
+            'Input1',
+            'Relay0',
+        ]);
+        // input:100 belongs to the add-on
+        expect(channels(['input:7', 'input:100'])).to.deep.equal(['Input7']);
+        expect(datapoints.getDynamicComponents('xmod1').includeStatic).to.be.true;
+    });
+
+    it('Resolves other device classes reported by a device', function () {
+        expect(datapoints.resolveDeviceClass('shellyxmod1')).to.equal('xmod1');
+        expect(datapoints.resolveDeviceClass('shellyplus1')).to.equal('shellyplus1');
+    });
+
     it('Adds states for existing dynamic components only', function () {
         const without = datapoints.getDeviceByClass('shellyirctrlg4', 'mqtt');
         expect(Object.keys(without).filter(id => /^IR(Device|Code)/.test(id))).to.be.empty;

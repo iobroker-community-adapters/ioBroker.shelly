@@ -82,4 +82,55 @@ describe('HTTP polling of states which are read on change only', function () {
         expect(is({ method: 'NotifyEvent', params: { events: [{ event: 'code_learned' }] } })).to.be.true;
         expect(is({ method: 'NotifyStatus', params: { sys: { uptime: 3 } } })).to.be.false;
     });
+
+    describe('reading components of a device which answers with an error', function () {
+        this.timeout(10000);
+        let warnings;
+        let failures;
+
+        beforeEach(function () {
+            warnings = [];
+            client.adapter.log.warn = message => warnings.push(message);
+            client.adapter.setState = async () => {};
+            client.deleteOldStates = async () => {};
+            client.createObjects = async () => {};
+            client.getDeviceClass = () => 'xmod1';
+            client.requestAsync = async url => {
+                requests.push(url);
+                if (failures-- > 0) {
+                    throw Object.assign(new Error('Request failed with status code 500'), {
+                        response: { status: 500, data: '{"code":-1,"message":"busy"}' },
+                    });
+                }
+                return JSON.stringify({ components: [{ key: 'input:0' }, { key: 'switch:0' }], total: 2 });
+            };
+        });
+
+        it('repeats the request', async function () {
+            failures = 2;
+            await client.refreshDynamicComponents();
+            expect(requests).to.have.length(3);
+            expect(client.dynamicComponents).to.deep.equal(['input:0', 'switch:0']);
+            expect(warnings).to.be.empty;
+        });
+
+        it('keeps the known components and logs the answer if the error persists', async function () {
+            failures = Infinity;
+            client.dynamicComponents = ['switch:0'];
+            await client.refreshDynamicComponents();
+            expect(requests).to.have.length(4);
+            expect(client.dynamicComponents).to.deep.equal(['switch:0']);
+            expect(warnings).to.have.length(1);
+            expect(warnings[0]).to.contain('"message":"busy"');
+        });
+
+        it('stops without a warning if the connection is closed meanwhile', async function () {
+            failures = Infinity;
+            const refresh = client.refreshDynamicComponents();
+            client.getDeviceId = () => undefined;
+            await refresh;
+            expect(requests.length).to.be.at.most(1);
+            expect(warnings).to.be.empty;
+        });
+    });
 });
