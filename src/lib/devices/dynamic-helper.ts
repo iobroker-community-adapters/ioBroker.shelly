@@ -1,4 +1,4 @@
-import type { DeviceDefinition } from '../deviceTypes';
+import type { DeviceDefinition, DynamicComponentDefinition } from '../deviceTypes';
 
 /**
  * This module contains helpers to add DYNAMIC COMPONENTS
@@ -6,7 +6,7 @@ import type { DeviceDefinition } from '../deviceTypes';
  * see https://shelly-api-docs.shelly.cloud/gen2/DynamicComponents/
  *
  * VIRTUAL COMPONENTS (addVirtual*) can be added automatically by code or explicitly configured for devices.
- * The IR components (addIRDevice, addIRCode) are added for the instances which exist on the device.
+ * The IR components (addIRDevice, addIRCode) and the BluTrv component (addBluTrv) are added for the instances which exist on the device.
  */
 
 /**
@@ -555,6 +555,53 @@ function addVirtualText(
     }
 }
 
+/**
+ * Virtual component types which are added automatically for the instances found on a device.
+ * The states are created below VIRTUAL, e.g. VIRTUAL.boolean200.Value
+ */
+const virtualComponentTypes: Record<
+    string,
+    {
+        add: (deviceObj: DeviceDefinition, id: number, access: string) => void;
+        access: string;
+    }
+> = {
+    boolean: { add: addVirtualBoolean, access: 'crw' },
+    button: { add: addVirtualButton, access: 'cw' },
+    enum: { add: addVirtualEnum, access: 'crw' },
+    group: { add: addVirtualGroup, access: 'crw' },
+    number: { add: addVirtualNumber, access: 'crw' },
+    text: { add: addVirtualText, access: 'crw' },
+};
+
+/**
+ * Adds the states of one virtual component instance found on the device
+ *
+ * @param deviceObj
+ * @param type component type as used in the component key, e.g. boolean
+ * @param id
+ */
+function addVirtualComponent(deviceObj: DeviceDefinition, type: string, id: number): void {
+    const component = virtualComponentTypes[type];
+    if (!component) {
+        return;
+    }
+
+    const states: DeviceDefinition = {};
+    component.add(states, id, component.access);
+
+    // Boolean200.Value -> VIRTUAL.boolean200.Value
+    for (const [stateId, state] of Object.entries(states)) {
+        deviceObj[`VIRTUAL.${type}${id}.${stateId.split('.').slice(1).join('.')}`] = state;
+    }
+}
+
+/** Dynamic component definitions of all virtual component types */
+const virtualDynamicComponents: DynamicComponentDefinition[] = Object.keys(virtualComponentTypes).map(type => ({
+    type,
+    add: (deviceObj, id) => addVirtualComponent(deviceObj, type, id),
+}));
+
 function addIRDevice(deviceObj: DeviceDefinition, deviceId: number): void {
     deviceObj[`IRDevice${deviceId}.Name`] = {
         mqtt: {
@@ -872,13 +919,268 @@ function addIRCode(deviceObj: DeviceDefinition, codeId: number): void {
     };
 }
 
+/**
+ * Component BluTrv
+ * https://shelly-api-docs.shelly.cloud/gen2/Devices/Gen3/ShellyBluGwG3/#blutrv
+ *
+ * Adds the states of a Shelly BLU TRV connected to the BLU Gateway Gen3.
+ * - Config: BluTrv.GetConfig / BluTrv.SetConfig
+ * - Status: BluTrv.GetStatus
+ * - Remote data of the TRV: BluTrv.GetRemoteStatus / BluTrv.GetRemoteConfig / BluTrv.GetRemoteDeviceInfo
+ * - Methods: BluTrv.Call, BluTrv.Delete, BluTrv.UpdateFirmware, BluTrv.CheckForUpdates
+ *
+ * @param deviceObj
+ * @param blutrvId
+ */
+function addBluTrv(deviceObj: DeviceDefinition, blutrvId: number): void {
+    const prefix = `BluTrv${blutrvId}`;
+    const configUrl = `/rpc/BluTrv.GetConfig?id=${blutrvId}`;
+    const statusUrl = `/rpc/BluTrv.GetStatus?id=${blutrvId}`;
+    const rpc = (self: { getNextMsgId: () => number }, method: string, params: Record<string, unknown>): string =>
+        JSON.stringify({ id: self.getNextMsgId(), src: 'iobroker', method, params });
+
+    // Config
+    deviceObj[`${prefix}.Name`] = {
+        mqtt: {
+            http_publish: configUrl,
+            http_publish_on_change: true,
+            http_publish_funct: value => (value ? JSON.parse(value).name : undefined),
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => rpc(self, 'BluTrv.SetConfig', { id: blutrvId, config: { name: value } }),
+        },
+        common: { name: 'Name', type: 'string', role: 'text', read: true, write: true },
+    };
+
+    deviceObj[`${prefix}.Address`] = {
+        mqtt: {
+            http_publish: configUrl,
+            http_publish_on_change: true,
+            http_publish_funct: value => (value ? JSON.parse(value).addr : undefined),
+        },
+        common: { name: 'Bluetooth address', type: 'string', role: 'text', read: true, write: false },
+    };
+
+    deviceObj[`${prefix}.EncryptionKey`] = {
+        mqtt: {
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => rpc(self, 'BluTrv.SetConfig', { id: blutrvId, config: { key: value } }),
+        },
+        common: { name: 'Encryption key', type: 'string', role: 'text', read: false, write: true },
+    };
+
+    deviceObj[`${prefix}.TemperatureSensors`] = {
+        mqtt: {
+            http_publish: configUrl,
+            http_publish_on_change: true,
+            http_publish_funct: value => (value ? JSON.stringify(JSON.parse(value).temp_sensors) : undefined),
+        },
+        common: { name: 'Temperature sensors', type: 'string', role: 'json', read: true, write: false },
+    };
+
+    deviceObj[`${prefix}.WindowSensors`] = {
+        mqtt: {
+            http_publish: configUrl,
+            http_publish_on_change: true,
+            http_publish_funct: value => (value ? JSON.stringify(JSON.parse(value).dw_sensors) : undefined),
+        },
+        common: { name: 'Window sensors', type: 'string', role: 'json', read: true, write: false },
+    };
+
+    // Status
+    const status = (key: string, funct: (status: any) => any, common: ioBroker.StateCommon): void => {
+        deviceObj[`${prefix}.${key}`] = {
+            mqtt: {
+                mqtt_publish: `<mqttprefix>/status/blutrv:${blutrvId}`,
+                mqtt_publish_funct: value => funct(JSON.parse(value)),
+                http_publish: statusUrl,
+                http_publish_funct: value => (value ? funct(JSON.parse(value)) : undefined),
+            },
+            common,
+        };
+    };
+
+    status('TargetTemperature', s => s.target_C, {
+        name: 'Target temperature',
+        type: 'number',
+        role: 'level.temperature',
+        read: true,
+        write: true,
+        unit: '°C',
+    });
+    deviceObj[`${prefix}.TargetTemperature`].mqtt!.mqtt_cmd = '<mqttprefix>/rpc';
+    deviceObj[`${prefix}.TargetTemperature`].mqtt!.mqtt_cmd_funct = (value, self) =>
+        rpc(self, 'BluTrv.Call', { id: blutrvId, method: 'TRV.SetTarget', params: { id: 0, target_C: value } });
+
+    status('CurrentTemperature', s => s.current_C, {
+        name: 'Current temperature',
+        type: 'number',
+        role: 'value.temperature',
+        read: true,
+        write: false,
+        unit: '°C',
+    });
+    status('ValvePosition', s => s.pos, {
+        name: 'Valve position',
+        type: 'number',
+        role: 'value.valve',
+        read: true,
+        write: false,
+        unit: '%',
+    });
+    status('Errors', s => JSON.stringify(s.errors), {
+        name: 'Device errors',
+        type: 'string',
+        role: 'json',
+        read: true,
+        write: false,
+    });
+    status('RSSI', s => s.rssi, {
+        name: 'RSSI',
+        type: 'number',
+        role: 'value',
+        read: true,
+        write: false,
+        unit: 'dBm',
+    });
+    status('Battery', s => s.battery, {
+        name: 'Battery charge level',
+        type: 'number',
+        role: 'value.battery',
+        read: true,
+        write: false,
+        unit: '%',
+    });
+    status('PacketId', s => s.packet_id, {
+        name: 'Packet ID',
+        type: 'number',
+        role: 'value',
+        read: true,
+        write: false,
+    });
+    status('LastUpdated', s => s.last_updated_ts, {
+        name: 'Last update timestamp',
+        type: 'number',
+        role: 'value.time',
+        read: true,
+        write: false,
+    });
+    status('Encrypted', s => s.key, {
+        name: 'Encrypted',
+        type: 'boolean',
+        role: 'indicator',
+        read: true,
+        write: false,
+    });
+    status('Paired', s => s.paired, {
+        name: 'Paired',
+        type: 'boolean',
+        role: 'indicator',
+        read: true,
+        write: false,
+    });
+    status('RpcCapable', s => s.rpc, {
+        name: 'RPC capable',
+        type: 'boolean',
+        role: 'indicator',
+        read: true,
+        write: false,
+    });
+    status('StateCounter', s => s.rsv, {
+        name: 'State counter',
+        type: 'number',
+        role: 'value',
+        read: true,
+        write: false,
+    });
+    status('FirmwareVersion', s => s.fw_ver, {
+        name: 'Firmware version',
+        type: 'string',
+        role: 'text',
+        read: true,
+        write: false,
+    });
+
+    // Remote data of the TRV (read from the TRV via bluetooth, read once and after a reconnect)
+    const remote = (key: string, method: string, field: string, name: string): void => {
+        deviceObj[`${prefix}.${key}`] = {
+            mqtt: {
+                http_publish: `/rpc/${method}?id=${blutrvId}`,
+                http_publish_on_change: true,
+                http_publish_funct: value => (value ? JSON.stringify(JSON.parse(value)[field]) : undefined),
+            },
+            common: { name, type: 'string', role: 'json', read: true, write: false },
+        };
+    };
+    remote('RemoteStatus', 'BluTrv.GetRemoteStatus', 'status', 'Remote status');
+    remote('RemoteConfig', 'BluTrv.GetRemoteConfig', 'config', 'Remote config');
+    remote('RemoteDeviceInfo', 'BluTrv.GetRemoteDeviceInfo', 'device_info', 'Remote device info');
+
+    deviceObj[`${prefix}.LatestFirmware`] = {
+        mqtt: {
+            http_publish: '/rpc/BluTrv.CheckForUpdates',
+            http_publish_on_change: true,
+            http_publish_funct: value => (value ? JSON.parse(value).fw_id : undefined),
+        },
+        common: { name: 'Latest firmware version', type: 'string', role: 'text', read: true, write: false },
+    };
+
+    // Methods
+    deviceObj[`${prefix}.Call`] = {
+        mqtt: {
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                const call = typeof value === 'string' ? JSON.parse(value) : value;
+                const params: Record<string, unknown> = { id: blutrvId, method: call.method };
+                if (call.params !== undefined) {
+                    params.params = call.params;
+                }
+                return rpc(self, 'BluTrv.Call', params);
+            },
+        },
+        common: {
+            name: 'Call RPC method of BLU TRV',
+            type: 'string',
+            role: 'json',
+            read: false,
+            write: true,
+        },
+    };
+
+    deviceObj[`${prefix}.UpdateFirmware`] = {
+        mqtt: {
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (_value, self) => rpc(self, 'BluTrv.UpdateFirmware', { id: blutrvId }),
+        },
+        common: { name: 'Update firmware', type: 'boolean', role: 'button', read: false, write: true },
+    };
+
+    deviceObj[`${prefix}.UpdateBootloader`] = {
+        mqtt: {
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (_value, self) => rpc(self, 'BluTrv.UpdateFirmware', { id: blutrvId, bootloader: true }),
+        },
+        common: { name: 'Update bootloader', type: 'boolean', role: 'button', read: false, write: true },
+    };
+
+    deviceObj[`${prefix}.Delete`] = {
+        mqtt: {
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (_value, self) => rpc(self, 'BluTrv.Delete', { id: blutrvId }),
+        },
+        common: { name: 'Delete BLU TRV', type: 'boolean', role: 'button', read: false, write: true },
+    };
+}
+
 export {
+    addBluTrv,
     addIRCode,
     addIRDevice,
     addVirtualBoolean,
     addVirtualButton,
+    addVirtualComponent,
     addVirtualEnum,
     addVirtualGroup,
     addVirtualNumber,
     addVirtualText,
+    virtualDynamicComponents,
 };

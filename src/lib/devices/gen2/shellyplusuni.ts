@@ -31,7 +31,7 @@ shellyHelperGen2.addTemperatureSensor(shellyplusuni, 102);
 shellyHelperGen2.addTemperatureSensor(shellyplusuni, 103);
 shellyHelperGen2.addTemperatureSensor(shellyplusuni, 104);
 
-shellyHelperGen2.addVoltmeterSensor(shellyplusuni, 100);
+shellyHelperGen2.addVoltmeterSensor(shellyplusuni, 100, true);
 // as ranges are device specific, lets add the translation locally
 shellyplusuni[`Voltmeter100.Range`].common.states = {
     0: '0 - 15 VDC',
