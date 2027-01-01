@@ -255,6 +255,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 
 -->
 ### **WORK IN PROGRESS**
+- (Schimi1983) The firmware update notification is only sent once for new updates instead of every 15 minutes (#1013)
 
 - (mcm1957) Added: virtual components of Gen2+ devices are detected automatically and created below `VIRTUAL`
 
