@@ -8966,8 +8966,9 @@ function addTemperatureSensor(deviceObj: DeviceDefinition, sensorId: number): vo
  *
  * @param deviceObj
  * @param sensorId
+ * @param hasRange true if the voltmeter supports the configurable range
  */
-function addVoltmeterSensor(deviceObj: DeviceDefinition, sensorId: number): void {
+function addVoltmeterSensor(deviceObj: DeviceDefinition, sensorId: number, hasRange: boolean): void {
     deviceObj[`Voltmeter${sensorId}.ChannelName`] = {
         mqtt: {
             http_publish: `/rpc/Voltmeter.GetConfig?id=${sensorId}`,
@@ -9020,28 +9021,30 @@ function addVoltmeterSensor(deviceObj: DeviceDefinition, sensorId: number): void
         },
     };
 
-    deviceObj[`Voltmeter${sensorId}.Range`] = {
-        mqtt: {
-            http_publish: `/rpc/Voltmeter.GetConfig?id=${sensorId}`,
-            http_publish_funct: value => (value ? JSON.parse(value).range : undefined),
-            mqtt_cmd: '<mqttprefix>/rpc',
-            mqtt_cmd_funct: (value, self) => {
-                return JSON.stringify({
-                    id: self.getNextMsgId(),
-                    src: 'iobroker',
-                    method: 'Voltmeter.SetConfig',
-                    params: { id: sensorId, config: { range: value } },
-                });
+    if (hasRange) {
+        deviceObj[`Voltmeter${sensorId}.Range`] = {
+            mqtt: {
+                http_publish: `/rpc/Voltmeter.GetConfig?id=${sensorId}`,
+                http_publish_funct: value => (value ? JSON.parse(value).range : undefined),
+                mqtt_cmd: '<mqttprefix>/rpc',
+                mqtt_cmd_funct: (value, self) => {
+                    return JSON.stringify({
+                        id: self.getNextMsgId(),
+                        src: 'iobroker',
+                        method: 'Voltmeter.SetConfig',
+                        params: { id: sensorId, config: { range: value } },
+                    });
+                },
             },
-        },
-        common: {
-            name: 'Range',
-            type: 'number',
-            role: 'level',
-            read: true,
-            write: true,
-        },
-    };
+            common: {
+                name: 'Range',
+                type: 'number',
+                role: 'level',
+                read: true,
+                write: true,
+            },
+        };
+    }
 
     deviceObj[`Voltmeter${sensorId}.voltage`] = {
         mqtt: {
@@ -9082,6 +9085,286 @@ function addVoltmeterSensor(deviceObj: DeviceDefinition, sensorId: number): void
             read: true,
             write: false,
             unit: 'V',
+        },
+    };
+}
+
+/**
+ * Adds a circuit breaker (CB) component definition for Gen 2+ devices
+ * see
+ * https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/CB
+ *
+ * @param deviceObj
+ * @param cbId
+ */
+function addCB(deviceObj: DeviceDefinition, cbId: number): void {
+    deviceObj[`CB${cbId}.ChannelName`] = {
+        mqtt: {
+            http_publish: `/rpc/CB.GetConfig?id=${cbId}`,
+            http_publish_funct: async (value, self) => {
+                return value ? await shellyHelper.setChannelName(self, `CB${cbId}`, JSON.parse(value).name) : undefined;
+            },
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'CB.SetConfig',
+                    params: { id: cbId, config: { name: value } },
+                });
+            },
+        },
+        common: {
+            name: 'Channel name',
+            type: 'string',
+            role: 'text',
+            read: true,
+            write: true,
+        },
+    };
+
+    deviceObj[`CB${cbId}.AutoRecoveryDelay`] = {
+        mqtt: {
+            http_publish: `/rpc/CB.GetConfig?id=${cbId}`,
+            http_publish_funct: value => (value ? JSON.parse(value).autorecovery_delay : undefined),
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'CB.SetConfig',
+                    params: { id: cbId, config: { autorecovery_delay: value } },
+                });
+            },
+        },
+        common: {
+            name: 'Auto recovery delay',
+            type: 'number',
+            role: 'level.timer',
+            read: true,
+            write: true,
+            unit: 's',
+            min: 0,
+        },
+    };
+
+    deviceObj[`CB${cbId}.AutoRecoveryEnable`] = {
+        mqtt: {
+            http_publish: `/rpc/CB.GetConfig?id=${cbId}`,
+            http_publish_funct: value => (value ? JSON.parse(value).autorecovery_enable : undefined),
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'CB.SetConfig',
+                    params: { id: cbId, config: { autorecovery_enable: value } },
+                });
+            },
+        },
+        common: {
+            name: 'Auto recovery enabled',
+            type: 'boolean',
+            role: 'switch.enable',
+            read: true,
+            write: true,
+        },
+    };
+
+    deviceObj[`CB${cbId}.Errors`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/cb:${cbId}`,
+            mqtt_publish_funct: value => {
+                const errors = JSON.parse(value).errors;
+                return Array.isArray(errors) ? errors.join(',') : '';
+            },
+        },
+        common: {
+            name: 'Errors',
+            type: 'string',
+            role: 'text',
+            read: true,
+            write: false,
+        },
+    };
+
+    deviceObj[`CB${cbId}.Output`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/cb:${cbId}`,
+            mqtt_publish_funct: value => JSON.parse(value).output,
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'CB.Set',
+                    params: { id: cbId, output: value },
+                });
+            },
+        },
+        common: {
+            name: 'Switch',
+            type: 'boolean',
+            role: 'switch',
+            read: true,
+            write: true,
+            def: false,
+        },
+    };
+
+    deviceObj[`CB${cbId}.ReactionDelay`] = {
+        mqtt: {
+            http_publish: `/rpc/CB.GetConfig?id=${cbId}`,
+            http_publish_funct: value => (value ? JSON.parse(value).reaction_delay : undefined),
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'CB.SetConfig',
+                    params: { id: cbId, config: { reaction_delay: value } },
+                });
+            },
+        },
+        common: {
+            name: 'Reaction delay',
+            type: 'number',
+            role: 'level.timer',
+            read: true,
+            write: true,
+            unit: 's',
+            min: 0,
+        },
+    };
+
+    deviceObj[`CB${cbId}.Safety`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/cb:${cbId}`,
+            mqtt_publish_funct: value => JSON.parse(value).safety,
+        },
+        common: {
+            name: 'Safety switch locked',
+            type: 'boolean',
+            role: 'indicator',
+            read: true,
+            write: false,
+        },
+    };
+
+    deviceObj[`CB${cbId}.source`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/cb:${cbId}`,
+            mqtt_publish_funct: value => JSON.parse(value).source,
+        },
+        common: {
+            name: 'Source of last command',
+            type: 'string',
+            role: 'text',
+            read: true,
+            write: false,
+        },
+    };
+
+    deviceObj[`CB${cbId}.Temperature`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/cb:${cbId}`,
+            mqtt_publish_funct: value => JSON.parse(value).temperature?.tC ?? undefined,
+        },
+        common: {
+            name: 'Temperature',
+            type: 'number',
+            role: 'value.temperature',
+            read: true,
+            write: false,
+            unit: '°C',
+        },
+    };
+
+    deviceObj[`CB${cbId}.TotalCycles`] = {
+        mqtt: {
+            mqtt_publish: `<mqttprefix>/status/cb:${cbId}`,
+            mqtt_publish_funct: value => JSON.parse(value).total_cycles,
+        },
+        common: {
+            name: 'Total cycles',
+            type: 'number',
+            role: 'value',
+            read: true,
+            write: false,
+        },
+    };
+
+    deviceObj[`CB${cbId}.UndervoltageLimit`] = {
+        mqtt: {
+            http_publish: `/rpc/CB.GetConfig?id=${cbId}`,
+            http_publish_funct: value => (value ? JSON.parse(value).undervoltage_limit : undefined),
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'CB.SetConfig',
+                    params: { id: cbId, config: { undervoltage_limit: value } },
+                });
+            },
+        },
+        common: {
+            name: 'Undervoltage limit',
+            type: 'number',
+            role: 'level.voltage',
+            read: true,
+            write: true,
+            unit: 'V',
+            min: 0,
+        },
+    };
+
+    deviceObj[`CB${cbId}.VoltageLimit`] = {
+        mqtt: {
+            http_publish: `/rpc/CB.GetConfig?id=${cbId}`,
+            http_publish_funct: value => (value ? JSON.parse(value).voltage_limit : undefined),
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'CB.SetConfig',
+                    params: { id: cbId, config: { voltage_limit: value } },
+                });
+            },
+        },
+        common: {
+            name: 'Overvoltage limit',
+            type: 'number',
+            role: 'level.voltage',
+            read: true,
+            write: true,
+            unit: 'V',
+            min: 0,
+        },
+    };
+
+    deviceObj[`CB${cbId}.VoltageThreshold`] = {
+        mqtt: {
+            http_publish: `/rpc/CB.GetConfig?id=${cbId}`,
+            http_publish_funct: value => (value ? JSON.parse(value).voltage_thr : undefined),
+            mqtt_cmd: '<mqttprefix>/rpc',
+            mqtt_cmd_funct: (value, self) => {
+                return JSON.stringify({
+                    id: self.getNextMsgId(),
+                    src: 'iobroker',
+                    method: 'CB.SetConfig',
+                    params: { id: cbId, config: { voltage_thr: value } },
+                });
+            },
+        },
+        common: {
+            name: 'Voltage threshold',
+            type: 'number',
+            role: 'level',
+            read: true,
+            write: true,
+            min: 0,
         },
     };
 }
@@ -9699,6 +9982,7 @@ function addLedStrip(deviceObj: DeviceDefinition, ledStripId: number): void {
 
 export {
     addAnalogInput,
+    addCB,
     addCCT,
     addCounterInput,
     addCover,
