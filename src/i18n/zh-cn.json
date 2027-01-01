@@ -264,7 +264,7 @@
     "Mode": "模式",
     "Mode / Profile": "模式 / 配置文件",
     "Model": "型号",
-    "Motion": "人体移动",
+    "Motion": "移动检测",
     "Motion activation threshold": "移动检测阈值",
     "Motion release threshold": "移动结束阈值",
     "MQTT connected": "MQTT 已连接",
