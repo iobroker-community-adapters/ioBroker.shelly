@@ -273,6 +273,8 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 - (Schimi1983) Fixed: MQTT devices are no longer disconnected by the online check right after they reconnected (refers to #1837)
 - (Schimi1983) Changed: the log names the state if a command could not be sent because the device is offline (refers to #1837)
 - (@GermanBluefox) Fixed: adapter crashed if a device disconnected while its values were being read
+- (GermanBluefox) Added: state `mac` for Gen 1 devices
+- (GermanBluefox) Fixed: MAC address, firmware version, uptime and signal strength of sleeping (battery powered) Gen 2+ devices are updated on every wake-up
 
 ### 12.2.1 (2026-12-19)
 

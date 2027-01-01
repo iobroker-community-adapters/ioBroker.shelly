@@ -921,70 +921,7 @@ export class BaseClient implements ShellyClient {
                 if (onChangeOnly && generation === this.httpReadGeneration) {
                     this.httpReadUrls.add(httpUrl);
                 }
-                for (const id of dps) {
-                    const dp = this.device[id];
-                    if (dp?.state) {
-                        const fullStateId = `${this.getDeviceId()}.${dp.state}`;
-                        let value: any = body;
-                        try {
-                            this.adapter.log.silly(
-                                `[httpIoBrokerState] Updating state ${fullStateId} for ${this.getLogInfo()}: ${body}`,
-                            );
-
-                            const block = dp[this.type];
-                            if (block?.http_publish_funct) {
-                                value = isAsync(block.http_publish_funct)
-                                    ? await block.http_publish_funct(value, this)
-                                    : block.http_publish_funct(value, this);
-                            }
-
-                            if (dp.common.type === 'boolean' && value === 'false') {
-                                value = false;
-                            }
-                            if (dp.common.type === 'boolean' && value === 'true') {
-                                value = true;
-                            }
-                            if (dp.common.type === 'number' && value !== undefined && value !== null) {
-                                value = Number(value);
-                            }
-
-                            if (Object.prototype.hasOwnProperty.call(this.device, dp.state)) {
-                                if (
-                                    value !== undefined &&
-                                    (!Object.prototype.hasOwnProperty.call(this.stateValueCache, fullStateId) ||
-                                        this.stateValueCache[fullStateId] !== value ||
-                                        this.adapter.config.updateUnchangedObjects)
-                                ) {
-                                    this.adapter.log.debug(
-                                        `[httpIoBrokerState] State change ${this.getLogInfo()}: state: ${fullStateId}, value: ${JSON.stringify(value)}`,
-                                    );
-                                    this.stateValueCache[fullStateId] = value;
-                                    this.objectHelper.setOrUpdateObject(
-                                        fullStateId,
-                                        {
-                                            type: 'state',
-                                            common: dp.common,
-                                        },
-                                        ['name'],
-                                        value,
-                                    );
-                                }
-                            }
-                        } catch (err) {
-                            if (err.name?.startsWith('TypeError')) {
-                                this.adapter.log.debug(
-                                    `[httpIoBrokerState] Could not find property for state ${fullStateId} for ${this.getLogInfo()} "${httpUrl}": ${err}`,
-                                );
-                            } else {
-                                this.adapter.log.error(
-                                    `[httpIoBrokerState] Error for state ${fullStateId} for ${this.getLogInfo()} "${httpUrl}": ${err} - value: "${value}"`,
-                                );
-                            }
-                        }
-                    }
-                }
-
-                this.objectHelper.processObjectQueue(() => {});
+                await this.updateHttpStates(httpUrl, body);
             } catch (err) {
                 // Increase polltime on http error
                 if (pollTime > 0 && pollTime < 60) {
@@ -1009,6 +946,79 @@ export class BaseClient implements ShellyClient {
         if (this.http && Object.keys(this.http).length > 0 && pollTime > 0) {
             this.httpIoBrokerStateTimeout = setTimeout(async () => await this.httpIoBrokerState(), pollTime * 1000);
         }
+    }
+
+    /**
+     * Set all states which are read from this url
+     *
+     * @param httpUrl key of `this.http`, e.g. `/rpc/Shelly.GetDeviceInfo`
+     * @param body the answer of the device - the result of the same RPC method via MQTT is identical
+     */
+    async updateHttpStates(httpUrl: string, body: string): Promise<void> {
+        for (const id of this.http[httpUrl] ?? []) {
+            const dp = this.device[id];
+            if (dp?.state) {
+                const fullStateId = `${this.getDeviceId()}.${dp.state}`;
+                let value: any = body;
+                try {
+                    this.adapter.log.silly(
+                        `[httpIoBrokerState] Updating state ${fullStateId} for ${this.getLogInfo()}: ${body}`,
+                    );
+
+                    const block = dp[this.type];
+                    if (block?.http_publish_funct) {
+                        value = isAsync(block.http_publish_funct)
+                            ? await block.http_publish_funct(value, this)
+                            : block.http_publish_funct(value, this);
+                    }
+
+                    if (dp.common.type === 'boolean' && value === 'false') {
+                        value = false;
+                    }
+                    if (dp.common.type === 'boolean' && value === 'true') {
+                        value = true;
+                    }
+                    if (dp.common.type === 'number' && value !== undefined && value !== null) {
+                        value = Number(value);
+                    }
+
+                    if (Object.prototype.hasOwnProperty.call(this.device, dp.state)) {
+                        if (
+                            value !== undefined &&
+                            (!Object.prototype.hasOwnProperty.call(this.stateValueCache, fullStateId) ||
+                                this.stateValueCache[fullStateId] !== value ||
+                                this.adapter.config.updateUnchangedObjects)
+                        ) {
+                            this.adapter.log.debug(
+                                `[httpIoBrokerState] State change ${this.getLogInfo()}: state: ${fullStateId}, value: ${JSON.stringify(value)}`,
+                            );
+                            this.stateValueCache[fullStateId] = value;
+                            this.objectHelper.setOrUpdateObject(
+                                fullStateId,
+                                {
+                                    type: 'state',
+                                    common: dp.common,
+                                },
+                                ['name'],
+                                value,
+                            );
+                        }
+                    }
+                } catch (err) {
+                    if (err.name?.startsWith('TypeError')) {
+                        this.adapter.log.debug(
+                            `[httpIoBrokerState] Could not find property for state ${fullStateId} for ${this.getLogInfo()} "${httpUrl}": ${err}`,
+                        );
+                    } else {
+                        this.adapter.log.error(
+                            `[httpIoBrokerState] Error for state ${fullStateId} for ${this.getLogInfo()} "${httpUrl}": ${err} - value: "${value}"`,
+                        );
+                    }
+                }
+            }
+        }
+
+        this.objectHelper.processObjectQueue(() => {});
     }
 
     /**
