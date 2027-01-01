@@ -101,13 +101,17 @@ Please connect your devices directly to your (W)LAN and use a classic WLAN Repea
 | Shelly Plus Smoke (shellyplussmoke)            | ❌   | >= v6.5.0  |
 | Shelly Plus Uni (shellyplusuni)                | ❌   | >= v9.5.1  |
 | Shelly Pro 1 (shellypro1)                      | ❌   | >= v5.2.0  |
+| Shelly Pro 1 CB (shellypro1cb)                 | ❌   | >= v12.3.0 |
 | Shelly Pro 1 PM (shellypro1pm)                 | ❌   | >= v5.2.0  |
 | Shelly Pro 2 (shellypro2)                      | ❌   | >= v5.2.0  |
+| Shelly Pro 2 CB (shellypro2cb)                 | ❌   | >= v12.3.0 |
 | Shelly Pro 2 PM (shellypro2pm) (2)             | ❌   | >= v5.2.0  |
 | Shelly Pro 3 (shellypro3)                      | ❌   | >= v6.2.0  |
+| Shelly Pro 3 CB (shellypro3cb)                 | ❌   | >= v12.3.0 |
 | Shelly Pro 3 EM (shellypro3em) (3)             | ❌   | >= v6.4.0  |
 | Shelly Pro 3 EM (400A) (shellypro3em400) (3)   | ❌   | >= v10.4.1 |
 | Shelly Pro 3 EM 63 (shellypro3em63) (3)        | ❌   | >= v9.1.0  |
+| Shelly Pro 4 CB (shellypro4cb)                 | ❌   | >= v12.3.0 |
 | Shelly Pro 4 PM (shellypro4pm)                 | ❌   | >= v5.0.0  |
 | Shelly Pro Dimmer 0/1-10V PM (shellypro0110pm) | ❌   | >= v9.5.0  |
 | Shelly Pro Dimmer 1 PM (shellyprodm1pm)        | ❌   | >= v8.0.0  |
@@ -242,6 +246,9 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
   
 ## Changelog
 
+### **WORK IN PROGRESS**
+- (copilot) Adapter requires node.js >= 22.22.2 now
+
 <!--
   Placeholder for the next version (at the beginning of the line):
   ### **WORK IN PROGRESS**
@@ -250,17 +257,23 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 ### **WORK IN PROGRESS**
 - (Schimi1983) The firmware update notification is only sent once for new updates instead of every 15 minutes (#1013)
 
-### 12.3.0-alpha.2 (2026-12-27)
+- (mcm1957) Added: virtual components of Gen2+ devices are detected automatically and created below `VIRTUAL`
+
+### 12.3.0-alpha.3 (2026-12-30)
 - (copilot) Adapter requires js-controller >= 7.2.5 now
 - (copilot) Adapter requires admin >= 8.3.5 now
+- (mcm1957) Added: support for Shelly Pro 1CB, 2CB, 3CB and 4CB circuit breakers (refers to #1229)
 - (mcm1957) Added: support for Shelly Nolu Bars, Floor, Hexo, Mosaic, Neonix, Ropix and Trigon Gen4 (refers to #1798)
+- (mcm1957) Added: BLU Gateway Gen3 supports connected BLU TRV devices (states for config, status, remote data, firmware update and calling TRV methods)
+- (mcm1957) Added: Shelly IR Controller Gen4 (shellyirctrlg4) has been added
+- (mcm1957) Added: device pictures for Shelly IR Controller Gen4, Shelly Nolu (Floor, Trigon, Hexo, Mosaic, Bars) Gen4, and Inkbird IAM-T1
+- (@GermanBluefox) Added: Redundancy (using future js-controller only): Adapter supports the mode `warm`. The instance already - runs on the second host and takes over within a few seconds, without a port or a connection before that
+- (musatoktas) Fixed: objects above nested states, e.g. the favorite positions of covers, were missing (refers to #1849)
 - (Schimi1983) Fixed: invalid mDNS packets are ignored when searching for devices (refers to #1841)
 - (Schimi1983) Fixed: passwords are masked in the debug log (refers to #1840)
 - (Schimi1983) Fixed: MQTT devices are no longer disconnected by the online check right after they reconnected (refers to #1837)
 - (Schimi1983) Changed: the log names the state if a command could not be sent because the device is offline (refers to #1837)
 - (@GermanBluefox) Fixed: adapter crashed if a device disconnected while its values were being read
-- (mcm1957) Added device pictures for Shelly IR Controller Gen4, Shelly Nolu (Floor, Trigon, Hexo, Mosaic, Bars) Gen4, and Inkbird IAM-T1
-- (mcm1957) Added: Shelly IR Controller Gen4 (shellyirctrlg4) has been added
 
 ### 12.2.1 (2026-12-19)
 
@@ -311,7 +324,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 The MIT License (MIT)
 
 
-Copyright (c) 2026 iobroker-community-adapters <iobroker-community-adapters@gmx.de>  
+Copyright (c) 2026-2027 iobroker-community-adapters <iobroker-community-adapters@gmx.de>  
 Copyright (c) 2018-2025 Thorsten Stueben <thorsten@stueben.de>,
                         Apollon77 <iobroker@fischer-ka.de> and
                         Matthias Kleine <info@haus-automatisierung.com>

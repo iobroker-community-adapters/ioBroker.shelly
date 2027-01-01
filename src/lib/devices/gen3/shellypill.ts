@@ -33,7 +33,7 @@ shellyHelperGen2.addTemperatureSensor(shellypill, 202);
 shellyHelperGen2.addTemperatureSensor(shellypill, 203);
 shellyHelperGen2.addTemperatureSensor(shellypill, 204);
 
-shellyHelperGen2.addVoltmeterSensor(shellypill, 200);
+shellyHelperGen2.addVoltmeterSensor(shellypill, 200, true);
 // as ranges are device specific, lets add the translation locally
 // shellypill[`Voltmeter100.Range`].common.states = {
 //     0: '0 - 15 VDC',

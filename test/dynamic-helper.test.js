@@ -6,6 +6,29 @@ describe('dynamic-helper', function () {
     const self = { getNextMsgId: () => 1 };
     const command = (device, stateId, value) => JSON.parse(device[stateId].mqtt.mqtt_cmd_funct(value, self));
 
+    it('BluTrv: states have translated names and commands address the component', function () {
+        const device = {};
+        dynamicHelper.addBluTrv(device, 200);
+        for (const [id, state] of Object.entries(device)) {
+            expect(i18n, id).to.have.property(state.common.name);
+        }
+        expect(command(device, 'BluTrv200.Name', 'trv')).to.deep.include({
+            method: 'BluTrv.SetConfig',
+            params: { id: 200, config: { name: 'trv' } },
+        });
+        expect(command(device, 'BluTrv200.TargetTemperature', 22).params).to.deep.equal({
+            id: 200,
+            method: 'TRV.SetTarget',
+            params: { id: 0, target_C: 22 },
+        });
+        expect(command(device, 'BluTrv200.Call', '{"method":"X","params":{"a":1}}').params).to.deep.equal({
+            id: 200,
+            method: 'X',
+            params: { a: 1 },
+        });
+        expect(device['BluTrv200.Battery'].mqtt.mqtt_publish_funct('{"battery":80}')).to.equal(80);
+    });
+
     for (const [type, add] of [
         ['Boolean', dynamicHelper.addVirtualBoolean],
         ['Button', dynamicHelper.addVirtualButton],
@@ -37,7 +60,10 @@ describe('dynamic-helper', function () {
         expect(device['Enum200.Value'].common.states).to.deep.equal({ a: 'A' });
         expect(device['Enum200.Value'].mqtt.mqtt_publish_funct('{"value":"a"}')).to.equal('a');
         expect(device['Enum200.Options'].mqtt.http_publish_funct('{"options":["a","b"]}')).to.equal('["a","b"]');
-        expect(command(device, 'Enum200.Value', 'b')).to.deep.include({ method: 'Enum.Set', params: { id: 200, value: 'b' } });
+        expect(command(device, 'Enum200.Value', 'b')).to.deep.include({
+            method: 'Enum.Set',
+            params: { id: 200, value: 'b' },
+        });
     });
 
     it('Text: reads value and writes the value', function () {
@@ -73,5 +99,27 @@ describe('dynamic-helper', function () {
             expect(value.common.write).to.be.false;
             expect(value.mqtt.mqtt_cmd).to.be.undefined;
         }
+    });
+});
+
+describe('dynamic-helper virtual components', function () {
+    const datapoints = require('../build/lib/datapoints.js');
+
+    it('adds the states below VIRTUAL.<type><id>', function () {
+        const device = {};
+        for (const component of dynamicHelper.virtualDynamicComponents) {
+            component.add(device, 200);
+        }
+        expect(device).to.include.keys('VIRTUAL.boolean200.Value', 'VIRTUAL.number200.Name', 'VIRTUAL.button200.Value');
+        expect(Object.keys(device).every(id => id.startsWith('VIRTUAL.'))).to.equal(true);
+    });
+
+    it('virtual components are supported by Gen2+ devices only', function () {
+        expect(datapoints.getDynamicComponents('shellyplus1')?.components.map(c => c.type)).to.include('boolean');
+        expect(datapoints.getDynamicComponents('shelly1')).to.equal(undefined);
+    });
+
+    it('devices with explicitly defined virtual components keep them', function () {
+        expect(datapoints.getDynamicComponents('st1820')).to.equal(undefined);
     });
 });
