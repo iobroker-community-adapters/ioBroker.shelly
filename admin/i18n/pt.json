@@ -19,7 +19,7 @@
     "HTTP Username": "Nome de usuário HTTP",
     "Ignore timezone mismatch": "Ignorar diferença de fuso horário",
     "Log Debug Messages": "Registrar no log as mensagens de depuração dos dispositivos Gen2+",
-    "MQTT Listen IP": "Endereço IP do servidor MQTT",
+    "MQTT Listen IP": "Endereço IP de escuta MQTT",
     "MQTT Password": "Senha do MQTT",
     "MQTT Server options": "Opções do servidor MQTT",
     "MQTT Username": "Nome de usuário do MQTT",

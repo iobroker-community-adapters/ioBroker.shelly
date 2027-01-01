@@ -19,7 +19,7 @@
     "HTTP Username": "Ім’я користувача HTTP",
     "Ignore timezone mismatch": "Ігнорувати невідповідність часового поясу",
     "Log Debug Messages": "Записувати в журнал налагоджувальні повідомлення пристроїв Gen2+",
-    "MQTT Listen IP": "IP-адреса сервера MQTT",
+    "MQTT Listen IP": "IP-адреса для вхідних MQTT-з'єднань",
     "MQTT Password": "Пароль MQTT",
     "MQTT Server options": "Параметри сервера MQTT",
     "MQTT Username": "Ім’я користувача MQTT",
