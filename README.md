@@ -241,7 +241,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 (**) planned
 
 >[!IMPORTANT]
->The Shelly adapter does not support Shellies connecting using any sort of NAT, i.e. most VPNs and Gen 1 devices behind a Shelly range extender. Gen 2+ devices behind a Shelly range extender are supported (see above).
+>The Shelly adapter does not support Shellies connecting using any sort of NAT, i.e. most VPNs and Gen 1 devices behind a Shelly range extender.
   
 ## Changelog
 
@@ -288,7 +288,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 - (@GermanBluefox) Added: state `unreachable`, the inverse of `online`, added to satisfy state-detector
 - (mcm1957) Added: usedReources support for js-controller 8 has been added
 - (mcm1957) Added: new state `connectIp` to show the IP address the device has connected from
-- (mcm1957) Added: new states `ip` (real device IP) and `relayed` (connection type: 1 if behind a range extender, else 0)
+- (mcm1957) Added: new states `ip` (real device IP) and `relayed` (true if behind a range extender)
 - (mcm1957) Added: MQTT.connected state for Gen1/Gen2+ devices 
 - (mcm1957) Added: dynamic AP client states (apClients.{mac}.*) have been added, updated from WiFi.ListAPClients
 - (mcm1957) Added: extended device info states added: originalId, matter, provision, profile, discoverable
