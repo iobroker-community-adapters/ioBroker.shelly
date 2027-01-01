@@ -83,17 +83,17 @@
       "zh-cn": "Shelly"
     },
     "desc": {
-      "en": "Integrate Shelly devices via CoAP or MQTT",
-      "de": "Shelly-Geräte über CoAP oder MQTT integrieren",
-      "ru": "Интеграция Shelly устройств через CoAP или MQTT",
-      "pt": "Integrar dispositivos Shelly via CoAP ou MQTT",
-      "nl": "Integrate Shelly apparatuur via CoAP of MQT",
-      "fr": "Dispositifs Shelly intégrés via CoAP ou MQTT",
-      "it": "Integrare i dispositivi Shelly tramite CoAP o MQTT",
-      "es": "Integrar dispositivos Shelly a través de CoAP o MQTT",
-      "pl": "Integracja Shelly poprzez CoAP lub MQTT",
-      "uk": "Інтегруйте пристрої Shelly через CoAP або MQTT",
-      "zh-cn": "通过联合方案或技合中心将全套装置纳入"
+      "en": "Controls and monitors Shelly devices in the local network via CoAP or MQTT",
+      "de": "Steuert und überwacht Shelly-Geräte im lokalen Netzwerk über CoAP oder MQTT",
+      "ru": "Управляет устройствами Shelly в локальной сети и отслеживает их через CoAP или MQTT",
+      "pt": "Controla e monitora dispositivos Shelly na rede local via CoAP ou MQTT",
+      "nl": "Bedient en bewaakt Shelly-apparaten in het lokale netwerk via CoAP of MQTT",
+      "fr": "Commande et surveille les appareils Shelly du réseau local via CoAP ou MQTT",
+      "it": "Controlla e monitora i dispositivi Shelly nella rete locale tramite CoAP o MQTT",
+      "es": "Controla y supervisa los dispositivos Shelly de la red local mediante CoAP o MQTT",
+      "pl": "Steruje urządzeniami Shelly w sieci lokalnej i monitoruje je przez CoAP lub MQTT",
+      "uk": "Керує пристроями Shelly в локальній мережі та відстежує їх через CoAP або MQTT",
+      "zh-cn": "通过 CoAP 或 MQTT 控制和监控本地网络中的 Shelly 设备"
     },
     "authors": [
       "Thorsten Stueben <thorsten@stueben.de>",
