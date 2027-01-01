@@ -247,6 +247,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 ## Changelog
 
 ### **WORK IN PROGRESS**
+- (mcm1957) Fixed: Device manager showed swapped flood alarm texts for Gen2+ flood sensors
 - (copilot) Adapter requires node.js >= 22.22.2 now
 
 <!--
@@ -257,8 +258,6 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 ### **WORK IN PROGRESS**
 
 - (mcm1957) Added: virtual components of Gen2+ devices are detected automatically and created below `VIRTUAL`
-
-### 12.3.0-alpha.3 (2026-12-30)
 - (copilot) Adapter requires js-controller >= 7.2.5 now
 - (copilot) Adapter requires admin >= 8.3.5 now
 - (mcm1957) Added: support for Shelly Pro 1CB, 2CB, 3CB and 4CB circuit breakers (refers to #1229)
