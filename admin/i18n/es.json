@@ -9,7 +9,7 @@
     "Custom options": "Opciones personalizadas",
     "Default QoS": "QoS predeterminada",
     "Device manager": "Administrador de dispositivos",
-    "Do not log a message if the timezone of a device differs from the timezone of the ioBroker host": "No registrar ningún mensaje si la zona horaria de un dispositivo difiere de la del host de ioBroker",
+    "Do not log a message if the timezone of a device differs from the timezone of the ioBroker host": "Registrar una diferencia de zona horaria de un dispositivo solo como mensaje de depuración",
     "Expert Options": "Opciones de experto",
     "Expert options": "Opciones de experto",
     "Gen1": "Gen1",

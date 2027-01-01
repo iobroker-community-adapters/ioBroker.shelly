@@ -9,7 +9,7 @@
     "Custom options": "Custom options",
     "Default QoS": "Default QoS",
     "Device manager": "Device manager",
-    "Do not log a message if the timezone of a device differs from the timezone of the ioBroker host": "Do not log a message if the timezone of a device differs from the timezone of the ioBroker host",
+    "Do not log a message if the timezone of a device differs from the timezone of the ioBroker host": "Log a time zone mismatch of a device only as a debug message",
     "Expert Options": "Expert Options",
     "Expert options": "Expert options",
     "Gen1": "Gen1",

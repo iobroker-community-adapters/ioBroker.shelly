@@ -9,7 +9,7 @@
     "Custom options": "自定义选项",
     "Default QoS": "默认 QoS",
     "Device manager": "设备管理器",
-    "Do not log a message if the timezone of a device differs from the timezone of the ioBroker host": "设备时区与 ioBroker 主机时区不同时，不记录日志消息",
+    "Do not log a message if the timezone of a device differs from the timezone of the ioBroker host": "设备时区不一致时仅记录为调试消息",
     "Expert Options": "专家选项",
     "Expert options": "专家选项",
     "Gen1": "Gen1",
