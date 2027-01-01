@@ -69,6 +69,8 @@ export class BaseClient implements ShellyClient {
     lastNonce: string | undefined;
     httpTimeout: number;
     timezoneChecked: boolean;
+    /** sys.cfg_rev of the last complete poll of the configuration (Gen 2+). */
+    lastCfgRev: number | undefined;
     /** Handlers registered on the shared event emitter, removed again in destroy(). */
     private readonly onFirmwareUpdateHandler: () => Promise<void>;
     private readonly onScriptDownloadHandler: () => Promise<void>;
@@ -873,14 +875,20 @@ export class BaseClient implements ShellyClient {
      * @param url only the states of this url, all if omitted
      */
     invalidateHttpStates(url?: string): void {
-        // A request which is in flight right now may return outdated data
-        this.httpReadGeneration++;
+        this.invalidateConfig();
 
         if (url) {
             this.httpReadUrls.delete(url);
         } else {
             this.httpReadUrls.clear();
         }
+    }
+
+    /** Read the configuration (Gen 2+) again with the next poll cycle, even if sys.cfg_rev did not change */
+    private invalidateConfig(): void {
+        // A request which is in flight right now may return outdated data
+        this.httpReadGeneration++;
+        this.lastCfgRev = undefined;
     }
 
     private async pollHttpStates(): Promise<void> {
@@ -900,24 +908,52 @@ export class BaseClient implements ShellyClient {
 
         let pollTime = this.getPollTime();
         const http = this.http;
-        for (const httpUrl in http) {
+
+        // Responses of this poll cycle - a combined request (e.g. Shelly.GetConfig) is sent only once
+        const cycle = new Map<string, Promise<string>>();
+        // The responses may be outdated if the configuration is invalidated while the cycle is running
+        const generation = this.httpReadGeneration;
+
+        // The configuration of a Gen 2+ device only changes if sys.cfg_rev changes. As long
+        // as the revision is the same as in the last complete poll, the *.GetConfig and
+        // Shelly.GetDeviceInfo requests are skipped - they made up most of the HTTP requests.
+        let cfgRev: number | undefined;
+        let skipConfig = false;
+        if (this.getDeviceGen() >= 2 && Object.prototype.hasOwnProperty.call(http, '/rpc/Shelly.GetStatus')) {
+            try {
+                const status = JSON.parse(await this.cachedRequest('/rpc/Shelly.GetStatus', cycle));
+                cfgRev = typeof status?.sys?.cfg_rev === 'number' ? status.sys.cfg_rev : undefined;
+                skipConfig = cfgRev !== undefined && cfgRev === this.lastCfgRev;
+            } catch {
+                // handled below, when the states of Shelly.GetStatus are updated
+            }
+        }
+        let configComplete = true;
+
+        // Status first: a value which the device also pushes (e.g. a relay) may change while the other
+        // requests are running - the combined response from the start of the cycle would set it back
+        const isStatusUrl = (url: string): boolean => /\.GetStatus(\?|$)/.test(url);
+        const httpUrls = Object.keys(http).sort((a, b) => Number(isStatusUrl(b)) - Number(isStatusUrl(a)));
+
+        for (const httpUrl of httpUrls) {
             // Replaced by destroy() or createObjects() during a request - the repeated cycle uses the new list
             if (this.http !== http) {
                 this.httpPollRequested = true;
                 return;
             }
             const dps = http[httpUrl];
+            const isConfigUrl = BaseClient.isConfigUrl(httpUrl);
             const onChangeOnly = dps.every(id => this.device[id]?.[this.type]?.http_publish_on_change);
-            if (onChangeOnly && this.httpReadUrls.has(httpUrl)) {
+            // `http_publish_on_change` states have their own bookkeeping, cfg_rev is for all other configurations
+            if (onChangeOnly ? this.httpReadUrls.has(httpUrl) : skipConfig && isConfigUrl) {
                 continue;
             }
-            const generation = this.httpReadGeneration;
 
             try {
                 this.adapter.log.debug(
                     `[httpIoBrokerState] ${this.getDeviceId()} - requesting ${this.getHttpEndpoint()} ${httpUrl}`,
                 );
-                const body = await this.requestAsync(httpUrl);
+                const body = await this.bundledRequest(httpUrl, cycle);
                 if (onChangeOnly && generation === this.httpReadGeneration) {
                     this.httpReadUrls.add(httpUrl);
                 }
@@ -976,6 +1012,10 @@ export class BaseClient implements ShellyClient {
                                     `[httpIoBrokerState] Could not find property for state ${fullStateId} for ${this.getLogInfo()} "${httpUrl}": ${err}`,
                                 );
                             } else {
+                                // try the configuration again in the next cycle
+                                if (isConfigUrl) {
+                                    configComplete = false;
+                                }
                                 this.adapter.log.error(
                                     `[httpIoBrokerState] Error for state ${fullStateId} for ${this.getLogInfo()} "${httpUrl}": ${err} - value: "${value}"`,
                                 );
@@ -986,6 +1026,11 @@ export class BaseClient implements ShellyClient {
 
                 this.objectHelper.processObjectQueue(() => {});
             } catch (err) {
+                // A component which is not supported answers 404 forever - that does not make the
+                // configuration incomplete, any other error does (read it again next time)
+                if (isConfigUrl && err?.response?.status != 404) {
+                    configComplete = false;
+                }
                 // Increase polltime on http error
                 if (pollTime > 0 && pollTime < 60) {
                     pollTime = 60;
@@ -1006,9 +1051,66 @@ export class BaseClient implements ShellyClient {
             }
         }
 
+        if (!skipConfig && configComplete && generation === this.httpReadGeneration) {
+            this.lastCfgRev = cfgRev;
+        }
+
         if (this.http && Object.keys(this.http).length > 0 && pollTime > 0) {
             this.httpIoBrokerStateTimeout = setTimeout(async () => await this.httpIoBrokerState(), pollTime * 1000);
         }
+    }
+
+    /**
+     * Requests which only return the configuration (or static device information) of a device.
+     *
+     * @param url path of the request, e.g. `/rpc/Switch.GetConfig?id=0`
+     */
+    static isConfigUrl(url: string): boolean {
+        return /^\/rpc\/[A-Za-z0-9_]+\.GetConfig(\?|$)/.test(url) || url === '/rpc/Shelly.GetDeviceInfo';
+    }
+
+    /**
+     * Perform a request only once per poll cycle, all users of the same url share the response.
+     *
+     * @param url path of the request
+     * @param cycle responses of the current poll cycle
+     */
+    private cachedRequest(url: string, cycle: Map<string, Promise<string>>): Promise<string> {
+        let request = cycle.get(url);
+        if (!request) {
+            request = this.requestAsync(url);
+            cycle.set(url, request);
+        }
+        return request;
+    }
+
+    /**
+     * Get the response for a poll url. Single component requests of Gen 2+ devices are answered
+     * from one combined request per cycle: `/rpc/Switch.GetConfig?id=0` from `Shelly.GetConfig`
+     * (key `switch:0`), `/rpc/WiFi.GetStatus` from `Shelly.GetStatus` (key `wifi`). If the
+     * combined response does not contain the component, the original request is sent - so the
+     * result is always the same as before.
+     *
+     * @param url path of the request
+     * @param cycle responses of the current poll cycle
+     */
+    private async bundledRequest(url: string, cycle: Map<string, Promise<string>>): Promise<string> {
+        try {
+            if (this.getDeviceGen() >= 2) {
+                const match = /^\/rpc\/(?!Shelly\.)([A-Za-z0-9_]+)\.(GetConfig|GetStatus)(?:\?id=(\d+))?$/.exec(url);
+                if (match) {
+                    const all = JSON.parse(await this.cachedRequest(`/rpc/Shelly.${match[2]}`, cycle));
+                    const key = `${match[1].toLowerCase()}${match[3] !== undefined ? `:${match[3]}` : ''}`;
+                    if (all && typeof all === 'object' && all[key] !== undefined && all[key] !== null) {
+                        return JSON.stringify(all[key]);
+                    }
+                }
+            }
+        } catch {
+            // combined request failed - fall back to the original request
+        }
+
+        return this.cachedRequest(url, cycle);
     }
 
     /**
@@ -1190,6 +1292,9 @@ export class BaseClient implements ShellyClient {
                                     } else {
                                         // Remove from cache, since value changed
                                         delete this.stateValueCache[fullStateId];
+                                        // read the configuration again in the next cycle, even if
+                                        // sys.cfg_rev did not change (e.g. the device rejected the change)
+                                        this.invalidateConfig();
                                     }
                                 } else {
                                     this.adapter.log.warn(
@@ -1249,6 +1354,9 @@ export class BaseClient implements ShellyClient {
                                     } else {
                                         // Remove from cache, since value changed
                                         delete this.stateValueCache[fullStateId];
+                                        // read the configuration again in the next cycle, even if
+                                        // sys.cfg_rev did not change (e.g. the device rejected the change)
+                                        this.invalidateConfig();
                                     }
                                 } else {
                                     this.adapter.log.warn(

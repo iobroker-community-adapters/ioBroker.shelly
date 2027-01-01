@@ -257,6 +257,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 ### **WORK IN PROGRESS**
 
 - (mcm1957) Added: virtual components of Gen2+ devices are detected automatically and created below `VIRTUAL`
+- (Schimi1983) Gen 2+: fewer HTTP requests while polling - requests are bundled and the configuration is only read when it changed (#1750)
 
 ### 12.3.0-alpha.3 (2026-12-30)
 - (copilot) Adapter requires js-controller >= 7.2.5 now

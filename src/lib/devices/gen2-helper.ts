@@ -1418,6 +1418,11 @@ function addCover(deviceObj: DeviceDefinition, coverId: number, hasSlat: boolean
             http_publish_funct: async (value, self) => {
                 return await shellyHelper.getSetDuration(self, `Cover${coverId}.Duration`);
             },
+            local_cmd: async self => {
+                // The value is only stored in ioBroker (used by Open / Close) - acknowledge it
+                const duration = await shellyHelper.getSetDuration(self, `Cover${coverId}.Duration`);
+                await shellyHelper.getSetDuration(self, `Cover${coverId}.Duration`, duration);
+            },
         },
         common: {
             name: 'Duration',
