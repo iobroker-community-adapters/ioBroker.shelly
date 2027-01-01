@@ -431,7 +431,7 @@
     "Stop": "停止",
     "Storage active": "存储已激活",
     "Storage free": "可用存储空间",
-    "Storage present": "存储已就绪",
+    "Storage present": "已检测到存储",
     "Storage size": "存储容量",
     "Streamer state": "流媒体服务状态",
     "Streamer version": "流媒体服务版本",
