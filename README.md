@@ -235,14 +235,14 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 - USB-powered UVC LED strip
 - Shelly Wall Display X2
 - Shelly LoRa Add-On
-- Shelly BLU TRV
+- Shelly BLU TRV (supported only when connected to a Shelly BLU Gateway Gen3)
 - all BLU devices that need to receive data from the adapter.
 
 (*) investigation still in progress
 (**) planned
 
 >[!IMPORTANT]
->The Shelly adapter does not support Shellies connecting using any sort of NAT, i.e. most VPNs and shelly range extender.
+>The Shelly adapter does not support Shellies connecting using any sort of NAT, i.e. most VPNs and Gen 1 devices behind a Shelly range extender.
   
 ## Changelog
 
@@ -256,6 +256,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 -->
 ### **WORK IN PROGRESS**
 
+- (@Apollon77) Revised all texts and the translations
 - (mcm1957) Added: virtual components of Gen2+ devices are detected automatically and created below `VIRTUAL`
 
 ### 12.3.0-alpha.3 (2026-12-30)
@@ -266,7 +267,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 - (mcm1957) Added: BLU Gateway Gen3 supports connected BLU TRV devices (states for config, status, remote data, firmware update and calling TRV methods)
 - (mcm1957) Added: Shelly IR Controller Gen4 (shellyirctrlg4) has been added
 - (mcm1957) Added: device pictures for Shelly IR Controller Gen4, Shelly Nolu (Floor, Trigon, Hexo, Mosaic, Bars) Gen4, and Inkbird IAM-T1
-- (@GermanBluefox) Added: Redundancy (using future js-controller only): Adapter supports the mode `warm`. The instance already - runs on the second host and takes over within a few seconds, without a port or a connection before that
+- (@GermanBluefox) Added: Redundancy (using future js-controller only): Adapter supports the mode `warm`. The instance already runs on the second host and takes over within a few seconds; until then it opens no port and no device connection
 - (musatoktas) Fixed: objects above nested states, e.g. the favorite positions of covers, were missing (refers to #1849)
 - (Schimi1983) Fixed: invalid mDNS packets are ignored when searching for devices (refers to #1841)
 - (Schimi1983) Fixed: passwords are masked in the debug log (refers to #1840)
@@ -287,7 +288,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 - (mcm1957) Added: support for Gen2+ devices connected through a Shelly Range Extender
 - (@GermanBluefox) Added: state `unreachable`, the inverse of `online`, added to satisfy state-detector
 - (mcm1957) Added: usedReources support for js-controller 8 has been added
-- (mcm1957) Added: new state `mqtt.ip` to show the IP address the device has connected from
+- (mcm1957) Added: new state `connectIp` to show the IP address the device has connected from
 - (mcm1957) Added: new states `ip` (real device IP) and `relayed` (true if behind a range extender)
 - (mcm1957) Added: MQTT.connected state for Gen1/Gen2+ devices 
 - (mcm1957) Added: dynamic AP client states (apClients.{mac}.*) have been added, updated from WiFi.ListAPClients
@@ -298,7 +299,8 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 - (mcm1957) Changed: Limit timezone difference messages to one message per connection (if enabled at all)
 - (mcm1957) Fixed: stale/inverted switch status after MQTT command for Shelly 1PM Gen4 and 1PM Mini Gen4 (refers to #1706)
 - (Schimi1983) Fixed: event listeners of closed connections were not removed (#1735)
-- (Schimi1983) Fixed: MQTT commands with QoS 1/2 failed after 65535 messages (#1736)- (hanneshoerti) Fixed HTTP polling of Gen2+ devices with authentication enabled when the request contains quoted parameters (e.g. owner/role addressing of virtual components) - the device rejected every request (#1800)
+- (Schimi1983) Fixed: MQTT commands with QoS 1/2 failed after 65535 messages (#1736)
+- (hanneshoerti) Fixed: HTTP polling of Gen2+ devices with authentication enabled when the request contains quoted parameters (e.g. owner/role addressing of virtual components) - the device rejected every request (#1800)
 - (Schimi1983) Fixed: the new state `unreachable` stayed `true` although the device was online - it was named `unreach` there and was never updated. The old `unreach` states are removed automatically (#1802)
 - (Schimi1983) Fixed: MQTT devices which connect via the same IP address (e.g. behind a range extender) no longer disturb each other
 - (Schimi1983) Fixed: MQTT devices no longer stay offline after a reconnect when the old connection is closed late (#1793)
