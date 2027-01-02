@@ -256,6 +256,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 ### **WORK IN PROGRESS**
 
 - (@Apollon77) Revised all texts and the translations
+- (@Apollon77) Fixed: the device manager showed the flood alarm texts the wrong way round
 - (mcm1957) Added: virtual components of Gen2+ devices are detected automatically and created below `VIRTUAL`
 
 ### 12.3.0-alpha.3 (2026-12-30)
