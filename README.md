@@ -255,6 +255,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 -->
 ### **WORK IN PROGRESS**
 
+- (Schimi1983) Fixed: values of a device are no longer read via HTTP after its connection was closed (refers to #1738)
 - (@Apollon77) Revised all texts and the translations
 - (mcm1957) Added: virtual components of Gen2+ devices are detected automatically and created below `VIRTUAL`
 

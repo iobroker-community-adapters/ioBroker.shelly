@@ -40,6 +40,8 @@ export class BaseClient implements ShellyClient {
     objectHelper: ObjectHelper;
     eventEmitter: EventEmitter;
     httpIoBrokerStateTimeout: NodeJS.Timeout | null;
+    /** Set by stopPolling() - a closed connection must not poll anymore. */
+    private pollingStopped = false;
     msgId: number;
     /** Last value written per full state id, used to suppress duplicate updates. */
     stateValueCache: Record<string, ioBroker.StateValue | undefined>;
@@ -884,6 +886,10 @@ export class BaseClient implements ShellyClient {
     }
 
     private async pollHttpStates(): Promise<void> {
+        if (this.pollingStopped) {
+            return;
+        }
+
         if (!this.isOnline() || !this.getHttpEndpoint()) {
             this.adapter.log.silly(
                 `[httpIoBrokerState] Device ${this.getLogInfo()} is offline (or HTTP endpoint is unknown) - waiting`,
@@ -891,7 +897,7 @@ export class BaseClient implements ShellyClient {
 
             this.httpIoBrokerStateTimeout = setTimeout(
                 async () => await this.httpIoBrokerState(),
-                (this.adapter.config.polltime as number) * 1000,
+                (Number(this.adapter.config.polltime) || 60) * 1000, // 0 or empty would be a busy loop
             );
             return;
         }
@@ -1827,6 +1833,19 @@ export class BaseClient implements ShellyClient {
     }
 
     /**
+     * Stops HTTP polling for good, a running poll cycle ends after the current request. Called by
+     * destroy() and as early as possible by protocols whose teardown waits.
+     */
+    stopPolling(): void {
+        this.pollingStopped = true;
+        this.http = {};
+        if (this.httpIoBrokerStateTimeout) {
+            clearTimeout(this.httpIoBrokerStateTimeout);
+            this.httpIoBrokerStateTimeout = null;
+        }
+    }
+
+    /**
      * Releases all resources of the client.
      *
      * @param updateDeviceStatus false for a connection which never belonged to the device (e.g. refused) -
@@ -1834,6 +1853,7 @@ export class BaseClient implements ShellyClient {
      */
     destroy(updateDeviceStatus = true): void {
         this.adapter.log.debug(`[BaseClient] Destroying ${this.getLogInfo()}`);
+        this.stopPolling();
         if (updateDeviceStatus && this.isCurrentClient()) {
             this.adapter
                 .deviceStatusUpdate(this.getDeviceId(), false) // Device offline
@@ -1843,14 +1863,9 @@ export class BaseClient implements ShellyClient {
         this.eventEmitter.removeListener('onFirmwareUpdate', this.onFirmwareUpdateHandler);
         this.eventEmitter.removeListener('onScriptDownload', this.onScriptDownloadHandler);
 
-        if (this.httpIoBrokerStateTimeout) {
-            clearTimeout(this.httpIoBrokerStateTimeout);
-        }
-
         this.msgId = 1;
         this.stateValueCache = {};
         this.device = {};
-        this.http = {};
 
         this.deviceId = undefined;
         this.ip = undefined;
