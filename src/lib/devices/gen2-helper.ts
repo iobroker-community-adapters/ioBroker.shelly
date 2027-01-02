@@ -1999,7 +1999,7 @@ function addCover(deviceObj: DeviceDefinition, coverId: number, hasSlat: boolean
                           id: self.getNextMsgId(),
                           src: 'iobroker',
                           method: 'Cover.GoToPosition',
-                          params: { id: coverId, pos: _value },
+                          params: { id: coverId, pos: pos },
                       });
             },
         },
