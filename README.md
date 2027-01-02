@@ -257,6 +257,7 @@ See [documentation (en)](https://github.com/iobroker-community-adapters/ioBroker
 
 - (@Apollon77) Revised all texts and the translations
 - (mcm1957) Added: virtual components of Gen2+ devices are detected automatically and created below `VIRTUAL`
+- (@Apollon77) Fixed: the button for favorite position 3 of a cover moves the cover to the stored position
 
 ### 12.3.0-alpha.3 (2026-12-30)
 - (copilot) Adapter requires js-controller >= 7.2.5 now
